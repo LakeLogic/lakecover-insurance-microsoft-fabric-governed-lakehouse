@@ -1,0 +1,38 @@
+version: 1.0.0
+info:
+  title: Bronze — Postcode Risk Postcode Risk
+  target_layer: bronze
+  description: Flood and theft risk by postcode district (fictional LK area). Every file is the complete table.
+  table_name: '{bronze_layer}_postcode_risk_postcode_risk'
+  domain: reference
+  system: postcode_risk
+model:
+  fields:
+  - name: postcode_district
+    type: string
+    description: Postcode district (LK1 to LK9).
+  - name: town
+    type: string
+    description: Main town.
+  - name: flood_risk
+    type: string
+    description: low, medium or high.
+  - name: theft_risk
+    type: string
+    description: low, medium or high.
+  - name: risk_score
+    type: integer
+    description: Combined risk score, 1 to 100.
+source:
+  type: landing
+  path: '{landing_root}/postcode_risk'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- postcode_district
+dataset: bronze_postcode_risk_postcode_risk
+compliance:
+  sensitivity: Public

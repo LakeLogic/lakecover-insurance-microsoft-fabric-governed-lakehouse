@@ -1,0 +1,47 @@
+version: 1.0.0
+info:
+  title: Bronze — Broker Portal Commission
+  target_layer: bronze
+  description: Commission due to brokers on each premium movement of the policies they placed.
+  table_name: '{bronze_layer}_broker_portal_commission'
+  domain: distribution
+  system: broker_portal
+model:
+  fields:
+  - name: commission_id
+    type: string
+    description: Commission line identifier.
+  - name: broker_id
+    type: string
+    description: The broker.
+    foreign_key:
+      contract: bronze_broker_portal_broker
+      column: broker_id
+  - name: policy_id
+    type: string
+    description: The policy.
+  - name: premium_transaction_id
+    type: string
+    description: The premium movement it is earned on.
+  - name: commission_rate
+    type: decimal
+    description: Rate applied.
+  - name: commission_amount
+    type: decimal
+    description: Commission, pounds; negative on a refund.
+  - name: earned_date
+    type: date
+    description: When it was earned.
+source:
+  type: landing
+  path: '{landing_root}/commission'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- commission_id
+dataset: bronze_broker_portal_commission
+compliance:
+  sensitivity: Internal

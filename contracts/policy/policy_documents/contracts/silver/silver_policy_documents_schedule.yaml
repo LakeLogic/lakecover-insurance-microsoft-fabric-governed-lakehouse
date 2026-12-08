@@ -1,0 +1,84 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Documents Schedule
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: policy schedules issued at inception and at each mid-term change,
+    as PDFs; the policy, version, premium and cover are read from the page text.'
+  table_name: '{silver_layer}_policy_documents_schedule'
+  system: policy_documents
+  domain: policy
+model:
+  fields:
+  - name: file_path
+    type: string
+    required: true
+    description: The landing path of the PDF the row was read from.
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy number.
+  - name: version_no
+    type: string
+    required: false
+    description: Version, as printed.
+  - name: issued_date
+    type: string
+    required: false
+    description: Date issued (YYYY-MM-DD).
+  - name: annual_premium
+    type: string
+    required: false
+    description: Annual premium, as printed.
+  - name: cover_summary
+    type: string
+    required: false
+    description: The cover, as printed.
+  - name: version
+    type: integer
+    required: false
+    description: Version as a number.
+  - name: issued_on
+    type: date
+    required: false
+    description: Date issued.
+  - name: premium
+    type: decimal
+    required: false
+    description: Annual premium as a number.
+primary_key:
+- file_path
+quality:
+  row_rules:
+  - name: file_path_not_null
+    sql: file_path IS NOT NULL
+    category: completeness
+    description: file_path is always present (never null).
+transformations:
+- phase: pre
+  derive:
+    field: version
+    sql: CAST(version_no AS INT)
+- phase: pre
+  derive:
+    field: issued_on
+    sql: TO_DATE(issued_date, 'yyyy-MM-dd')
+- phase: pre
+  derive:
+    field: premium
+    sql: CAST(annual_premium AS DECIMAL(12, 2))
+- deduplicate:
+    by:
+    - file_path
+    sort_by:
+    - file_path
+    order: desc
+dataset: silver_policy_documents_schedule
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_documents_schedule
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

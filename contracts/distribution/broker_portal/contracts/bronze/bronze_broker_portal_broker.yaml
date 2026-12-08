@@ -1,0 +1,41 @@
+version: 1.0.0
+info:
+  title: Bronze — Broker Portal Broker
+  target_layer: bronze
+  description: Appointed brokers and their commission terms.
+  table_name: '{bronze_layer}_broker_portal_broker'
+  domain: distribution
+  system: broker_portal
+model:
+  fields:
+  - name: broker_id
+    type: string
+    description: Broker identifier (BRK-nnn).
+  - name: broker_name
+    type: string
+    description: Trading name (fictional).
+  - name: commission_rate
+    type: decimal
+    description: Commission rate on gross written premium, as a fraction.
+  - name: status
+    type: string
+    description: active or suspended.
+  - name: appointed_date
+    type: date
+    description: When appointed.
+  - name: bordereau_layout
+    type: string
+    description: 'The broker''s bordereau layout: northgate_csv, harbourside_xlsx or none.'
+source:
+  type: landing
+  path: '{landing_root}/broker'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- broker_id
+dataset: bronze_broker_portal_broker
+compliance:
+  sensitivity: Internal

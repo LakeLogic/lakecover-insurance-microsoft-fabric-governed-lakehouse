@@ -1,0 +1,81 @@
+version: 1.0.0
+info:
+  title: Silver — Telematics Driving Event
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: harsh braking, rapid acceleration, speeding and phone-use events
+    within a trip, streamed as JSON.'
+  table_name: '{silver_layer}_telematics_driving_event'
+  system: telematics
+  domain: claims
+model:
+  fields:
+  - name: event_id
+    type: string
+    required: true
+    description: Event identifier.
+  - name: trip_id
+    type: string
+    required: true
+    description: The trip.
+  - name: event_ts
+    type: timestamp
+    required: true
+    description: When it happened.
+  - name: event_type
+    type: string
+    required: true
+    description: harsh_brake, rapid_acceleration, speeding or phone_use.
+  - name: speed_mph
+    type: decimal
+    required: false
+    description: Speed at the time.
+  - name: location_cell
+    type: string
+    required: false
+    description: A 1 km grid cell reference (synthetic).
+    pii: true
+    classification: location
+  - name: event_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `event_ts`.'
+primary_key:
+- event_id
+quality:
+  row_rules:
+  - name: event_id_not_null
+    sql: event_id IS NOT NULL
+    category: completeness
+    description: event_id is always present (never null).
+  - name: event_type_accepted
+    sql: event_type IN ('harsh_brake', 'rapid_acceleration', 'speeding', 'phone_use')
+    category: validity
+    description: A known driving event.
+transformations:
+- phase: pre
+  derive:
+    field: event_date
+    sql: CAST(event_ts AS DATE)
+- deduplicate:
+    by:
+    - event_id
+    sort_by:
+    - event_ts
+    order: desc
+materialization:
+  partition_by:
+  - event_date
+dataset: silver_telematics_driving_event
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_telematics_driving_event
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII
+  retention:
+    period: P13M
+    starts: record_created
+    basis: 'Demonstration policy: telematics events kept 13 months.'

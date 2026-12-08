@@ -1,0 +1,118 @@
+version: 1.0.0
+info:
+  title: Silver — Repair Network Repair Estimate
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: garage estimates and invoices from the repair network''s paged
+    API: one XML file per page, one <Estimate> element per estimate. An estimate is sent again when it is approved
+    and again when invoiced.'
+  table_name: '{silver_layer}_repair_network_repair_estimate'
+  system: repair_network
+  domain: claims
+model:
+  fields:
+  - name: EstimateId
+    type: string
+    required: true
+    description: Estimate identifier.
+  - name: ClaimId
+    type: string
+    required: true
+    description: The claim.
+  - name: GarageId
+    type: string
+    required: false
+    description: The garage.
+  - name: GarageName
+    type: string
+    required: false
+    description: Garage name (fictional).
+  - name: LabourAmount
+    type: string
+    required: false
+    description: Labour, as text; cast in Silver.
+  - name: PartsAmount
+    type: string
+    required: false
+    description: Parts, as text; cast in Silver.
+  - name: TotalAmount
+    type: string
+    required: true
+    description: Total, as text; cast in Silver.
+  - name: Currency
+    type: string
+    required: false
+    description: GBP.
+  - name: Status
+    type: string
+    required: false
+    description: submitted, approved or invoiced.
+  - name: SubmittedAt
+    type: string
+    required: false
+    description: When this version was sent (ISO 8601).
+  - name: labour
+    type: decimal
+    required: false
+    description: Labour as a number.
+  - name: parts
+    type: decimal
+    required: false
+    description: Parts as a number.
+  - name: total
+    type: decimal
+    required: false
+    description: Total as a number.
+  - name: submitted_ts
+    type: timestamp
+    required: false
+    description: When this version was sent.
+primary_key:
+- EstimateId
+quality:
+  row_rules:
+  - name: EstimateId_not_null
+    sql: EstimateId IS NOT NULL
+    category: completeness
+    description: EstimateId is always present (never null).
+  - name: status_accepted
+    sql: Status IN ('submitted', 'approved', 'invoiced')
+    category: validity
+    description: A known estimate status.
+  - name: total_is_labour_plus_parts
+    sql: ABS(CAST(TotalAmount AS DECIMAL(12, 2)) - CAST(LabourAmount AS DECIMAL(12, 2)) - CAST(PartsAmount AS DECIMAL(12,
+      2))) < 0.005
+    category: consistency
+    description: The total is labour plus parts.
+transformations:
+- phase: pre
+  derive:
+    field: labour
+    sql: CAST(LabourAmount AS DECIMAL(12, 2))
+- phase: pre
+  derive:
+    field: parts
+    sql: CAST(PartsAmount AS DECIMAL(12, 2))
+- phase: pre
+  derive:
+    field: total
+    sql: CAST(TotalAmount AS DECIMAL(12, 2))
+- phase: pre
+  derive:
+    field: submitted_ts
+    sql: CAST(SubmittedAt AS TIMESTAMP)
+- deduplicate:
+    by:
+    - EstimateId
+    sort_by:
+    - SubmittedAt
+    order: desc
+dataset: silver_repair_network_repair_estimate
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_repair_network_repair_estimate
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

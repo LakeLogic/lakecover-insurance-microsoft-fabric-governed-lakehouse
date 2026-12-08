@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_claims_telematics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8533d3d1-31a1-51b5-9ab1-fe73797af1ba"
+  }
+}

@@ -1,0 +1,93 @@
+/// Earned premium, exposure and claims incurred per month, product and broker. Synthetic data, pounds.
+/// From contracts/claims/claims_system/contracts/gold/gold_fact_loss_ratio_monthly.yaml.
+table gold_fact_loss_ratio_monthly
+	lineageTag: 66a5636b-c7a6-52e1-922a-d07ee89dea36
+
+	/// The contract metric 'Loss ratio': claims incurred over premium earned.
+	measure 'Loss Ratio' = DIVIDE(SUM(gold_fact_loss_ratio_monthly[incurred_claims]), SUM(gold_fact_loss_ratio_monthly[earned_premium]))
+		formatString: 0.0%
+
+	/// The contract metric 'Claims frequency': claims per policy-year of exposure.
+	measure 'Claims Frequency' = DIVIDE(SUM(gold_fact_loss_ratio_monthly[claim_count]), SUM(gold_fact_loss_ratio_monthly[earned_exposure_years]))
+		formatString: 0.000
+
+	/// The contract metric 'Earned premium'.
+	measure 'Earned Premium' = SUM(gold_fact_loss_ratio_monthly[earned_premium])
+		formatString: £#,0
+
+	/// Incurred on losses in the period.
+	measure 'Claims Incurred' = SUM(gold_fact_loss_ratio_monthly[incurred_claims])
+		formatString: £#,0
+
+	/// The contract metric 'Earned exposure': policy-years of cover earned.
+	measure 'Earned Exposure' = SUM(gold_fact_loss_ratio_monthly[earned_exposure_years])
+		formatString: #,0.0
+
+	/// Month (YYYY-MM).
+	column month
+		dataType: string
+		sourceColumn: month
+		summarizeBy: none
+
+	/// First day of the month.
+	column month_start
+		dataType: dateTime
+		sourceColumn: month_start
+		summarizeBy: none
+		formatString: mmm yyyy
+
+	/// Product.
+	column product_code
+		dataType: string
+		sourceColumn: product_code
+		summarizeBy: none
+
+	/// motor or home.
+	column line
+		dataType: string
+		sourceColumn: line
+		summarizeBy: none
+
+	/// Broker, or DIRECT.
+	column broker_id
+		dataType: string
+		sourceColumn: broker_id
+		summarizeBy: none
+
+	/// Premium earned.
+	column earned_premium
+		dataType: decimal
+		sourceColumn: earned_premium
+		summarizeBy: none
+		isHidden
+
+	/// Exposure earned, policy-years.
+	column earned_exposure_years
+		dataType: decimal
+		sourceColumn: earned_exposure_years
+		summarizeBy: none
+		isHidden
+
+	/// Claims with a loss in the month.
+	column claim_count
+		dataType: int64
+		sourceColumn: claim_count
+		summarizeBy: none
+		isHidden
+
+	/// Incurred on those claims.
+	column incurred_claims
+		dataType: decimal
+		sourceColumn: incurred_claims
+		summarizeBy: none
+		isHidden
+
+	partition gold_fact_loss_ratio_monthly = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_claims"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_loss_ratio_monthly"]}[Data],
+					Result = Table.SelectColumns(Table, {"month", "month_start", "product_code", "line", "broker_id", "earned_premium", "earned_exposure_years", "claim_count", "incurred_claims"})
+				in
+					Result

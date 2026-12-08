@@ -1,0 +1,57 @@
+version: 1.0.0
+info:
+  title: Bronze — Crm Address
+  target_layer: bronze
+  description: Every address a policyholder has had, with the dates it applied; a move adds a row and closes the
+    old one.
+  table_name: '{bronze_layer}_crm_address'
+  domain: customer
+  system: crm
+model:
+  fields:
+  - name: address_id
+    type: string
+    description: Identifier of the address record.
+  - name: policyholder_id
+    type: string
+    description: The policyholder.
+    foreign_key:
+      contract: bronze_crm_policyholder
+      column: policyholder_id
+  - name: address_line1
+    type: string
+    description: First line of the address.
+    pii: true
+    classification: address
+  - name: town
+    type: string
+    description: Town.
+  - name: postcode
+    type: string
+    description: Postcode.
+    pii: true
+    classification: postcode
+  - name: valid_from
+    type: date
+    description: First day the address applied.
+  - name: valid_to
+    type: date
+    description: Last day the address applied; empty while current.
+  - name: updated_at
+    type: timestamp
+    description: When the CRM last changed the record.
+source:
+  type: landing
+  path: '{landing_root}/address'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- address_id
+dataset: bronze_crm_address
+compliance:
+  sensitivity: PII
+retention:
+  subject_identifier: policyholder_id

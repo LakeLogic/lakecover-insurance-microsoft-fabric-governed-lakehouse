@@ -1,0 +1,55 @@
+version: 1.0.0
+info:
+  title: Silver — General Ledger Gl Account
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the chart of accounts.'
+  table_name: '{silver_layer}_general_ledger_gl_account'
+  system: general_ledger
+  domain: finance
+model:
+  fields:
+  - name: gl_account_code
+    type: string
+    required: true
+    description: Ledger account code.
+  - name: gl_account_name
+    type: string
+    required: false
+    description: Account name.
+  - name: account_class
+    type: string
+    required: false
+    description: asset, liability, income or expense.
+  - name: control_for
+    type: string
+    required: false
+    description: The sub-ledger it controls, if any.
+primary_key:
+- gl_account_code
+quality:
+  row_rules:
+  - name: gl_account_code_not_null
+    sql: gl_account_code IS NOT NULL
+    category: completeness
+    description: gl_account_code is always present (never null).
+  - name: class_accepted
+    sql: account_class IN ('asset', 'liability', 'income', 'expense')
+    category: validity
+    description: A known account class.
+transformations:
+- deduplicate:
+    by:
+    - gl_account_code
+    sort_by:
+    - gl_account_code
+    order: desc
+dataset: silver_general_ledger_gl_account
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_general_ledger_gl_account
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

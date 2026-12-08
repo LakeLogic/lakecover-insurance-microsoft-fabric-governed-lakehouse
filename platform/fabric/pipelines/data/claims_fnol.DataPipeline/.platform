@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_claims_fnol"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2ac22f7a-3509-5c88-966e-3a3fb8492651"
+  }
+}

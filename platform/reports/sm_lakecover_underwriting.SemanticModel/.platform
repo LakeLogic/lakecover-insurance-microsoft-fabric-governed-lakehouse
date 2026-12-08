@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_lakecover_underwriting"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "616b6e0c-f892-596f-b5c5-c2e80eed2cb0"
+  }
+}

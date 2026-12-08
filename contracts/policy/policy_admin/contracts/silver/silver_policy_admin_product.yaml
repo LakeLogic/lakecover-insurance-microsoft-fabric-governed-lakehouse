@@ -1,0 +1,60 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Product
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the products LakeCover sells: motor and home, each with its cover
+    type.'
+  table_name: '{silver_layer}_policy_admin_product'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: product_code
+    type: string
+    required: true
+    description: Product code.
+  - name: product_name
+    type: string
+    required: false
+    description: Product name.
+  - name: line
+    type: string
+    required: false
+    description: motor or home.
+  - name: cover_type
+    type: string
+    required: false
+    description: comprehensive, third_party_fire_theft, buildings_and_contents, buildings or contents.
+  - name: launched_date
+    type: date
+    required: false
+    description: When the product launched.
+primary_key:
+- product_code
+quality:
+  row_rules:
+  - name: product_code_not_null
+    sql: product_code IS NOT NULL
+    category: completeness
+    description: product_code is always present (never null).
+  - name: line_accepted
+    sql: line IN ('motor', 'home')
+    category: validity
+    description: Motor or home.
+transformations:
+- deduplicate:
+    by:
+    - product_code
+    sort_by:
+    - launched_date
+    order: desc
+dataset: silver_policy_admin_product
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_product
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Public

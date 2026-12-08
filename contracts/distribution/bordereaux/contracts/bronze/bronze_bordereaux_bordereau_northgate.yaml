@@ -1,0 +1,57 @@
+version: 1.0.0
+info:
+  title: Bronze — Bordereaux Bordereau Northgate
+  target_layer: bronze
+  description: 'Northgate Cover Partners'' monthly premium bordereau: CSV, snake_case columns, ISO dates. Arrives
+    in the first week of the following month.'
+  table_name: '{bronze_layer}_bordereaux_bordereau_northgate'
+  domain: distribution
+  system: bordereaux
+model:
+  fields:
+  - name: bdx_period
+    type: string
+    description: The month the bordereau covers (YYYY-MM).
+  - name: line_no
+    type: integer
+    description: Line number in the file.
+  - name: policy_ref
+    type: string
+    description: LakeCover policy number.
+  - name: insured_name
+    type: string
+    description: Policyholder name.
+    pii: true
+    classification: person_name
+  - name: inception_date
+    type: date
+    description: Policy start (YYYY-MM-DD).
+  - name: expiry_date
+    type: date
+    description: Policy end (YYYY-MM-DD).
+  - name: transaction_type
+    type: string
+    description: NB (new business), MTA (mid-term adjustment), CAN (cancellation) or REN (renewal).
+  - name: gross_premium
+    type: decimal
+    description: Gross written premium, pounds.
+  - name: commission
+    type: decimal
+    description: Commission retained, pounds.
+  - name: ipt
+    type: decimal
+    description: Insurance premium tax, pounds.
+source:
+  type: landing
+  path: '{landing_root}/bordereau_northgate'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- bdx_period
+- line_no
+dataset: bronze_bordereaux_bordereau_northgate
+compliance:
+  sensitivity: PII

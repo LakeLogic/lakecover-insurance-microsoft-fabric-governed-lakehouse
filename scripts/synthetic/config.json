@@ -1,0 +1,259 @@
+{
+  "fidelity_profile": "contract-derived",
+  "generator": "lakelogic",
+  "generator_version": "2.9.4",
+  "invalid_ratio": 0.0,
+  "is_synthetic": true,
+  "no_production_rows_read": true,
+  "provenance": {
+    "generated_at": "hand-built blueprint (not a Studio export)",
+    "revision_hash": "none",
+    "seal_hash": "none"
+  },
+  "relationships": [
+    {
+      "child": "bronze_bordereaux_bordereau_control",
+      "child_column": "broker_id",
+      "parent": "bronze_broker_portal_broker",
+      "parent_column": "broker_id"
+    },
+    {
+      "child": "bronze_broker_portal_commission",
+      "child_column": "broker_id",
+      "parent": "bronze_broker_portal_broker",
+      "parent_column": "broker_id"
+    },
+    {
+      "child": "bronze_broker_portal_commission",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_broker_portal_submission",
+      "child_column": "broker_id",
+      "parent": "bronze_broker_portal_broker",
+      "parent_column": "broker_id"
+    },
+    {
+      "child": "bronze_broker_portal_submission",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_broker_portal_submission",
+      "child_column": "product_code",
+      "parent": "bronze_policy_admin_product",
+      "parent_column": "product_code"
+    },
+    {
+      "child": "bronze_broker_portal_submission",
+      "child_column": "quote_id",
+      "parent": "bronze_quote_engine_quote",
+      "parent_column": "quote_id"
+    },
+    {
+      "child": "bronze_claims_system_claim",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_claims_system_claim",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_claims_system_claim_party",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_claims_system_claim_payment",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_claims_system_claim_reserve",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_claims_system_recovery",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_comparison_sites_comparison_click",
+      "child_column": "product_code",
+      "parent": "bronze_policy_admin_product",
+      "parent_column": "product_code"
+    },
+    {
+      "child": "bronze_comparison_sites_comparison_click",
+      "child_column": "quote_id",
+      "parent": "bronze_quote_engine_quote",
+      "parent_column": "quote_id"
+    },
+    {
+      "child": "bronze_crm_address",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_crm_complaint",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_crm_complaint",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_crm_consent",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_fraud_scoring_fraud_score",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_general_ledger_journal_entry",
+      "child_column": "gl_account_code",
+      "parent": "bronze_general_ledger_gl_account",
+      "parent_column": "gl_account_code"
+    },
+    {
+      "child": "bronze_policy_admin_cover",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_policy_admin_insured_property",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_policy_admin_insured_vehicle",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_policy_admin_insured_vehicle",
+      "child_column": "vehicle_model_code",
+      "parent": "bronze_vehicle_register_vehicle_model",
+      "parent_column": "vehicle_model_code"
+    },
+    {
+      "child": "bronze_policy_admin_policy",
+      "child_column": "broker_id",
+      "parent": "bronze_broker_portal_broker",
+      "parent_column": "broker_id"
+    },
+    {
+      "child": "bronze_policy_admin_policy",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_policy_admin_policy",
+      "child_column": "product_code",
+      "parent": "bronze_policy_admin_product",
+      "parent_column": "product_code"
+    },
+    {
+      "child": "bronze_policy_admin_policy",
+      "child_column": "quote_id",
+      "parent": "bronze_quote_engine_quote",
+      "parent_column": "quote_id"
+    },
+    {
+      "child": "bronze_policy_admin_policy_version",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_policy_admin_premium_transaction",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_policy_admin_renewal",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    },
+    {
+      "child": "bronze_quote_engine_quote",
+      "child_column": "broker_id",
+      "parent": "bronze_broker_portal_broker",
+      "parent_column": "broker_id"
+    },
+    {
+      "child": "bronze_quote_engine_quote",
+      "child_column": "policyholder_id",
+      "parent": "bronze_crm_policyholder",
+      "parent_column": "policyholder_id"
+    },
+    {
+      "child": "bronze_quote_engine_quote",
+      "child_column": "product_code",
+      "parent": "bronze_policy_admin_product",
+      "parent_column": "product_code"
+    },
+    {
+      "child": "bronze_reinsurance_ceded_premium",
+      "child_column": "treaty_id",
+      "parent": "bronze_reinsurance_treaty",
+      "parent_column": "treaty_id"
+    },
+    {
+      "child": "bronze_reinsurance_reinsurance_recovery",
+      "child_column": "claim_id",
+      "parent": "bronze_claims_system_claim",
+      "parent_column": "claim_id"
+    },
+    {
+      "child": "bronze_reinsurance_reinsurance_recovery",
+      "child_column": "treaty_id",
+      "parent": "bronze_reinsurance_treaty",
+      "parent_column": "treaty_id"
+    },
+    {
+      "child": "bronze_telematics_driving_event",
+      "child_column": "trip_id",
+      "parent": "bronze_telematics_trip",
+      "parent_column": "trip_id"
+    },
+    {
+      "child": "bronze_telematics_trip",
+      "child_column": "policy_id",
+      "parent": "bronze_policy_admin_policy",
+      "parent_column": "policy_id"
+    }
+  ],
+  "rows_per_table": 100,
+  "seed": 7,
+  "window_end": "2026-12-01T00:00:00",
+  "window_start": "2026-09-01T00:00:00"
+}

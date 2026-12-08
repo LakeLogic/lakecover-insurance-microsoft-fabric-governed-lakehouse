@@ -1,0 +1,70 @@
+version: 1.0.0
+info:
+  title: Silver — Fraud Register Register Entry
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the industry register of known fraudulent claimants and vehicles
+    (fictional). Every file is the complete register, so an entry missing from the next file has been withdrawn.'
+  table_name: '{silver_layer}_fraud_register_register_entry'
+  system: fraud_register
+  domain: fraud
+model:
+  fields:
+  - name: entry_id
+    type: string
+    required: true
+    description: Register entry identifier.
+  - name: entry_type
+    type: string
+    required: true
+    description: person or vehicle.
+  - name: name_or_registration
+    type: string
+    required: false
+    description: The person's name or the vehicle's registration (synthetic).
+    pii: true
+    classification: person_name
+  - name: reason
+    type: string
+    required: false
+    description: Why it is listed.
+  - name: listed_date
+    type: date
+    required: false
+    description: When it was listed.
+  - name: is_deleted
+    type: boolean
+    required: false
+    description: True once the entry is missing from a later full file.
+  - name: deleted_at
+    type: timestamp
+    required: false
+    description: When the entry was found missing.
+primary_key:
+- entry_id
+quality:
+  row_rules:
+  - name: entry_id_not_null
+    sql: entry_id IS NOT NULL
+    category: completeness
+    description: entry_id is always present (never null).
+  - name: entry_type_accepted
+    sql: entry_type IN ('person', 'vehicle')
+    category: validity
+    description: A person or a vehicle.
+materialization:
+  strategy: merge
+  soft_delete_column: is_deleted
+  soft_delete_time_column: deleted_at
+  deletion:
+    strategy: snapshot_reconcile
+    max_delete_ratio: 0.2
+dataset: silver_fraud_register_register_entry
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_fraud_register_register_entry
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted

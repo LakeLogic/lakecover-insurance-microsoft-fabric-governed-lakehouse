@@ -1,0 +1,41 @@
+version: 1.0.0
+info:
+  title: Bronze — Policy Admin Cover
+  target_layer: bronze
+  description: The perils each policy version covers, with the sum insured and excess for each.
+  table_name: '{bronze_layer}_policy_admin_cover'
+  domain: policy
+  system: policy_admin
+model:
+  fields:
+  - name: cover_id
+    type: string
+    description: Cover identifier.
+  - name: policy_id
+    type: string
+    description: The policy.
+  - name: version_no
+    type: integer
+    description: The version.
+  - name: peril
+    type: string
+    description: accident, fire, theft, windscreen, third_party, storm, flood, escape_of_water or accidental_damage.
+  - name: sum_insured
+    type: decimal
+    description: The most the policy pays for the peril.
+  - name: excess
+    type: decimal
+    description: Excess for the peril.
+source:
+  type: landing
+  path: '{landing_root}/cover'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- cover_id
+dataset: bronze_policy_admin_cover
+compliance:
+  sensitivity: Confidential

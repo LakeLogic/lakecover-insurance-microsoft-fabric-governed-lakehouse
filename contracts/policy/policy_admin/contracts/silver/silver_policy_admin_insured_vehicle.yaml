@@ -1,0 +1,70 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Insured Vehicle
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: vehicles on motor policies, per version, with the dates each
+    was on cover.'
+  table_name: '{silver_layer}_policy_admin_insured_vehicle'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: vehicle_id
+    type: string
+    required: true
+    description: Insured vehicle record identifier.
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy.
+  - name: version_no
+    type: integer
+    required: false
+    description: The version.
+  - name: registration
+    type: string
+    required: true
+    description: Registration (synthetic, ZZ memory tag, never issued).
+    pii: true
+    classification: vehicle_registration
+  - name: vehicle_model_code
+    type: string
+    required: false
+    description: The model, from the vehicle register.
+  - name: year_of_manufacture
+    type: integer
+    required: false
+    description: Year of manufacture.
+  - name: valid_from
+    type: date
+    required: false
+    description: First day on cover.
+  - name: valid_to
+    type: date
+    required: false
+    description: Last day on cover.
+primary_key:
+- vehicle_id
+quality:
+  row_rules:
+  - name: vehicle_id_not_null
+    sql: vehicle_id IS NOT NULL
+    category: completeness
+    description: vehicle_id is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - vehicle_id
+    sort_by:
+    - vehicle_id
+    order: desc
+dataset: silver_policy_admin_insured_vehicle
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_insured_vehicle
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII

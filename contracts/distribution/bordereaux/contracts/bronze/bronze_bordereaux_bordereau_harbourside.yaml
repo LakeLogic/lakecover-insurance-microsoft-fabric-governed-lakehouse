@@ -1,0 +1,61 @@
+version: 1.0.0
+info:
+  title: Bronze — Bordereaux Bordereau Harbourside
+  target_layer: bronze
+  description: 'Harbourside Insurance Brokers'' monthly premium bordereau: Excel, a title row above the header,
+    a totals row at the foot, UK dates and its own column names. The same meaning as Northgate''s file in a different
+    layout; one month arrives a month late.'
+  table_name: '{bronze_layer}_bordereaux_bordereau_harbourside'
+  domain: distribution
+  system: bordereaux
+model:
+  fields:
+  - name: Period
+    type: string
+    description: The month the bordereau covers (Mon YYYY, e.g. Sep 2026).
+  - name: LineNo
+    type: string
+    description: Line number.
+  - name: PolicyNumber
+    type: string
+    description: LakeCover policy number.
+  - name: PolicyholderName
+    type: string
+    description: Policyholder name.
+    pii: true
+    classification: person_name
+  - name: StartDate
+    type: string
+    description: Policy start (DD/MM/YYYY).
+  - name: EndDate
+    type: string
+    description: Policy end (DD/MM/YYYY).
+  - name: MovementType
+    type: string
+    description: New Business, Adjustment, Cancellation or Renewal.
+  - name: GrossPremiumGBP
+    type: string
+    description: Gross written premium, as text.
+  - name: CommissionGBP
+    type: string
+    description: Commission, as text.
+  - name: IPTGBP
+    type: string
+    description: Insurance premium tax, as text.
+source:
+  type: landing
+  path: '{landing_root}/bordereau_harbourside'
+  format: xlsx
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+  options:
+    header_row: 3
+    skip_footer: 1
+primary_key:
+- Period
+- LineNo
+dataset: bronze_bordereaux_bordereau_harbourside
+compliance:
+  sensitivity: PII

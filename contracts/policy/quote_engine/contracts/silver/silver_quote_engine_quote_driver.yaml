@@ -1,0 +1,75 @@
+version: 1.0.0
+info:
+  title: Silver — Quote Engine Quote Driver
+  target_layer: silver
+  description: 'One row per driver on a quote: the nested driver list exploded, with each driver''s age on the quote
+    date and convictions.'
+  table_name: '{silver_layer}_quote_engine_quote_driver'
+  system: quote_engine
+  domain: policy
+model:
+  fields:
+  - name: quote_id
+    type: string
+    required: true
+    description: Quote identifier (QTE-nnnnnnn).
+  - name: driver_no
+    type: integer
+    required: true
+    description: Position of the driver on the quote (1 = main driver).
+  - name: date_of_birth
+    type: date
+    required: false
+    description: The driver's date of birth.
+    pii: true
+    classification: date_of_birth
+  - name: age_at_quote
+    type: integer
+    required: false
+    description: Whole years of age on the quote date.
+  - name: licence_years
+    type: integer
+    required: false
+    description: Years the driver has held a full licence.
+  - name: conviction_count
+    type: integer
+    required: false
+    description: Motoring convictions declared.
+    pii: true
+    classification: driving_convictions
+primary_key:
+- quote_id
+- driver_no
+quality:
+  row_rules:
+  - name: quote_id_not_null
+    sql: quote_id IS NOT NULL
+    category: completeness
+    description: quote_id is always present (never null).
+  - name: driver_no_not_null
+    sql: driver_no IS NOT NULL
+    category: completeness
+    description: driver_no is always present (never null).
+  - name: driver_of_driving_age
+    sql: age_at_quote >= 17
+    category: validity
+    description: A driver is at least 17, the youngest age a full UK car licence allows.
+transformations:
+- phase: pre
+  sql: SELECT q.quote_id, CAST(d.pos + 1 AS INT) AS driver_no, TO_DATE(d.col.date_of_birth) AS date_of_birth, CAST(FLOOR(MONTHS_BETWEEN(CAST(q.quoted_ts
+    AS DATE), TO_DATE(d.col.date_of_birth)) / 12) AS INT) AS age_at_quote, d.col.licence_years AS licence_years,
+    CAST(SIZE(d.col.convictions) AS INT) AS conviction_count FROM source q LATERAL VIEW POSEXPLODE(FROM_JSON(q.drivers,
+    'array<struct<driver_no:int,date_of_birth:string,licence_years:int,convictions:array<struct<code:string,date:string>>>>'))
+    d AS pos, col
+dataset: silver_quote_engine_quote_driver
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_quote_engine_quote
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII
+retention:
+  subject_identifier: quote_id

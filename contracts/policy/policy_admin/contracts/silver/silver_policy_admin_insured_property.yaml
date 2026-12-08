@@ -1,0 +1,71 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Insured Property
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: properties on home policies.'
+  table_name: '{silver_layer}_policy_admin_insured_property'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: property_id
+    type: string
+    required: true
+    description: Insured property record identifier.
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy.
+  - name: address_line1
+    type: string
+    required: false
+    description: First line of the address.
+    pii: true
+    classification: address
+  - name: postcode
+    type: string
+    required: false
+    description: Postcode.
+    pii: true
+    classification: postcode
+  - name: property_type
+    type: string
+    required: false
+    description: house, flat or bungalow.
+  - name: year_built
+    type: integer
+    required: false
+    description: Year built.
+  - name: rebuild_value
+    type: decimal
+    required: false
+    description: Rebuild value, pounds.
+primary_key:
+- property_id
+quality:
+  row_rules:
+  - name: property_id_not_null
+    sql: property_id IS NOT NULL
+    category: completeness
+    description: property_id is always present (never null).
+  - name: rebuild_value_positive
+    sql: rebuild_value > 0
+    category: validity
+    description: A rebuild value is positive.
+transformations:
+- deduplicate:
+    by:
+    - property_id
+    sort_by:
+    - property_id
+    order: desc
+dataset: silver_policy_admin_insured_property
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_insured_property
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII

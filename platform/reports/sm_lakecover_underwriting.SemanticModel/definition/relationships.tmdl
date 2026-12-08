@@ -1,0 +1,58 @@
+relationship 9d3d06c4-0b78-522e-9b19-8e1b96fb956a
+	fromColumn: gold_fact_loss_ratio_monthly.month_start
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship e4cf4b16-7a34-5d76-a468-8c85cac99c88
+	fromColumn: gold_fact_loss_ratio_monthly.product_code
+	toColumn: gold_dim_product.product_code
+	relyOnReferentialIntegrity
+
+relationship 32dcb57b-cfcf-50f0-8193-ad9398a27bba
+	fromColumn: gold_fact_loss_ratio_monthly.broker_id
+	toColumn: gold_dim_broker.broker_id
+
+relationship 46d15dcb-8026-54c0-a606-f1a081b09cd3
+	fromColumn: gold_fact_underwriting_result_monthly.month_start
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship c730194c-36c6-5eda-9a51-2cf0e089ef4d
+	fromColumn: gold_fact_claim.reported_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship 78bd5823-0b65-5162-8734-700ecffefa3d
+	isActive: false
+	fromColumn: gold_fact_claim.loss_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship 97ba6d9c-043c-53f9-adc9-8573706a69dd
+	isActive: false
+	fromColumn: gold_fact_claim.closed_date
+	toColumn: gold_dim_date.full_date
+
+relationship a25b30e4-018d-5263-895a-f0515f99a900
+	fromColumn: gold_fact_claim.product_code
+	toColumn: gold_dim_product.product_code
+	relyOnReferentialIntegrity
+
+relationship 37d2bbc6-904a-55d7-baf3-ec91dbbd611b
+	fromColumn: gold_fact_claim.broker_id
+	toColumn: gold_dim_broker.broker_id
+
+relationship e4b12ef6-a970-5f6f-9480-fa9f306458f5
+	fromColumn: gold_fact_bordereau_reconciliation.received_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity
+
+relationship 62e21723-46c0-5401-9741-f202c5726808
+	fromColumn: gold_fact_bordereau_reconciliation.broker_id
+	toColumn: gold_dim_broker.broker_id
+	relyOnReferentialIntegrity
+
+relationship 6ca396fa-6cd2-5385-8e63-6d4cea1d2c2b
+	fromColumn: gold_fact_premium_reconciliation_daily.recon_date
+	toColumn: gold_dim_date.full_date
+	relyOnReferentialIntegrity

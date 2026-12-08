@@ -1,0 +1,41 @@
+version: 1.0.0
+info:
+  title: Bronze — Fraud Register Register Entry
+  target_layer: bronze
+  description: The industry register of known fraudulent claimants and vehicles (fictional). Every file is the complete
+    register, so an entry missing from the next file has been withdrawn.
+  table_name: '{bronze_layer}_fraud_register_register_entry'
+  domain: fraud
+  system: fraud_register
+model:
+  fields:
+  - name: entry_id
+    type: string
+    description: Register entry identifier.
+  - name: entry_type
+    type: string
+    description: person or vehicle.
+  - name: name_or_registration
+    type: string
+    description: The person's name or the vehicle's registration (synthetic).
+    pii: true
+    classification: person_name
+  - name: reason
+    type: string
+    description: Why it is listed.
+  - name: listed_date
+    type: date
+    description: When it was listed.
+source:
+  type: landing
+  path: '{landing_root}/register_entry'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- entry_id
+dataset: bronze_fraud_register_register_entry
+compliance:
+  sensitivity: Restricted

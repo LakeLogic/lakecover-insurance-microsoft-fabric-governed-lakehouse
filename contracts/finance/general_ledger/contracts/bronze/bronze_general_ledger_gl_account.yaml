@@ -1,0 +1,35 @@
+version: 1.0.0
+info:
+  title: Bronze — General Ledger GL Account
+  target_layer: bronze
+  description: The chart of accounts.
+  table_name: '{bronze_layer}_general_ledger_gl_account'
+  domain: finance
+  system: general_ledger
+model:
+  fields:
+  - name: gl_account_code
+    type: string
+    description: Ledger account code.
+  - name: gl_account_name
+    type: string
+    description: Account name.
+  - name: account_class
+    type: string
+    description: asset, liability, income or expense.
+  - name: control_for
+    type: string
+    description: The sub-ledger it controls, if any.
+source:
+  type: landing
+  path: '{landing_root}/gl_account'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- gl_account_code
+dataset: bronze_general_ledger_gl_account
+compliance:
+  sensitivity: Internal

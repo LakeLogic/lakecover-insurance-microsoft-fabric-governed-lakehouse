@@ -1,0 +1,68 @@
+version: 1.0.0
+info:
+  title: Silver — Broker Portal Submission
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: business submitted by brokers through the portal, and what became
+    of it.'
+  table_name: '{silver_layer}_broker_portal_submission'
+  system: broker_portal
+  domain: distribution
+model:
+  fields:
+  - name: submission_id
+    type: string
+    required: true
+    description: Submission identifier.
+  - name: broker_id
+    type: string
+    required: true
+    description: The broker.
+  - name: quote_id
+    type: string
+    required: false
+    description: The quote it produced.
+  - name: product_code
+    type: string
+    required: false
+    description: The product.
+  - name: submitted_ts
+    type: timestamp
+    required: false
+    description: When submitted.
+  - name: outcome
+    type: string
+    required: true
+    description: quoted, declined or bound.
+  - name: policy_id
+    type: string
+    required: false
+    description: The policy, when bound.
+primary_key:
+- submission_id
+quality:
+  row_rules:
+  - name: submission_id_not_null
+    sql: submission_id IS NOT NULL
+    category: completeness
+    description: submission_id is always present (never null).
+  - name: outcome_accepted
+    sql: outcome IN ('quoted', 'declined', 'bound')
+    category: validity
+    description: Quoted, declined or bound.
+transformations:
+- deduplicate:
+    by:
+    - submission_id
+    sort_by:
+    - submitted_ts
+    order: desc
+dataset: silver_broker_portal_submission
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_broker_portal_submission
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

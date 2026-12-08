@@ -1,0 +1,404 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/1.0.0/schema.json",
+  "config": "{\"version\": \"5.43\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU10\"}}, \"settings\": {\"defaultFilterActionIsDataFilter\": true}}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "name": "page00",
+      "displayName": "Underwriting",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p0t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Underwriting\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"Synthetic data, pounds. The combined ratio is company-wide: the line, product and broker filters do not change it.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p0fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 120,
+          "height": 76,
+          "config": "{\"name\": \"p0fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 120, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.line\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"line\"}, \"Name\": \"gold_dim_product.line\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Line'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 888,
+          "y": 12,
+          "z": 21,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p0fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 888, \"y\": 12, \"z\": 21, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.product_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}, \"Name\": \"gold_dim_product.product_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Product'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1076,
+          "y": 12,
+          "z": 22,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p0fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1076, \"y\": 12, \"z\": 22, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Broker'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p0c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Loss Ratio\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Loss ratio'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 270,
+          "y": 100,
+          "z": 2,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p0c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 270, \"y\": 100, \"z\": 2, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_underwriting_result_monthly.Combined Ratio\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"u\", \"Entity\": \"gold_fact_underwriting_result_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"u\"}}, \"Property\": \"Combined Ratio\"}, \"Name\": \"gold_fact_underwriting_result_monthly.Combined Ratio\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Combined ratio (company-wide)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 516,
+          "y": 100,
+          "z": 3,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p0c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 516, \"y\": 100, \"z\": 3, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Earned Premium\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Earned premium'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 762,
+          "y": 100,
+          "z": 4,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p0c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 762, \"y\": 100, \"z\": 4, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Incurred\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Claims incurred'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 1008,
+          "y": 100,
+          "z": 5,
+          "width": 248,
+          "height": 96,
+          "config": "{\"name\": \"p0c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1008, \"y\": 100, \"z\": 5, \"width\": 248, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Frequency\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Claims per policy-year'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 6,
+          "width": 760,
+          "height": 488,
+          "config": "{\"name\": \"p0mon\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 6, \"width\": 760, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"clusteredColumnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.year_month\"}], \"Y\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}, {\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}, \"Name\": \"gold_dim_date.year_month\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Earned Premium\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Incurred\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Earned premium and claims incurred by month'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D98E04'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 800,
+          "y": 212,
+          "z": 7,
+          "width": 456,
+          "height": 488,
+          "config": "{\"name\": \"p0lr\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 212, \"z\": 7, \"width\": 456, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.year_month\"}], \"Y\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}, \"Name\": \"gold_dim_date.year_month\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Loss Ratio\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Loss ratio by month'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "page01",
+      "displayName": "Products & Brokers",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p1t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Products & Brokers\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"Where the losses come from. Direct business has no broker, so it shows as blank in the broker chart.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p1fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 120,
+          "height": 76,
+          "config": "{\"name\": \"p1fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 120, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.line\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"line\"}, \"Name\": \"gold_dim_product.line\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Line'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 888,
+          "y": 12,
+          "z": 21,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p1fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 888, \"y\": 12, \"z\": 21, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.product_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}, \"Name\": \"gold_dim_product.product_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Product'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1076,
+          "y": 12,
+          "z": 22,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p1fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1076, \"y\": 12, \"z\": 22, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Broker'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 104,
+          "z": 1,
+          "width": 760,
+          "height": 596,
+          "config": "{\"name\": \"p1mx\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 104, \"z\": 1, \"width\": 760, \"height\": 596}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"projections\": {\"Rows\": [{\"queryRef\": \"gold_dim_product.line\"}, {\"queryRef\": \"gold_dim_product.product_name\"}], \"Values\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}, {\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}, {\"queryRef\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}, {\"queryRef\": \"gold_fact_loss_ratio_monthly.Earned Exposure\"}, {\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}, {\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"line\"}, \"Name\": \"gold_dim_product.line\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}, \"Name\": \"gold_dim_product.product_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Earned Premium\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Earned Premium\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Incurred\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Incurred\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Loss Ratio\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Earned Exposure\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Earned Exposure\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Frequency\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Premium, claims and loss ratio by line and product'\"}}}}}]}, \"columnProperties\": {\"gold_fact_loss_ratio_monthly.Earned Premium\": {\"displayName\": \"Earned\"}, \"gold_fact_loss_ratio_monthly.Claims Incurred\": {\"displayName\": \"Incurred\"}, \"gold_fact_loss_ratio_monthly.Loss Ratio\": {\"displayName\": \"Loss ratio\"}, \"gold_fact_loss_ratio_monthly.Earned Exposure\": {\"displayName\": \"Policy-years\"}, \"gold_fact_loss_ratio_monthly.Claims Frequency\": {\"displayName\": \"Frequency\"}}}}"
+        },
+        {
+          "x": 800,
+          "y": 104,
+          "z": 2,
+          "width": 456,
+          "height": 296,
+          "config": "{\"name\": \"p1brk\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 104, \"z\": 2, \"width\": 456, \"height\": 296}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}], \"Y\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}, {\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Loss Ratio\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Loss ratio by broker'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_loss_ratio_monthly.Loss Ratio\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 800,
+          "y": 410,
+          "z": 3,
+          "width": 456,
+          "height": 290,
+          "config": "{\"name\": \"p1frq\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 410, \"z\": 3, \"width\": 456, \"height\": 290}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_product.product_name\"}], \"Y\": [{\"queryRef\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}, {\"Name\": \"l\", \"Entity\": \"gold_fact_loss_ratio_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}, \"Name\": \"gold_dim_product.product_name\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"l\"}}, \"Property\": \"Claims Frequency\"}, \"Name\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Claims per policy-year by product'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D98E04'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#D98E04'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_loss_ratio_monthly.Claims Frequency\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        }
+      ]
+    },
+    {
+      "name": "page02",
+      "displayName": "Claims & Exceptions",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p2t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Claims & Exceptions\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"Claims by report date. Claims dated before cover, or outside it, are quarantined before Gold and are not counted here.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p2fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 20,
+          "width": 120,
+          "height": 76,
+          "config": "{\"name\": \"p2fs0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 20, \"width\": 120, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.line\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"line\"}, \"Name\": \"gold_dim_product.line\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Line'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 888,
+          "y": 12,
+          "z": 21,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p2fs1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 888, \"y\": 12, \"z\": 21, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_product.product_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"pr\", \"Entity\": \"gold_dim_product\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"pr\"}}, \"Property\": \"product_name\"}, \"Name\": \"gold_dim_product.product_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Product'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 1076,
+          "y": 12,
+          "z": 22,
+          "width": 180,
+          "height": 76,
+          "config": "{\"name\": \"p2fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1076, \"y\": 12, \"z\": 22, \"width\": 180, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Broker'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p2c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_claim.Claims Reported\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Claims Reported\"}, \"Name\": \"gold_fact_claim.Claims Reported\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Claims reported'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 270,
+          "y": 100,
+          "z": 2,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p2c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 270, \"y\": 100, \"z\": 2, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_claim.Average Claim Cost\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Average Claim Cost\"}, \"Name\": \"gold_fact_claim.Average Claim Cost\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Average claim cost (by loss date)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 516,
+          "y": 100,
+          "z": 3,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p2c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 516, \"y\": 100, \"z\": 3, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_claim.Average Settlement Time\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Average Settlement Time\"}, \"Name\": \"gold_fact_claim.Average Settlement Time\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Days to settle (closed claims)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 762,
+          "y": 100,
+          "z": 4,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p2c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 762, \"y\": 100, \"z\": 4, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_claim.Fraud Referral Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Fraud Referral Rate\"}, \"Name\": \"gold_fact_claim.Fraud Referral Rate\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Referred for fraud'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 1008,
+          "y": 100,
+          "z": 5,
+          "width": 248,
+          "height": 96,
+          "config": "{\"name\": \"p2c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1008, \"y\": 100, \"z\": 5, \"width\": 248, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_cover.Double-Insured Vehicles\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_cover\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"Double-Insured Vehicles\"}, \"Name\": \"gold_dim_vehicle_cover.Double-Insured Vehicles\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicles insured twice (all dates)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 6,
+          "width": 400,
+          "height": 488,
+          "config": "{\"name\": \"p2peril\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 6, \"width\": 400, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_fact_claim.peril\"}], \"Y\": [{\"queryRef\": \"gold_fact_claim.Claims Reported\"}, {\"queryRef\": \"gold_fact_claim.Claims Referred For Fraud\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"peril\"}, \"Name\": \"gold_fact_claim.peril\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Claims Reported\"}, \"Name\": \"gold_fact_claim.Claims Reported\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Claims Referred For Fraud\"}, \"Name\": \"gold_fact_claim.Claims Referred For Fraud\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Claims and fraud referrals by peril'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_claim.Claims Reported\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#C2410C'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_claim.Claims Referred For Fraud\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 440,
+          "y": 212,
+          "z": 7,
+          "width": 816,
+          "height": 236,
+          "config": "{\"name\": \"p2cost\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 440, \"y\": 212, \"z\": 7, \"width\": 816, \"height\": 236}}], \"singleVisual\": {\"visualType\": \"clusteredColumnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.year_month\"}], \"Y\": [{\"queryRef\": \"gold_fact_claim.Claims Paid To Date\"}, {\"queryRef\": \"gold_fact_claim.Claims Open Reserve\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"cl\", \"Entity\": \"gold_fact_claim\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}, \"Name\": \"gold_dim_date.year_month\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Claims Paid To Date\"}, \"Name\": \"gold_fact_claim.Claims Paid To Date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"cl\"}}, \"Property\": \"Claims Open Reserve\"}, \"Name\": \"gold_fact_claim.Claims Open Reserve\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Paid and still reserved, on claims reported each month'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_claim.Claims Paid To Date\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA5B1'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_claim.Claims Open Reserve\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"axisType\": {\"expr\": {\"Literal\": {\"Value\": \"'Categorical'\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 440,
+          "y": 458,
+          "z": 8,
+          "width": 816,
+          "height": 242,
+          "config": "{\"name\": \"p2veh\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 440, \"y\": 458, \"z\": 8, \"width\": 816, \"height\": 242}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_vehicle_cover.registration\"}, {\"queryRef\": \"gold_dim_vehicle_cover.policy_id\"}, {\"queryRef\": \"gold_dim_vehicle_cover.other_policy_id\"}, {\"queryRef\": \"gold_dim_vehicle_cover.valid_from\"}, {\"queryRef\": \"gold_dim_vehicle_cover.valid_to\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"v\", \"Entity\": \"gold_dim_vehicle_cover\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"registration\"}, \"Name\": \"gold_dim_vehicle_cover.registration\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"policy_id\"}, \"Name\": \"gold_dim_vehicle_cover.policy_id\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"other_policy_id\"}, \"Name\": \"gold_dim_vehicle_cover.other_policy_id\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"valid_from\"}, \"Name\": \"gold_dim_vehicle_cover.valid_from\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"v\"}}, \"Property\": \"valid_to\"}, \"Name\": \"gold_dim_vehicle_cover.valid_to\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Vehicles covered by two policies on overlapping dates (kept and flagged for review)'\"}}}}}]}, \"objects\": {\"total\": [{\"properties\": {\"totals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"values\": [{\"properties\": {\"wordWrap\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"columnHeaders\": [{\"properties\": {\"wordWrap\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}, \"columnProperties\": {\"gold_dim_vehicle_cover.registration\": {\"displayName\": \"Registration\"}, \"gold_dim_vehicle_cover.policy_id\": {\"displayName\": \"Policy\"}, \"gold_dim_vehicle_cover.other_policy_id\": {\"displayName\": \"Also on\"}, \"gold_dim_vehicle_cover.valid_from\": {\"displayName\": \"From\"}, \"gold_dim_vehicle_cover.valid_to\": {\"displayName\": \"To\"}}}}",
+          "filters": "[{\"name\": \"f_double_insured\", \"type\": \"Categorical\", \"howCreated\": 1, \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"gold_dim_vehicle_cover\"}}, \"Property\": \"double_insured\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"x\", \"Entity\": \"gold_dim_vehicle_cover\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"In\": {\"Expressions\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"x\"}}, \"Property\": \"double_insured\"}}], \"Values\": [[{\"Literal\": {\"Value\": \"true\"}}]]}}}]}}]"
+        }
+      ]
+    },
+    {
+      "name": "page03",
+      "displayName": "Reconciliation",
+      "width": 1280,
+      "height": 720,
+      "config": "{\"visibility\": 0}",
+      "displayOption": 1,
+      "filters": "[]",
+      "visualContainers": [
+        {
+          "x": 24,
+          "y": 8,
+          "z": 0,
+          "width": 396,
+          "height": 84,
+          "config": "{\"name\": \"p3t\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 8, \"z\": 0, \"width\": 396, \"height\": 84}}], \"singleVisual\": {\"visualType\": \"textbox\", \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Reconciliation\", \"textStyle\": {\"fontWeight\": \"bold\", \"fontSize\": \"14pt\"}}]}, {\"textRuns\": [{\"value\": \"Each broker's bordereau against its control slip, written premium in the ledger against the policy system, and the underwriting result month by month.\", \"textStyle\": {\"fontSize\": \"10pt\"}}]}]}}]}}}"
+        },
+        {
+          "x": 430,
+          "y": 4,
+          "z": 24,
+          "width": 316,
+          "height": 92,
+          "config": "{\"name\": \"p3fsd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 430, \"y\": 4, \"z\": 24, \"width\": 316, \"height\": 92}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_date.full_date\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Dates'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"date\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}], \"slider\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}"
+        },
+        {
+          "x": 760,
+          "y": 12,
+          "z": 22,
+          "width": 200,
+          "height": 76,
+          "config": "{\"name\": \"p3fs2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 760, \"y\": 12, \"z\": 22, \"width\": 200, \"height\": 76}}], \"singleVisual\": {\"visualType\": \"slicer\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Broker'\"}}}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"items\": [{\"properties\": {\"textSize\": {\"expr\": {\"Literal\": {\"Value\": \"9D\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 100,
+          "z": 1,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p3c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 100, \"z\": 1, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_bordereau_reconciliation.Bordereaux Received\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"gold_fact_bordereau_reconciliation\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bordereaux Received\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Bordereaux Received\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Bordereaux received'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 270,
+          "y": 100,
+          "z": 2,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p3c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 270, \"y\": 100, \"z\": 2, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_bordereau_reconciliation.Bordereaux Not Agreeing\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"gold_fact_bordereau_reconciliation\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bordereaux Not Agreeing\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Bordereaux Not Agreeing\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Not agreeing with the control slip'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 516,
+          "y": 100,
+          "z": 3,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p3c2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 516, \"y\": 100, \"z\": 3, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_bordereau_reconciliation.Bordereau Difference\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"b\", \"Entity\": \"gold_fact_bordereau_reconciliation\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bordereau Difference\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Bordereau Difference\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Lines minus control slip'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 762,
+          "y": 100,
+          "z": 4,
+          "width": 236,
+          "height": 96,
+          "config": "{\"name\": \"p3c3\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 762, \"y\": 100, \"z\": 4, \"width\": 236, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_premium_reconciliation_daily.Premium Days Not Agreeing\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"p\", \"Entity\": \"gold_fact_premium_reconciliation_daily\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"p\"}}, \"Property\": \"Premium Days Not Agreeing\"}, \"Name\": \"gold_fact_premium_reconciliation_daily.Premium Days Not Agreeing\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Days ledger and policy system differ'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 1008,
+          "y": 100,
+          "z": 5,
+          "width": 248,
+          "height": 96,
+          "config": "{\"name\": \"p3c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1008, \"y\": 100, \"z\": 5, \"width\": 248, \"height\": 96}}], \"singleVisual\": {\"visualType\": \"card\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_fact_underwriting_result_monthly.Underwriting Result\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"u\", \"Entity\": \"gold_fact_underwriting_result_monthly\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"u\"}}, \"Property\": \"Underwriting Result\"}, \"Name\": \"gold_fact_underwriting_result_monthly.Underwriting Result\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Underwriting result (company-wide)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"22D\"}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 24,
+          "y": 212,
+          "z": 6,
+          "width": 400,
+          "height": 488,
+          "config": "{\"name\": \"p3wf\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 24, \"y\": 212, \"z\": 6, \"width\": 400, \"height\": 488}}], \"singleVisual\": {\"visualType\": \"waterfallChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.year_month\"}], \"Y\": [{\"queryRef\": \"gold_fact_underwriting_result_monthly.Underwriting Result\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"u\", \"Entity\": \"gold_fact_underwriting_result_monthly\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}, \"Name\": \"gold_dim_date.year_month\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"u\"}}, \"Property\": \"Underwriting Result\"}, \"Name\": \"gold_fact_underwriting_result_monthly.Underwriting Result\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"year_month\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Underwriting result month by month (the last bar is the total)'\"}}}}}]}, \"objects\": {\"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"labelDisplayUnits\": {\"expr\": {\"Literal\": {\"Value\": \"1D\"}}}}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        },
+        {
+          "x": 440,
+          "y": 212,
+          "z": 7,
+          "width": 816,
+          "height": 236,
+          "config": "{\"name\": \"p3bdx\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 440, \"y\": 212, \"z\": 7, \"width\": 816, \"height\": 236}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"projections\": {\"Values\": [{\"queryRef\": \"gold_dim_broker.broker_name\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.bdx_period\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.status\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.Control Slip Premium\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.Bordereau Lines Premium\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.Bordereau Difference\"}, {\"queryRef\": \"gold_fact_bordereau_reconciliation.arrived_late\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"br\", \"Entity\": \"gold_dim_broker\", \"Type\": 0}, {\"Name\": \"b\", \"Entity\": \"gold_fact_bordereau_reconciliation\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"br\"}}, \"Property\": \"broker_name\"}, \"Name\": \"gold_dim_broker.broker_name\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"bdx_period\"}, \"Name\": \"gold_fact_bordereau_reconciliation.bdx_period\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"status\"}, \"Name\": \"gold_fact_bordereau_reconciliation.status\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Control Slip Premium\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Control Slip Premium\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bordereau Lines Premium\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Bordereau Lines Premium\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"Bordereau Difference\"}, \"Name\": \"gold_fact_bordereau_reconciliation.Bordereau Difference\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"b\"}}, \"Property\": \"arrived_late\"}, \"Name\": \"gold_fact_bordereau_reconciliation.arrived_late\"}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Each bordereau against its control slip'\"}}}}}]}, \"objects\": {\"total\": [{\"properties\": {\"totals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"values\": [{\"properties\": {\"wordWrap\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"columnHeaders\": [{\"properties\": {\"wordWrap\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}, \"columnProperties\": {\"gold_dim_broker.broker_name\": {\"displayName\": \"Broker\"}, \"gold_fact_bordereau_reconciliation.bdx_period\": {\"displayName\": \"Month\"}, \"gold_fact_bordereau_reconciliation.status\": {\"displayName\": \"Status\"}, \"gold_fact_bordereau_reconciliation.Control Slip Premium\": {\"displayName\": \"Control slip\"}, \"gold_fact_bordereau_reconciliation.Bordereau Lines Premium\": {\"displayName\": \"Lines\"}, \"gold_fact_bordereau_reconciliation.Bordereau Difference\": {\"displayName\": \"Difference\"}, \"gold_fact_bordereau_reconciliation.arrived_late\": {\"displayName\": \"Late\"}}}}"
+        },
+        {
+          "x": 440,
+          "y": 458,
+          "z": 8,
+          "width": 816,
+          "height": 242,
+          "config": "{\"name\": \"p3prem\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 440, \"y\": 458, \"z\": 8, \"width\": 816, \"height\": 242}}], \"singleVisual\": {\"visualType\": \"clusteredColumnChart\", \"projections\": {\"Category\": [{\"queryRef\": \"gold_dim_date.full_date\"}], \"Y\": [{\"queryRef\": \"gold_fact_premium_reconciliation_daily.Ledger Premium\"}, {\"queryRef\": \"gold_fact_premium_reconciliation_daily.Policy System Premium\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"gold_dim_date\", \"Type\": 0}, {\"Name\": \"p\", \"Entity\": \"gold_fact_premium_reconciliation_daily\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}, \"Name\": \"gold_dim_date.full_date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"p\"}}, \"Property\": \"Ledger Premium\"}, \"Name\": \"gold_fact_premium_reconciliation_daily.Ledger Premium\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"p\"}}, \"Property\": \"Policy System Premium\"}, \"Name\": \"gold_fact_premium_reconciliation_daily.Policy System Premium\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"full_date\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Written premium: ledger against policy system, by day'\"}}}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"defaultColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#0E7C86'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_premium_reconciliation_daily.Ledger Premium\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#9AA5B1'\"}}}}}}, \"selector\": {\"metadata\": \"gold_fact_premium_reconciliation_daily.Policy System Premium\"}}], \"categoryAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"valueAxis\": [{\"properties\": {\"showAxisTitle\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}"
+        }
+      ]
+    }
+  ]
+}

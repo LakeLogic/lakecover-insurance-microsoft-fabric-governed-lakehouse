@@ -1,0 +1,67 @@
+version: 1.0.0
+info:
+  title: Silver — Broker Portal Broker
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: appointed brokers and their commission terms.'
+  table_name: '{silver_layer}_broker_portal_broker'
+  system: broker_portal
+  domain: distribution
+model:
+  fields:
+  - name: broker_id
+    type: string
+    required: true
+    description: Broker identifier (BRK-nnn).
+  - name: broker_name
+    type: string
+    required: true
+    description: Trading name (fictional).
+  - name: commission_rate
+    type: decimal
+    required: false
+    description: Commission rate on gross written premium, as a fraction.
+  - name: status
+    type: string
+    required: false
+    description: active or suspended.
+  - name: appointed_date
+    type: date
+    required: false
+    description: When appointed.
+  - name: bordereau_layout
+    type: string
+    required: false
+    description: 'The broker''s bordereau layout: northgate_csv, harbourside_xlsx or none.'
+primary_key:
+- broker_id
+quality:
+  row_rules:
+  - name: broker_id_not_null
+    sql: broker_id IS NOT NULL
+    category: completeness
+    description: broker_id is always present (never null).
+  - name: status_accepted
+    sql: status IN ('active', 'suspended')
+    category: validity
+    description: Active or suspended.
+  - name: rate_in_range
+    sql: commission_rate BETWEEN 0 AND 0.35
+    category: validity
+    description: Commission is between 0 and 35%.
+transformations:
+- deduplicate:
+    by:
+    - broker_id
+    sort_by:
+    - appointed_date
+    order: desc
+dataset: silver_broker_portal_broker
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_broker_portal_broker
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

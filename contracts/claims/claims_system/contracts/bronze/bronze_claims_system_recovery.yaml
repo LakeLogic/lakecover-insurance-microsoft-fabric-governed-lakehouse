@@ -1,0 +1,41 @@
+version: 1.0.0
+info:
+  title: Bronze — Claims System Recovery
+  target_layer: bronze
+  description: 'Money recovered on a claim: from a third party''s insurer, from salvage, or the excess.'
+  table_name: '{bronze_layer}_claims_system_recovery'
+  domain: claims
+  system: claims_system
+model:
+  fields:
+  - name: recovery_id
+    type: string
+    description: Recovery identifier.
+  - name: claim_id
+    type: string
+    description: The claim.
+    foreign_key:
+      contract: bronze_claims_system_claim
+      column: claim_id
+  - name: recovery_type
+    type: string
+    description: third_party_insurer, salvage or excess.
+  - name: amount
+    type: decimal
+    description: Amount recovered.
+  - name: received_date
+    type: date
+    description: When it was received.
+source:
+  type: landing
+  path: '{landing_root}/recovery'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- recovery_id
+dataset: bronze_claims_system_recovery
+compliance:
+  sensitivity: Confidential

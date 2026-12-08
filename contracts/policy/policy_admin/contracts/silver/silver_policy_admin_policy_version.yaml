@@ -1,0 +1,87 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Policy Version
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: every version of a policy''s cover: the first version at inception,
+    then one per mid-term change. Each version applies from valid_from to valid_to; the price depends on which version
+    was live.'
+  table_name: '{silver_layer}_policy_admin_policy_version'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy.
+  - name: version_no
+    type: integer
+    required: true
+    description: Version number, 1 at inception.
+  - name: valid_from
+    type: date
+    required: true
+    description: First day the version applied.
+  - name: valid_to
+    type: date
+    required: true
+    description: Last day the version applied.
+  - name: change_reason
+    type: string
+    required: false
+    description: new_business, add_driver, change_vehicle, change_address or reinstatement.
+  - name: annual_premium
+    type: decimal
+    required: true
+    description: Annual premium for the version, pounds, including insurance premium tax.
+  - name: excess
+    type: decimal
+    required: false
+    description: Compulsory plus voluntary excess.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the version was recorded.
+primary_key:
+- policy_id
+- version_no
+quality:
+  row_rules:
+  - name: policy_id_not_null
+    sql: policy_id IS NOT NULL
+    category: completeness
+    description: policy_id is always present (never null).
+  - name: version_no_not_null
+    sql: version_no IS NOT NULL
+    category: completeness
+    description: version_no is always present (never null).
+  - name: valid_to_after_valid_from
+    sql: valid_to >= valid_from
+    category: consistency
+    description: A version ends on or after it starts.
+  - name: premium_positive
+    sql: annual_premium > 0
+    category: validity
+    description: A version's premium is positive.
+transformations:
+- deduplicate:
+    by:
+    - policy_id
+    - version_no
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_policy_admin_policy_version
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_policy_version
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: relationship_ended
+    basis: 'Demonstration policy: 7 years after the policy ends.'

@@ -1,0 +1,56 @@
+version: 1.0.0
+info:
+  title: Bronze — Repair Network Repair Estimate
+  target_layer: bronze
+  description: 'Garage estimates and invoices from the repair network''s paged API: one XML file per page, one <Estimate>
+    element per estimate. An estimate is sent again when it is approved and again when invoiced.'
+  table_name: '{bronze_layer}_repair_network_repair_estimate'
+  domain: claims
+  system: repair_network
+model:
+  fields:
+  - name: EstimateId
+    type: string
+    description: Estimate identifier.
+  - name: ClaimId
+    type: string
+    description: The claim.
+  - name: GarageId
+    type: string
+    description: The garage.
+  - name: GarageName
+    type: string
+    description: Garage name (fictional).
+  - name: LabourAmount
+    type: string
+    description: Labour, as text; cast in Silver.
+  - name: PartsAmount
+    type: string
+    description: Parts, as text; cast in Silver.
+  - name: TotalAmount
+    type: string
+    description: Total, as text; cast in Silver.
+  - name: Currency
+    type: string
+    description: GBP.
+  - name: Status
+    type: string
+    description: submitted, approved or invoiced.
+  - name: SubmittedAt
+    type: string
+    description: When this version was sent (ISO 8601).
+source:
+  type: landing
+  path: '{landing_root}/repair_estimate'
+  format: xml
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+  options:
+    row_tag: Estimate
+primary_key:
+- EstimateId
+dataset: bronze_repair_network_repair_estimate
+compliance:
+  sensitivity: Internal

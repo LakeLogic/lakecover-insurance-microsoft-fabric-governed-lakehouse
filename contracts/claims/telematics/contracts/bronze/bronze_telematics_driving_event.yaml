@@ -1,0 +1,45 @@
+version: 1.0.0
+info:
+  title: Bronze — Telematics Driving Event
+  target_layer: bronze
+  description: Harsh braking, rapid acceleration, speeding and phone-use events within a trip, streamed as JSON.
+  table_name: '{bronze_layer}_telematics_driving_event'
+  domain: claims
+  system: telematics
+model:
+  fields:
+  - name: event_id
+    type: string
+    description: Event identifier.
+  - name: trip_id
+    type: string
+    description: The trip.
+    foreign_key:
+      contract: bronze_telematics_trip
+      column: trip_id
+  - name: event_ts
+    type: timestamp
+    description: When it happened.
+  - name: event_type
+    type: string
+    description: harsh_brake, rapid_acceleration, speeding or phone_use.
+  - name: speed_mph
+    type: decimal
+    description: Speed at the time.
+  - name: location_cell
+    type: string
+    description: A 1 km grid cell reference (synthetic).
+    pii: true
+    classification: location
+source:
+  type: stream
+  path: '{landing_root}/driving_event'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+primary_key:
+- event_id
+dataset: bronze_telematics_driving_event
+compliance:
+  sensitivity: PII

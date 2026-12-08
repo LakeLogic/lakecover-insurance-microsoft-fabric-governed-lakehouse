@@ -1,0 +1,64 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Cover
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the perils each policy version covers, with the sum insured and
+    excess for each.'
+  table_name: '{silver_layer}_policy_admin_cover'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: cover_id
+    type: string
+    required: true
+    description: Cover identifier.
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy.
+  - name: version_no
+    type: integer
+    required: true
+    description: The version.
+  - name: peril
+    type: string
+    required: true
+    description: accident, fire, theft, windscreen, third_party, storm, flood, escape_of_water or accidental_damage.
+  - name: sum_insured
+    type: decimal
+    required: true
+    description: The most the policy pays for the peril.
+  - name: excess
+    type: decimal
+    required: false
+    description: Excess for the peril.
+primary_key:
+- cover_id
+quality:
+  row_rules:
+  - name: cover_id_not_null
+    sql: cover_id IS NOT NULL
+    category: completeness
+    description: cover_id is always present (never null).
+  - name: sum_insured_positive
+    sql: sum_insured > 0
+    category: validity
+    description: A sum insured is positive.
+transformations:
+- deduplicate:
+    by:
+    - cover_id
+    sort_by:
+    - cover_id
+    order: desc
+dataset: silver_policy_admin_cover
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_cover
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

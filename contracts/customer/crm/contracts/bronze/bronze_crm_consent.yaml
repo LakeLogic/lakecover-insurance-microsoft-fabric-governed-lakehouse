@@ -1,0 +1,44 @@
+version: 1.0.0
+info:
+  title: Bronze — Crm Consent
+  target_layer: bronze
+  description: Marketing, telematics and third-party sharing consents, one row per policyholder and purpose as last
+    recorded.
+  table_name: '{bronze_layer}_crm_consent'
+  domain: customer
+  system: crm
+model:
+  fields:
+  - name: consent_id
+    type: string
+    description: Identifier of the consent record.
+  - name: policyholder_id
+    type: string
+    description: The policyholder.
+    foreign_key:
+      contract: bronze_crm_policyholder
+      column: policyholder_id
+  - name: purpose
+    type: string
+    description: marketing, telematics or third_party_sharing.
+  - name: granted
+    type: boolean
+    description: Whether the policyholder granted the purpose.
+  - name: recorded_at
+    type: timestamp
+    description: When the consent was recorded.
+source:
+  type: landing
+  path: '{landing_root}/consent'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- consent_id
+dataset: bronze_crm_consent
+compliance:
+  sensitivity: PII
+retention:
+  subject_identifier: policyholder_id

@@ -1,0 +1,72 @@
+version: 1.0.0
+info:
+  title: Silver — Vehicle Register Vehicle Model
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: makes and models with their insurance group (fictional makes).
+    Every file is the complete register, so a model missing from the next file has been withdrawn.'
+  table_name: '{silver_layer}_vehicle_register_vehicle_model'
+  system: vehicle_register
+  domain: reference
+model:
+  fields:
+  - name: vehicle_model_code
+    type: string
+    required: true
+    description: Model code.
+  - name: make
+    type: string
+    required: false
+    description: Make (fictional).
+  - name: model
+    type: string
+    required: false
+    description: Model.
+  - name: insurance_group
+    type: integer
+    required: true
+    description: Insurance group, 1 (cheapest) to 50.
+  - name: body_type
+    type: string
+    required: false
+    description: hatchback, saloon, estate or suv.
+  - name: fuel
+    type: string
+    required: false
+    description: petrol, diesel, hybrid or electric.
+  - name: is_deleted
+    type: boolean
+    required: false
+    description: True once the model is missing from a later full file.
+  - name: deleted_at
+    type: timestamp
+    required: false
+    description: When the model was found missing.
+primary_key:
+- vehicle_model_code
+quality:
+  row_rules:
+  - name: vehicle_model_code_not_null
+    sql: vehicle_model_code IS NOT NULL
+    category: completeness
+    description: vehicle_model_code is always present (never null).
+  - name: group_in_range
+    sql: insurance_group BETWEEN 1 AND 50
+    category: validity
+    description: Groups run 1 to 50.
+materialization:
+  strategy: merge
+  soft_delete_column: is_deleted
+  soft_delete_time_column: deleted_at
+  deletion:
+    strategy: snapshot_reconcile
+    max_delete_ratio: 0.2
+dataset: silver_vehicle_register_vehicle_model
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_vehicle_register_vehicle_model
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Public

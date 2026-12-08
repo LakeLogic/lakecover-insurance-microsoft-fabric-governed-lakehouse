@@ -1,0 +1,54 @@
+version: 1.0.0
+info:
+  title: Bronze — Telematics Trip
+  target_layer: bronze
+  description: Trips recorded by in-car devices on telematics motor policies, streamed as a JSON event when each
+    trip ends.
+  table_name: '{bronze_layer}_telematics_trip'
+  domain: claims
+  system: telematics
+model:
+  fields:
+  - name: trip_id
+    type: string
+    description: Trip identifier.
+  - name: device_id
+    type: string
+    description: The in-car device.
+  - name: policy_id
+    type: string
+    description: The policy the device is fitted under.
+  - name: start_ts
+    type: timestamp
+    description: Trip start.
+  - name: end_ts
+    type: timestamp
+    description: Trip end.
+  - name: distance_miles
+    type: decimal
+    description: Distance driven.
+  - name: max_speed_mph
+    type: decimal
+    description: Highest speed recorded.
+  - name: start_area
+    type: string
+    description: Postcode district where the trip started.
+    pii: true
+    classification: location
+  - name: end_area
+    type: string
+    description: Postcode district where the trip ended.
+    pii: true
+    classification: location
+source:
+  type: stream
+  path: '{landing_root}/trip'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+primary_key:
+- trip_id
+dataset: bronze_telematics_trip
+compliance:
+  sensitivity: PII

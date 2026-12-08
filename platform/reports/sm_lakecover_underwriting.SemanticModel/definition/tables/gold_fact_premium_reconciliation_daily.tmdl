@@ -1,0 +1,64 @@
+/// Written premium in the ledger against the policy system, per posting day. Synthetic data, pounds.
+/// From contracts/finance/general_ledger/contracts/gold/gold_fact_premium_reconciliation_daily.yaml.
+table gold_fact_premium_reconciliation_daily
+	lineageTag: 22a824cc-3f63-5f27-a787-dd59b4f044bd
+
+	/// Written premium posted to the ledger.
+	measure 'Ledger Premium' = SUM(gold_fact_premium_reconciliation_daily[ledger_premium])
+		formatString: £#,0
+
+	/// Written premium in the policy system.
+	measure 'Policy System Premium' = SUM(gold_fact_premium_reconciliation_daily[policy_system_premium])
+		formatString: £#,0
+
+	/// Ledger minus policy system.
+	measure 'Premium Difference' = SUM(gold_fact_premium_reconciliation_daily[difference])
+		formatString: £#,0.00
+
+	/// Days where the ledger and policy system differ.
+	measure 'Premium Days Not Agreeing' = CALCULATE(COUNTROWS(gold_fact_premium_reconciliation_daily), gold_fact_premium_reconciliation_daily[agrees] = FALSE())
+		formatString: #,0
+
+	/// Posting day.
+	column recon_date
+		dataType: dateTime
+		sourceColumn: recon_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// Net credits to written premium (GL 4000).
+	column ledger_premium
+		dataType: decimal
+		sourceColumn: ledger_premium
+		summarizeBy: none
+		isHidden
+
+	/// Premium movements posted in policy administration.
+	column policy_system_premium
+		dataType: decimal
+		sourceColumn: policy_system_premium
+		summarizeBy: none
+		isHidden
+
+	/// Ledger minus policy system.
+	column difference
+		dataType: decimal
+		sourceColumn: difference
+		summarizeBy: none
+		isHidden
+
+	/// Difference under half a penny.
+	column agrees
+		dataType: boolean
+		sourceColumn: agrees
+		summarizeBy: none
+
+	partition gold_fact_premium_reconciliation_daily = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_finance"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_premium_reconciliation_daily"]}[Data],
+					Result = Table.SelectColumns(Table, {"recon_date", "ledger_premium", "policy_system_premium", "difference", "agrees"})
+				in
+					Result

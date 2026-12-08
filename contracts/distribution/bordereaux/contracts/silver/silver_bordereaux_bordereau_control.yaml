@@ -1,0 +1,66 @@
+version: 1.0.0
+info:
+  title: Silver — Bordereaux Bordereau Control
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the control slip each broker sends with a bordereau: the line
+    count and total gross premium the file should hold.'
+  table_name: '{silver_layer}_bordereaux_bordereau_control'
+  system: bordereaux
+  domain: distribution
+model:
+  fields:
+  - name: broker_id
+    type: string
+    required: true
+    description: The broker.
+  - name: bdx_period
+    type: string
+    required: true
+    description: The month covered (YYYY-MM).
+  - name: file_name
+    type: string
+    required: false
+    description: The bordereau file it controls.
+  - name: line_count
+    type: integer
+    required: false
+    description: Lines the file should hold.
+  - name: total_gross_premium
+    type: decimal
+    required: true
+    description: Total gross premium the file should hold.
+  - name: received_date
+    type: date
+    required: false
+    description: When it arrived.
+primary_key:
+- broker_id
+- bdx_period
+quality:
+  row_rules:
+  - name: broker_id_not_null
+    sql: broker_id IS NOT NULL
+    category: completeness
+    description: broker_id is always present (never null).
+  - name: bdx_period_not_null
+    sql: bdx_period IS NOT NULL
+    category: completeness
+    description: bdx_period is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - broker_id
+    - bdx_period
+    sort_by:
+    - received_date
+    order: desc
+dataset: silver_bordereaux_bordereau_control
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_bordereaux_bordereau_control
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

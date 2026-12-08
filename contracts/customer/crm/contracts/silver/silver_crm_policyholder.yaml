@@ -1,0 +1,107 @@
+version: 1.0.0
+info:
+  title: Silver — Crm Policyholder
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: policyholders and quote-only customers as exported from the CRM
+    each day: one row per person changed that day.'
+  table_name: '{silver_layer}_crm_policyholder'
+  system: crm
+  domain: customer
+model:
+  fields:
+  - name: policyholder_id
+    type: string
+    required: true
+    description: The CRM's identifier for the person (PH-nnnnnn).
+  - name: full_name
+    type: string
+    required: true
+    description: Full name.
+    pii: true
+    classification: person_name
+  - name: date_of_birth
+    type: date
+    required: false
+    description: Date of birth.
+    pii: true
+    classification: date_of_birth
+  - name: email
+    type: string
+    required: false
+    description: Contact email address (always @example.test).
+    pii: true
+    classification: email
+  - name: phone
+    type: string
+    required: false
+    description: Contact phone number (a drama-range number).
+    pii: true
+    classification: phone
+  - name: licence_number
+    type: string
+    required: false
+    description: Driving licence number (synthetic, LKCVR prefix).
+    pii: true
+    classification: driving_licence
+  - name: town
+    type: string
+    required: false
+    description: Town of the current address.
+  - name: postcode
+    type: string
+    required: false
+    description: Postcode of the current address.
+    pii: true
+    classification: postcode
+  - name: status
+    type: string
+    required: true
+    description: active, lapsed (no live policy), quote_only or erasure_requested.
+  - name: customer_since
+    type: date
+    required: false
+    description: The date of the person's first quote or policy.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the CRM last changed the record.
+primary_key:
+- policyholder_id
+quality:
+  row_rules:
+  - name: policyholder_id_not_null
+    sql: policyholder_id IS NOT NULL
+    category: completeness
+    description: policyholder_id is always present (never null).
+  - name: date_of_birth_in_past
+    sql: date_of_birth < CURRENT_DATE()
+    category: validity
+    description: A date of birth is in the past.
+  - name: status_accepted
+    sql: status IN ('active', 'lapsed', 'quote_only', 'erasure_requested')
+    category: validity
+    description: One of the four CRM states.
+transformations:
+- deduplicate:
+    by:
+    - policyholder_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_crm_policyholder
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_crm_policyholder
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII
+  retention:
+    period: P7Y
+    starts: relationship_ended
+    basis: 'Demonstration policy: 7 years after the last policy or claim closes; a quote-only customer 12 months
+      after the quote.'
+retention:
+  subject_identifier: policyholder_id

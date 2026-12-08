@@ -1,0 +1,59 @@
+version: 1.0.0
+info:
+  title: Silver — Reinsurance Reinsurance Recovery
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: claims recovered from reinsurers, per claim and quarter.'
+  table_name: '{silver_layer}_reinsurance_reinsurance_recovery'
+  system: reinsurance
+  domain: finance
+model:
+  fields:
+  - name: ri_recovery_id
+    type: string
+    required: true
+    description: Recovery identifier.
+  - name: treaty_id
+    type: string
+    required: true
+    description: The treaty.
+  - name: claim_id
+    type: string
+    required: false
+    description: The claim.
+  - name: quarter
+    type: string
+    required: false
+    description: The quarter (YYYY-Qn).
+  - name: amount
+    type: decimal
+    required: true
+    description: Amount recovered, pounds.
+  - name: received_date
+    type: date
+    required: false
+    description: When it was received.
+primary_key:
+- ri_recovery_id
+quality:
+  row_rules:
+  - name: ri_recovery_id_not_null
+    sql: ri_recovery_id IS NOT NULL
+    category: completeness
+    description: ri_recovery_id is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - ri_recovery_id
+    sort_by:
+    - received_date
+    order: desc
+dataset: silver_reinsurance_reinsurance_recovery
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_reinsurance_reinsurance_recovery
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

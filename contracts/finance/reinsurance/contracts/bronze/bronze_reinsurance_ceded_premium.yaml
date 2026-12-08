@@ -1,0 +1,38 @@
+version: 1.0.0
+info:
+  title: Bronze — Reinsurance Ceded Premium
+  target_layer: bronze
+  description: Premium ceded to reinsurers under each treaty, per quarter.
+  table_name: '{bronze_layer}_reinsurance_ceded_premium'
+  domain: finance
+  system: reinsurance
+model:
+  fields:
+  - name: cession_id
+    type: string
+    description: Cession identifier.
+  - name: treaty_id
+    type: string
+    description: The treaty.
+  - name: quarter
+    type: string
+    description: The quarter (YYYY-Qn).
+  - name: ceded_amount
+    type: decimal
+    description: Premium ceded, pounds.
+  - name: posted_date
+    type: date
+    description: When it was posted.
+source:
+  type: landing
+  path: '{landing_root}/ceded_premium'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- cession_id
+dataset: bronze_reinsurance_ceded_premium
+compliance:
+  sensitivity: Confidential

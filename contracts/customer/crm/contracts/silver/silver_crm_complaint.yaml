@@ -1,0 +1,86 @@
+version: 1.0.0
+info:
+  title: Silver — Crm Complaint
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: complaints logged against a policy, with how and when each was
+    resolved.'
+  table_name: '{silver_layer}_crm_complaint'
+  system: crm
+  domain: customer
+model:
+  fields:
+  - name: complaint_id
+    type: string
+    required: true
+    description: Complaint identifier (CMP-nnnnnn).
+  - name: policyholder_id
+    type: string
+    required: true
+    description: The complainant.
+  - name: policy_id
+    type: string
+    required: false
+    description: The policy complained about.
+  - name: received_date
+    type: date
+    required: true
+    description: When the complaint was received.
+  - name: category
+    type: string
+    required: false
+    description: claims_handling, pricing, service or cancellation.
+  - name: status
+    type: string
+    required: true
+    description: open or resolved.
+  - name: resolved_date
+    type: date
+    required: false
+    description: When it was resolved; empty while open.
+  - name: outcome
+    type: string
+    required: false
+    description: upheld or not_upheld once resolved.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the CRM last changed the record.
+primary_key:
+- complaint_id
+quality:
+  row_rules:
+  - name: complaint_id_not_null
+    sql: complaint_id IS NOT NULL
+    category: completeness
+    description: complaint_id is always present (never null).
+  - name: status_accepted
+    sql: status IN ('open', 'resolved')
+    category: validity
+    description: Open or resolved.
+  - name: resolved_has_date
+    sql: status <> 'resolved' OR resolved_date IS NOT NULL
+    category: consistency
+    description: A resolved complaint has a resolved date.
+  - name: resolved_after_received
+    sql: resolved_date IS NULL OR resolved_date >= received_date
+    category: consistency
+    description: A complaint is resolved on or after it is received.
+transformations:
+- deduplicate:
+    by:
+    - complaint_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_crm_complaint
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_crm_complaint
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+retention:
+  subject_identifier: policyholder_id

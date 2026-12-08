@@ -1,0 +1,59 @@
+version: 1.0.0
+info:
+  title: Bronze — Fnol Claim Form
+  target_layer: bronze
+  description: First-notice-of-loss claim forms as PDFs; the claim, policy, date and type of loss and the estimate
+    are read from the page text.
+  table_name: '{bronze_layer}_fnol_claim_form'
+  domain: claims
+  system: fnol
+model:
+  fields:
+  - name: file_path
+    type: string
+    description: The landing path of the PDF the row was read from.
+  - name: claim_id
+    type: string
+    description: Claim reference.
+    extraction_task: metadata
+    extraction_examples:
+    - Claim reference:\s*(CLM-\d{6})
+  - name: policy_id
+    type: string
+    description: Policy number.
+    extraction_task: metadata
+    extraction_examples:
+    - Policy number:\s*(POL-\d{7})
+  - name: loss_date
+    type: string
+    description: Date of loss (YYYY-MM-DD).
+    extraction_task: metadata
+    extraction_examples:
+    - Date of loss:\s*(\d{4}-\d{2}-\d{2})
+  - name: peril
+    type: string
+    description: Type of loss.
+    extraction_task: metadata
+    extraction_examples:
+    - Type of loss:\s*([a-z_]+)
+  - name: estimated_amount
+    type: string
+    description: The claimant's estimate, as printed.
+    extraction_task: metadata
+    extraction_examples:
+    - Estimated cost:\s*GBP\s*([0-9.]+)
+source:
+  type: landing
+  path: '{landing_root}/claim_form/**/*.pdf'
+  format: pdf
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+extraction:
+  provider: pdfplumber
+primary_key:
+- file_path
+dataset: bronze_fnol_claim_form
+compliance:
+  sensitivity: Confidential

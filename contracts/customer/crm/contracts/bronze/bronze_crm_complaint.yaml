@@ -1,0 +1,55 @@
+version: 1.0.0
+info:
+  title: Bronze — Crm Complaint
+  target_layer: bronze
+  description: Complaints logged against a policy, with how and when each was resolved.
+  table_name: '{bronze_layer}_crm_complaint'
+  domain: customer
+  system: crm
+model:
+  fields:
+  - name: complaint_id
+    type: string
+    description: Complaint identifier (CMP-nnnnnn).
+  - name: policyholder_id
+    type: string
+    description: The complainant.
+    foreign_key:
+      contract: bronze_crm_policyholder
+      column: policyholder_id
+  - name: policy_id
+    type: string
+    description: The policy complained about.
+  - name: received_date
+    type: date
+    description: When the complaint was received.
+  - name: category
+    type: string
+    description: claims_handling, pricing, service or cancellation.
+  - name: status
+    type: string
+    description: open or resolved.
+  - name: resolved_date
+    type: date
+    description: When it was resolved; empty while open.
+  - name: outcome
+    type: string
+    description: upheld or not_upheld once resolved.
+  - name: updated_at
+    type: timestamp
+    description: When the CRM last changed the record.
+source:
+  type: landing
+  path: '{landing_root}/complaint'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- complaint_id
+dataset: bronze_crm_complaint
+compliance:
+  sensitivity: Confidential
+retention:
+  subject_identifier: policyholder_id

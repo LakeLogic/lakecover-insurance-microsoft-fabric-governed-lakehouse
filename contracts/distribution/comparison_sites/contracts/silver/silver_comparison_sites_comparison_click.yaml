@@ -1,0 +1,79 @@
+version: 1.0.0
+info:
+  title: Silver — Comparison Sites Comparison Click
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: quote requests and click-throughs from price comparison sites,
+    one CSV per site per day, delivered over SFTP.'
+  table_name: '{silver_layer}_comparison_sites_comparison_click'
+  system: comparison_sites
+  domain: distribution
+model:
+  fields:
+  - name: click_id
+    type: string
+    required: true
+    description: Click identifier.
+  - name: site_name
+    type: string
+    required: true
+    description: The comparison site (fictional).
+  - name: click_ts
+    type: timestamp
+    required: true
+    description: When the customer clicked through.
+  - name: product_code
+    type: string
+    required: false
+    description: The product.
+  - name: quote_id
+    type: string
+    required: false
+    description: The LakeCover quote the click produced, when it did.
+  - name: postcode_district
+    type: string
+    required: false
+    description: Postcode district of the risk.
+  - name: cost_per_click
+    type: decimal
+    required: false
+    description: Fee charged by the site, pounds.
+  - name: click_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `click_ts`.'
+primary_key:
+- click_id
+quality:
+  row_rules:
+  - name: click_id_not_null
+    sql: click_id IS NOT NULL
+    category: completeness
+    description: click_id is always present (never null).
+  - name: cost_not_negative
+    sql: cost_per_click >= 0
+    category: validity
+    description: A click fee is never negative.
+transformations:
+- phase: pre
+  derive:
+    field: click_date
+    sql: CAST(click_ts AS DATE)
+- deduplicate:
+    by:
+    - click_id
+    sort_by:
+    - click_ts
+    order: desc
+materialization:
+  partition_by:
+  - click_date
+dataset: silver_comparison_sites_comparison_click
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_comparison_sites_comparison_click
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

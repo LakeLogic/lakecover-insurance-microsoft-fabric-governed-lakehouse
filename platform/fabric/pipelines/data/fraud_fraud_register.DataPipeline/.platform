@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_fraud_fraud_register"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f2fdc829-8554-5d1c-a404-211300384810"
+  }
+}

@@ -1,0 +1,39 @@
+version: 1.0.0
+info:
+  title: Bronze — Claims System Claim Reserve
+  target_layer: bronze
+  description: 'The reserve on every open claim at each month end, with paid to date: a month-end snapshot.'
+  table_name: '{bronze_layer}_claims_system_claim_reserve'
+  domain: claims
+  system: claims_system
+model:
+  fields:
+  - name: claim_id
+    type: string
+    description: The claim.
+  - name: snapshot_date
+    type: date
+    description: The month end.
+  - name: reserve_amount
+    type: decimal
+    description: 'Open reserve: what the handler expects still to pay.'
+  - name: paid_to_date
+    type: decimal
+    description: Paid on the claim up to the snapshot date.
+  - name: incurred
+    type: decimal
+    description: Paid to date plus open reserve.
+source:
+  type: landing
+  path: '{landing_root}/claim_reserve'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- claim_id
+- snapshot_date
+dataset: bronze_claims_system_claim_reserve
+compliance:
+  sensitivity: Confidential

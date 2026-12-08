@@ -1,0 +1,39 @@
+/// Insurance products: motor and home.
+/// From contracts/policy/policy_admin/contracts/gold/gold_dim_product.yaml.
+table gold_dim_product
+	lineageTag: 79989100-a0aa-5880-b753-571793717b22
+
+	/// Product.
+	column product_code
+		dataType: string
+		sourceColumn: product_code
+		summarizeBy: none
+		isKey
+
+	/// Name.
+	column product_name
+		dataType: string
+		sourceColumn: product_name
+		summarizeBy: none
+
+	/// motor or home.
+	column line
+		dataType: string
+		sourceColumn: line
+		summarizeBy: none
+
+	/// Cover type.
+	column cover_type
+		dataType: string
+		sourceColumn: cover_type
+		summarizeBy: none
+
+	partition gold_dim_product = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_policy"),
+					Table = Catalog{[Schema = "gold", Item = "gold_dim_product"]}[Data],
+					Result = Table.SelectColumns(Table, {"product_code", "product_name", "line", "cover_type"})
+				in
+					Result

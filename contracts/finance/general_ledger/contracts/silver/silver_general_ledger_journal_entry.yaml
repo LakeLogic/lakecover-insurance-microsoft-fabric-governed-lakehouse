@@ -1,0 +1,89 @@
+version: 1.0.0
+info:
+  title: Silver — General Ledger Journal Entry
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: journal lines posted to the ledger each day: premium, claims,
+    commission and expenses.'
+  table_name: '{silver_layer}_general_ledger_journal_entry'
+  system: general_ledger
+  domain: finance
+model:
+  fields:
+  - name: journal_id
+    type: string
+    required: true
+    description: Journal identifier.
+  - name: line_no
+    type: integer
+    required: true
+    description: Line within the journal.
+  - name: posting_date
+    type: date
+    required: true
+    description: Posting date.
+  - name: gl_account_code
+    type: string
+    required: true
+    description: Ledger account.
+  - name: debit
+    type: decimal
+    required: false
+    description: Debit amount.
+  - name: credit
+    type: decimal
+    required: false
+    description: Credit amount.
+  - name: currency
+    type: string
+    required: false
+    description: GBP.
+  - name: source_system
+    type: string
+    required: false
+    description: policy_admin, claims_system, broker_portal or manual.
+  - name: description
+    type: string
+    required: false
+    description: Journal description.
+primary_key:
+- journal_id
+- line_no
+quality:
+  row_rules:
+  - name: journal_id_not_null
+    sql: journal_id IS NOT NULL
+    category: completeness
+    description: journal_id is always present (never null).
+  - name: line_no_not_null
+    sql: line_no IS NOT NULL
+    category: completeness
+    description: line_no is always present (never null).
+  - name: one_side_only
+    sql: (debit = 0) <> (credit = 0)
+    category: consistency
+    description: A line is either a debit or a credit.
+  - name: not_negative
+    sql: debit >= 0 AND credit >= 0
+    category: validity
+    description: Amounts are never negative.
+transformations:
+- deduplicate:
+    by:
+    - journal_id
+    - line_no
+    sort_by:
+    - posting_date
+    order: desc
+materialization:
+  partition_by:
+  - posting_date
+dataset: silver_general_ledger_journal_entry
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_general_ledger_journal_entry
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

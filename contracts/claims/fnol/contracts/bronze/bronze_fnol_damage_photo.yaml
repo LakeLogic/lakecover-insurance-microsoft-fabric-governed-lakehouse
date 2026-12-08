@@ -1,0 +1,47 @@
+version: 1.0.0
+info:
+  title: Bronze — Fnol Damage Photo
+  target_layer: bronze
+  description: Damage photos sent with a claim, as images; the claim and the date taken are read from the caption
+    burned into each image.
+  table_name: '{bronze_layer}_fnol_damage_photo'
+  domain: claims
+  system: fnol
+model:
+  fields:
+  - name: file_path
+    type: string
+    description: The landing path of the image.
+  - name: claim_id
+    type: string
+    description: The claim.
+    extraction_task: metadata
+    extraction_examples:
+    - Claim:\s*(CLM-\d{6})
+  - name: taken_date
+    type: string
+    description: Date taken (YYYY-MM-DD).
+    extraction_task: metadata
+    extraction_examples:
+    - Taken:\s*(\d{4}-\d{2}-\d{2})
+  - name: photo_no
+    type: string
+    description: Photo number in the set.
+    extraction_task: metadata
+    extraction_examples:
+    - Photo\s*(\d+)\s*of
+source:
+  type: landing
+  path: '{landing_root}/damage_photo/**/*.jpg'
+  format: image
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+extraction:
+  provider: document
+primary_key:
+- file_path
+dataset: bronze_fnol_damage_photo
+compliance:
+  sensitivity: PII

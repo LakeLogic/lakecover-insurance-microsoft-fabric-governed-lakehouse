@@ -1,0 +1,68 @@
+version: 1.0.0
+info:
+  title: Bronze — Quote Engine Quote
+  target_layer: bronze
+  description: Every price the quote engine returns, streamed as a JSON event. A quote holds a list of drivers,
+    each with their convictions, and the rating factors behind the price, both landed as JSON text.
+  table_name: '{bronze_layer}_quote_engine_quote'
+  domain: policy
+  system: quote_engine
+model:
+  fields:
+  - name: quote_id
+    type: string
+    description: Quote identifier (QTE-nnnnnnn).
+  - name: policyholder_id
+    type: string
+    description: The person quoted.
+    foreign_key:
+      contract: bronze_crm_policyholder
+      column: policyholder_id
+  - name: channel
+    type: string
+    description: direct, broker or comparison.
+  - name: broker_id
+    type: string
+    description: The broker, for a broker quote.
+  - name: product_code
+    type: string
+    description: The product quoted.
+  - name: quoted_ts
+    type: timestamp
+    description: When the price was returned.
+  - name: annual_premium
+    type: decimal
+    description: Annual premium quoted, pounds, including insurance premium tax.
+  - name: vehicle_reg
+    type: string
+    description: Registration of the vehicle quoted (motor); synthetic, ZZ memory tag.
+    pii: true
+    classification: vehicle_registration
+  - name: postcode
+    type: string
+    description: Postcode of the risk address.
+    pii: true
+    classification: postcode
+  - name: drivers
+    type: string
+    description: 'The drivers: a JSON array of objects (driver_no, date_of_birth, licence_years, convictions: [{code,
+      date}]).'
+    pii: true
+    classification: driving_convictions
+  - name: rating_factors
+    type: string
+    description: 'The rating factors behind the price: a JSON object (vehicle_group, postcode_risk, ncd_years, voluntary_excess).'
+source:
+  type: stream
+  path: '{landing_root}/quote'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+primary_key:
+- quote_id
+dataset: bronze_quote_engine_quote
+compliance:
+  sensitivity: PII
+retention:
+  subject_identifier: policyholder_id

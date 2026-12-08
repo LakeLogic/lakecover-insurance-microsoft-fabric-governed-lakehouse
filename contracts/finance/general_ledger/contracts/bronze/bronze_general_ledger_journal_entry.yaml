@@ -1,0 +1,54 @@
+version: 1.0.0
+info:
+  title: Bronze — General Ledger Journal Entry
+  target_layer: bronze
+  description: 'Journal lines posted to the ledger each day: premium, claims, commission and expenses.'
+  table_name: '{bronze_layer}_general_ledger_journal_entry'
+  domain: finance
+  system: general_ledger
+model:
+  fields:
+  - name: journal_id
+    type: string
+    description: Journal identifier.
+  - name: line_no
+    type: integer
+    description: Line within the journal.
+  - name: posting_date
+    type: date
+    description: Posting date.
+  - name: gl_account_code
+    type: string
+    description: Ledger account.
+    foreign_key:
+      contract: bronze_general_ledger_gl_account
+      column: gl_account_code
+  - name: debit
+    type: decimal
+    description: Debit amount.
+  - name: credit
+    type: decimal
+    description: Credit amount.
+  - name: currency
+    type: string
+    description: GBP.
+  - name: source_system
+    type: string
+    description: policy_admin, claims_system, broker_portal or manual.
+  - name: description
+    type: string
+    description: Journal description.
+source:
+  type: landing
+  path: '{landing_root}/journal_entry'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- journal_id
+- line_no
+dataset: bronze_general_ledger_journal_entry
+compliance:
+  sensitivity: Internal

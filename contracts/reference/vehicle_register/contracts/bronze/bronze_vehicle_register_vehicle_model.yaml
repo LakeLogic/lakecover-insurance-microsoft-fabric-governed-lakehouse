@@ -1,0 +1,42 @@
+version: 1.0.0
+info:
+  title: Bronze — Vehicle Register Vehicle Model
+  target_layer: bronze
+  description: Makes and models with their insurance group (fictional makes). Every file is the complete register,
+    so a model missing from the next file has been withdrawn.
+  table_name: '{bronze_layer}_vehicle_register_vehicle_model'
+  domain: reference
+  system: vehicle_register
+model:
+  fields:
+  - name: vehicle_model_code
+    type: string
+    description: Model code.
+  - name: make
+    type: string
+    description: Make (fictional).
+  - name: model
+    type: string
+    description: Model.
+  - name: insurance_group
+    type: integer
+    description: Insurance group, 1 (cheapest) to 50.
+  - name: body_type
+    type: string
+    description: hatchback, saloon, estate or suv.
+  - name: fuel
+    type: string
+    description: petrol, diesel, hybrid or electric.
+source:
+  type: landing
+  path: '{landing_root}/vehicle_model'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- vehicle_model_code
+dataset: bronze_vehicle_register_vehicle_model
+compliance:
+  sensitivity: Public

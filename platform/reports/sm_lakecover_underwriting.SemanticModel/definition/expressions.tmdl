@@ -1,0 +1,7 @@
+expression FabricSqlEndpoint = "LAKELOGIC_FABRIC_SQL_ENDPOINT" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e9def2ff-b91b-5daa-94ff-39acb674a6a3
+	annotation PBI_ResultType = Text
+
+expression LakehousePrefix = "lakecover" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 01ef137a-38ca-52be-a4dd-9e2bf2b08b27
+	annotation PBI_ResultType = Text

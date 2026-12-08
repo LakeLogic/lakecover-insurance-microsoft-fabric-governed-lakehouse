@@ -1,0 +1,71 @@
+version: 1.0.0
+info:
+  title: Bronze — Crm Policyholder
+  target_layer: bronze
+  description: 'Policyholders and quote-only customers as exported from the CRM each day: one row per person changed
+    that day.'
+  table_name: '{bronze_layer}_crm_policyholder'
+  domain: customer
+  system: crm
+model:
+  fields:
+  - name: policyholder_id
+    type: string
+    description: The CRM's identifier for the person (PH-nnnnnn).
+  - name: full_name
+    type: string
+    description: Full name.
+    pii: true
+    classification: person_name
+  - name: date_of_birth
+    type: date
+    description: Date of birth.
+    pii: true
+    classification: date_of_birth
+  - name: email
+    type: string
+    description: Contact email address (always @example.test).
+    pii: true
+    classification: email
+  - name: phone
+    type: string
+    description: Contact phone number (a drama-range number).
+    pii: true
+    classification: phone
+  - name: licence_number
+    type: string
+    description: Driving licence number (synthetic, LKCVR prefix).
+    pii: true
+    classification: driving_licence
+  - name: town
+    type: string
+    description: Town of the current address.
+  - name: postcode
+    type: string
+    description: Postcode of the current address.
+    pii: true
+    classification: postcode
+  - name: status
+    type: string
+    description: active, lapsed (no live policy), quote_only or erasure_requested.
+  - name: customer_since
+    type: date
+    description: The date of the person's first quote or policy.
+  - name: updated_at
+    type: timestamp
+    description: When the CRM last changed the record.
+source:
+  type: landing
+  path: '{landing_root}/policyholder'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- policyholder_id
+dataset: bronze_crm_policyholder
+compliance:
+  sensitivity: PII
+retention:
+  subject_identifier: policyholder_id

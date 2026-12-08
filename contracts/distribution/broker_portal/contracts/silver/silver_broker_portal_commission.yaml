@@ -1,0 +1,67 @@
+version: 1.0.0
+info:
+  title: Silver — Broker Portal Commission
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: commission due to brokers on each premium movement of the policies
+    they placed.'
+  table_name: '{silver_layer}_broker_portal_commission'
+  system: broker_portal
+  domain: distribution
+model:
+  fields:
+  - name: commission_id
+    type: string
+    required: true
+    description: Commission line identifier.
+  - name: broker_id
+    type: string
+    required: true
+    description: The broker.
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy.
+  - name: premium_transaction_id
+    type: string
+    required: false
+    description: The premium movement it is earned on.
+  - name: commission_rate
+    type: decimal
+    required: false
+    description: Rate applied.
+  - name: commission_amount
+    type: decimal
+    required: true
+    description: Commission, pounds; negative on a refund.
+  - name: earned_date
+    type: date
+    required: false
+    description: When it was earned.
+primary_key:
+- commission_id
+quality:
+  row_rules:
+  - name: commission_id_not_null
+    sql: commission_id IS NOT NULL
+    category: completeness
+    description: commission_id is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - commission_id
+    sort_by:
+    - earned_date
+    order: desc
+materialization:
+  partition_by:
+  - earned_date
+dataset: silver_broker_portal_commission
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_broker_portal_commission
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

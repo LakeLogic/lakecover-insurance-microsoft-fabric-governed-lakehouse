@@ -1,0 +1,48 @@
+version: 1.0.0
+info:
+  title: Bronze — Policy Admin Insured Property
+  target_layer: bronze
+  description: Properties on home policies.
+  table_name: '{bronze_layer}_policy_admin_insured_property'
+  domain: policy
+  system: policy_admin
+model:
+  fields:
+  - name: property_id
+    type: string
+    description: Insured property record identifier.
+  - name: policy_id
+    type: string
+    description: The policy.
+  - name: address_line1
+    type: string
+    description: First line of the address.
+    pii: true
+    classification: address
+  - name: postcode
+    type: string
+    description: Postcode.
+    pii: true
+    classification: postcode
+  - name: property_type
+    type: string
+    description: house, flat or bungalow.
+  - name: year_built
+    type: integer
+    description: Year built.
+  - name: rebuild_value
+    type: decimal
+    description: Rebuild value, pounds.
+source:
+  type: landing
+  path: '{landing_root}/insured_property'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- property_id
+dataset: bronze_policy_admin_insured_property
+compliance:
+  sensitivity: PII

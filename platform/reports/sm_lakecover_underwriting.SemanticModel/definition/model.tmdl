@@ -1,0 +1,14 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+
+ref table gold_dim_date
+ref table gold_dim_product
+ref table gold_dim_broker
+ref table gold_fact_loss_ratio_monthly
+ref table gold_fact_underwriting_result_monthly
+ref table gold_fact_claim
+ref table gold_dim_vehicle_cover
+ref table gold_fact_bordereau_reconciliation
+ref table gold_fact_premium_reconciliation_daily

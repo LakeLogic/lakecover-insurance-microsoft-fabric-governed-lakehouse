@@ -1,0 +1,52 @@
+version: 1.0.0
+info:
+  title: Bronze — Policy Admin Policy Version
+  target_layer: bronze
+  description: 'Every version of a policy''s cover: the first version at inception, then one per mid-term change.
+    Each version applies from valid_from to valid_to; the price depends on which version was live.'
+  table_name: '{bronze_layer}_policy_admin_policy_version'
+  domain: policy
+  system: policy_admin
+model:
+  fields:
+  - name: policy_id
+    type: string
+    description: The policy.
+    foreign_key:
+      contract: bronze_policy_admin_policy
+      column: policy_id
+  - name: version_no
+    type: integer
+    description: Version number, 1 at inception.
+  - name: valid_from
+    type: date
+    description: First day the version applied.
+  - name: valid_to
+    type: date
+    description: Last day the version applied.
+  - name: change_reason
+    type: string
+    description: new_business, add_driver, change_vehicle, change_address or reinstatement.
+  - name: annual_premium
+    type: decimal
+    description: Annual premium for the version, pounds, including insurance premium tax.
+  - name: excess
+    type: decimal
+    description: Compulsory plus voluntary excess.
+  - name: updated_at
+    type: timestamp
+    description: When the version was recorded.
+source:
+  type: landing
+  path: '{landing_root}/policy_version'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- policy_id
+- version_no
+dataset: bronze_policy_admin_policy_version
+compliance:
+  sensitivity: Confidential

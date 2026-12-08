@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_reference_postcode_risk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "53459f48-83e3-5867-9b7a-dccefcabbed7"
+  }
+}

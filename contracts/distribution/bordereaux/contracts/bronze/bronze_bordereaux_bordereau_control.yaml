@@ -1,0 +1,43 @@
+version: 1.0.0
+info:
+  title: Bronze — Bordereaux Bordereau Control
+  target_layer: bronze
+  description: 'The control slip each broker sends with a bordereau: the line count and total gross premium the
+    file should hold.'
+  table_name: '{bronze_layer}_bordereaux_bordereau_control'
+  domain: distribution
+  system: bordereaux
+model:
+  fields:
+  - name: broker_id
+    type: string
+    description: The broker.
+  - name: bdx_period
+    type: string
+    description: The month covered (YYYY-MM).
+  - name: file_name
+    type: string
+    description: The bordereau file it controls.
+  - name: line_count
+    type: integer
+    description: Lines the file should hold.
+  - name: total_gross_premium
+    type: decimal
+    description: Total gross premium the file should hold.
+  - name: received_date
+    type: date
+    description: When it arrived.
+source:
+  type: landing
+  path: '{landing_root}/bordereau_control'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- broker_id
+- bdx_period
+dataset: bronze_bordereaux_bordereau_control
+compliance:
+  sensitivity: Internal

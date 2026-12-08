@@ -1,0 +1,73 @@
+version: 1.0.0
+info:
+  title: Silver — Claims System Claim Reserve
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the reserve on every open claim at each month end, with paid
+    to date: a month-end snapshot.'
+  table_name: '{silver_layer}_claims_system_claim_reserve'
+  system: claims_system
+  domain: claims
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: snapshot_date
+    type: date
+    required: true
+    description: The month end.
+  - name: reserve_amount
+    type: decimal
+    required: true
+    description: 'Open reserve: what the handler expects still to pay.'
+  - name: paid_to_date
+    type: decimal
+    required: true
+    description: Paid on the claim up to the snapshot date.
+  - name: incurred
+    type: decimal
+    required: false
+    description: Paid to date plus open reserve.
+primary_key:
+- claim_id
+- snapshot_date
+quality:
+  row_rules:
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+  - name: snapshot_date_not_null
+    sql: snapshot_date IS NOT NULL
+    category: completeness
+    description: snapshot_date is always present (never null).
+  - name: reserve_not_negative
+    sql: reserve_amount >= 0
+    category: validity
+    description: A reserve is never negative.
+  - name: incurred_is_paid_plus_reserve
+    sql: ABS(incurred - (paid_to_date + reserve_amount)) < 0.005
+    category: consistency
+    description: Incurred is paid to date plus the open reserve.
+transformations:
+- deduplicate:
+    by:
+    - claim_id
+    - snapshot_date
+    sort_by:
+    - snapshot_date
+    order: desc
+materialization:
+  partition_by:
+  - snapshot_date
+dataset: silver_claims_system_claim_reserve
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claims_system_claim_reserve
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

@@ -1,0 +1,51 @@
+version: 1.0.0
+info:
+  title: Bronze — Claims System Claim Party
+  target_layer: bronze
+  description: 'The people involved in a claim: the policyholder, drivers, third parties and witnesses, with any
+    injury.'
+  table_name: '{bronze_layer}_claims_system_claim_party'
+  domain: claims
+  system: claims_system
+model:
+  fields:
+  - name: party_id
+    type: string
+    description: Party identifier.
+  - name: claim_id
+    type: string
+    description: The claim.
+    foreign_key:
+      contract: bronze_claims_system_claim
+      column: claim_id
+  - name: role
+    type: string
+    description: policyholder, driver, third_party or witness.
+  - name: full_name
+    type: string
+    description: Name.
+    pii: true
+    classification: person_name
+  - name: vehicle_reg
+    type: string
+    description: The party's vehicle, when motor (synthetic, ZZ memory tag).
+    pii: true
+    classification: vehicle_registration
+  - name: injury_details
+    type: string
+    description: 'Injury description: special category (health) data.'
+    pii: true
+    classification: health
+source:
+  type: landing
+  path: '{landing_root}/claim_party'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- party_id
+dataset: bronze_claims_system_claim_party
+compliance:
+  sensitivity: Restricted

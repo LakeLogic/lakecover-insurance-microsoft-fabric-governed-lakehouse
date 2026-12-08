@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_distribution_broker_portal"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "875672ef-0915-5cab-809d-cb9ae092aeac"
+  }
+}

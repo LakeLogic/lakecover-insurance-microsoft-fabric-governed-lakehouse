@@ -1,0 +1,67 @@
+version: 1.0.0
+info:
+  title: Silver — Claims System Claim Payment
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: every payment made on a claim.'
+  table_name: '{silver_layer}_claims_system_claim_payment'
+  system: claims_system
+  domain: claims
+model:
+  fields:
+  - name: payment_id
+    type: string
+    required: true
+    description: Payment identifier (PAY-nnnnnnn).
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: payment_date
+    type: date
+    required: true
+    description: When it was paid.
+  - name: payee_type
+    type: string
+    required: false
+    description: policyholder, repairer, third_party or medical.
+  - name: amount
+    type: decimal
+    required: true
+    description: Amount paid, pounds.
+  - name: payment_method
+    type: string
+    required: false
+    description: bank_transfer or cheque.
+primary_key:
+- payment_id
+quality:
+  row_rules:
+  - name: payment_id_not_null
+    sql: payment_id IS NOT NULL
+    category: completeness
+    description: payment_id is always present (never null).
+  - name: amount_positive
+    sql: amount > 0
+    category: validity
+    description: A payment is positive.
+  - name: payee_type_accepted
+    sql: payee_type IN ('policyholder', 'repairer', 'third_party', 'medical')
+    category: validity
+    description: A known payee type.
+transformations:
+- deduplicate:
+    by:
+    - payment_id
+    sort_by:
+    - payment_date
+    order: desc
+dataset: silver_claims_system_claim_payment
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claims_system_claim_payment
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

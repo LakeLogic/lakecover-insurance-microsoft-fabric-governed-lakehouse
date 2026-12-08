@@ -1,0 +1,72 @@
+version: 1.0.0
+info:
+  title: Silver — Reinsurance Treaty
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: reinsurance treaties: a quota share on motor and an excess-of-loss
+    cover on home (fictional reinsurers).'
+  table_name: '{silver_layer}_reinsurance_treaty'
+  system: reinsurance
+  domain: finance
+model:
+  fields:
+  - name: treaty_id
+    type: string
+    required: true
+    description: Treaty identifier.
+  - name: reinsurer_name
+    type: string
+    required: false
+    description: Reinsurer (fictional).
+  - name: treaty_type
+    type: string
+    required: true
+    description: quota_share or excess_of_loss.
+  - name: line
+    type: string
+    required: false
+    description: motor or home.
+  - name: cession_rate
+    type: decimal
+    required: false
+    description: Share of premium and claims ceded, for a quota share.
+  - name: retention_amount
+    type: decimal
+    required: false
+    description: Claim amount retained before the cover pays, for excess of loss.
+  - name: start_date
+    type: date
+    required: false
+    description: Treaty start.
+  - name: end_date
+    type: date
+    required: false
+    description: Treaty end.
+primary_key:
+- treaty_id
+quality:
+  row_rules:
+  - name: treaty_id_not_null
+    sql: treaty_id IS NOT NULL
+    category: completeness
+    description: treaty_id is always present (never null).
+  - name: type_accepted
+    sql: treaty_type IN ('quota_share', 'excess_of_loss')
+    category: validity
+    description: Quota share or excess of loss.
+transformations:
+- deduplicate:
+    by:
+    - treaty_id
+    sort_by:
+    - start_date
+    order: desc
+dataset: silver_reinsurance_treaty
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_reinsurance_treaty
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

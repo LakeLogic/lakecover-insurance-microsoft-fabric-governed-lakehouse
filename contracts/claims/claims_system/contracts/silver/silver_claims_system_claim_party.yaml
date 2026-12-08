@@ -1,0 +1,74 @@
+version: 1.0.0
+info:
+  title: Silver — Claims System Claim Party
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: the people involved in a claim: the policyholder, drivers, third
+    parties and witnesses, with any injury.'
+  table_name: '{silver_layer}_claims_system_claim_party'
+  system: claims_system
+  domain: claims
+model:
+  fields:
+  - name: party_id
+    type: string
+    required: true
+    description: Party identifier.
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: role
+    type: string
+    required: true
+    description: policyholder, driver, third_party or witness.
+  - name: full_name
+    type: string
+    required: false
+    description: Name.
+    pii: true
+    classification: person_name
+  - name: vehicle_reg
+    type: string
+    required: false
+    description: The party's vehicle, when motor (synthetic, ZZ memory tag).
+    pii: true
+    classification: vehicle_registration
+  - name: injury_details
+    type: string
+    required: false
+    description: 'Injury description: special category (health) data.'
+    pii: true
+    classification: health
+primary_key:
+- party_id
+quality:
+  row_rules:
+  - name: party_id_not_null
+    sql: party_id IS NOT NULL
+    category: completeness
+    description: party_id is always present (never null).
+  - name: role_accepted
+    sql: role IN ('policyholder', 'driver', 'third_party', 'witness')
+    category: validity
+    description: A known party role.
+transformations:
+- deduplicate:
+    by:
+    - party_id
+    sort_by:
+    - party_id
+    order: desc
+dataset: silver_claims_system_claim_party
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claims_system_claim_party
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted
+  retention:
+    period: P10Y
+    starts: relationship_ended
+    basis: 'Demonstration policy: injury details kept 10 years after the claim closes.'

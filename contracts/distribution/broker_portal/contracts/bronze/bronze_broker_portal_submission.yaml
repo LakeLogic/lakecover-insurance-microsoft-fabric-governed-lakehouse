@@ -1,0 +1,47 @@
+version: 1.0.0
+info:
+  title: Bronze — Broker Portal Submission
+  target_layer: bronze
+  description: Business submitted by brokers through the portal, and what became of it.
+  table_name: '{bronze_layer}_broker_portal_submission'
+  domain: distribution
+  system: broker_portal
+model:
+  fields:
+  - name: submission_id
+    type: string
+    description: Submission identifier.
+  - name: broker_id
+    type: string
+    description: The broker.
+    foreign_key:
+      contract: bronze_broker_portal_broker
+      column: broker_id
+  - name: quote_id
+    type: string
+    description: The quote it produced.
+  - name: product_code
+    type: string
+    description: The product.
+  - name: submitted_ts
+    type: timestamp
+    description: When submitted.
+  - name: outcome
+    type: string
+    description: quoted, declined or bound.
+  - name: policy_id
+    type: string
+    description: The policy, when bound.
+source:
+  type: landing
+  path: '{landing_root}/submission'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- submission_id
+dataset: bronze_broker_portal_submission
+compliance:
+  sensitivity: Internal

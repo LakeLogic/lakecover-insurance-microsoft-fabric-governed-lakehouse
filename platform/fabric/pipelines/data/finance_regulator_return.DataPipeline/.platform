@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_finance_regulator_return"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4977f23e-6e4b-5c31-b2cd-c7ccfd1d79b1"
+  }
+}

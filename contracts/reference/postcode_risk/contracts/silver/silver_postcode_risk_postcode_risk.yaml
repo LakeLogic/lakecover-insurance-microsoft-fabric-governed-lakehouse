@@ -1,0 +1,68 @@
+version: 1.0.0
+info:
+  title: Silver — Postcode Risk Postcode Risk
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: flood and theft risk by postcode district (fictional LK area).
+    Every file is the complete table.'
+  table_name: '{silver_layer}_postcode_risk_postcode_risk'
+  system: postcode_risk
+  domain: reference
+model:
+  fields:
+  - name: postcode_district
+    type: string
+    required: true
+    description: Postcode district (LK1 to LK9).
+  - name: town
+    type: string
+    required: false
+    description: Main town.
+  - name: flood_risk
+    type: string
+    required: false
+    description: low, medium or high.
+  - name: theft_risk
+    type: string
+    required: false
+    description: low, medium or high.
+  - name: risk_score
+    type: integer
+    required: false
+    description: Combined risk score, 1 to 100.
+  - name: is_deleted
+    type: boolean
+    required: false
+    description: True once the district is missing from a later full file.
+  - name: deleted_at
+    type: timestamp
+    required: false
+    description: When the district was found missing.
+primary_key:
+- postcode_district
+quality:
+  row_rules:
+  - name: postcode_district_not_null
+    sql: postcode_district IS NOT NULL
+    category: completeness
+    description: postcode_district is always present (never null).
+  - name: flood_risk_accepted
+    sql: flood_risk IN ('low', 'medium', 'high')
+    category: validity
+    description: Low, medium or high.
+materialization:
+  strategy: merge
+  soft_delete_column: is_deleted
+  soft_delete_time_column: deleted_at
+  deletion:
+    strategy: snapshot_reconcile
+    max_delete_ratio: 0.2
+dataset: silver_postcode_risk_postcode_risk
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_postcode_risk_postcode_risk
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Public

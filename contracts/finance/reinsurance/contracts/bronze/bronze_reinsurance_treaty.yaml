@@ -1,0 +1,47 @@
+version: 1.0.0
+info:
+  title: Bronze — Reinsurance Treaty
+  target_layer: bronze
+  description: 'Reinsurance treaties: a quota share on motor and an excess-of-loss cover on home (fictional reinsurers).'
+  table_name: '{bronze_layer}_reinsurance_treaty'
+  domain: finance
+  system: reinsurance
+model:
+  fields:
+  - name: treaty_id
+    type: string
+    description: Treaty identifier.
+  - name: reinsurer_name
+    type: string
+    description: Reinsurer (fictional).
+  - name: treaty_type
+    type: string
+    description: quota_share or excess_of_loss.
+  - name: line
+    type: string
+    description: motor or home.
+  - name: cession_rate
+    type: decimal
+    description: Share of premium and claims ceded, for a quota share.
+  - name: retention_amount
+    type: decimal
+    description: Claim amount retained before the cover pays, for excess of loss.
+  - name: start_date
+    type: date
+    description: Treaty start.
+  - name: end_date
+    type: date
+    description: Treaty end.
+source:
+  type: landing
+  path: '{landing_root}/treaty'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- treaty_id
+dataset: bronze_reinsurance_treaty
+compliance:
+  sensitivity: Confidential

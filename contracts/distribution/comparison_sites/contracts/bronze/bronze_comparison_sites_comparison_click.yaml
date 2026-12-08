@@ -1,0 +1,45 @@
+version: 1.0.0
+info:
+  title: Bronze — Comparison Sites Comparison Click
+  target_layer: bronze
+  description: Quote requests and click-throughs from price comparison sites, one CSV per site per day, delivered
+    over SFTP.
+  table_name: '{bronze_layer}_comparison_sites_comparison_click'
+  domain: distribution
+  system: comparison_sites
+model:
+  fields:
+  - name: click_id
+    type: string
+    description: Click identifier.
+  - name: site_name
+    type: string
+    description: The comparison site (fictional).
+  - name: click_ts
+    type: timestamp
+    description: When the customer clicked through.
+  - name: product_code
+    type: string
+    description: The product.
+  - name: quote_id
+    type: string
+    description: The LakeCover quote the click produced, when it did.
+  - name: postcode_district
+    type: string
+    description: Postcode district of the risk.
+  - name: cost_per_click
+    type: decimal
+    description: Fee charged by the site, pounds.
+source:
+  type: landing
+  path: '{landing_root}/comparison_click'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- click_id
+dataset: bronze_comparison_sites_comparison_click
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,109 @@
+/// Each broker's monthly bordereau against its control slip and the policy system. Synthetic data, pounds.
+/// From contracts/distribution/bordereaux/contracts/gold/gold_fact_bordereau_reconciliation.yaml.
+table gold_fact_bordereau_reconciliation
+	lineageTag: 237389d4-eb9d-5504-86bd-c75557caa593
+
+	/// Broker-month bordereaux received.
+	measure 'Bordereaux Received' = COUNTROWS(gold_fact_bordereau_reconciliation)
+		formatString: #,0
+
+	/// The contract metric 'Bordereaux not agreeing'.
+	measure 'Bordereaux Not Agreeing' = CALCULATE(COUNTROWS(gold_fact_bordereau_reconciliation), gold_fact_bordereau_reconciliation[status] <> "agrees")
+		formatString: #,0
+
+	/// Bordereaux that arrived late.
+	measure 'Late Bordereaux' = CALCULATE(COUNTROWS(gold_fact_bordereau_reconciliation), gold_fact_bordereau_reconciliation[arrived_late] = TRUE())
+		formatString: #,0
+
+	/// Gross premium the broker's control slip states.
+	measure 'Control Slip Premium' = SUM(gold_fact_bordereau_reconciliation[control_gross_premium])
+		formatString: £#,0.00
+
+	/// Gross premium on the bordereau's valid lines.
+	measure 'Bordereau Lines Premium' = SUM(gold_fact_bordereau_reconciliation[lines_gross_premium])
+		formatString: £#,0.00
+
+	/// Lines minus control slip.
+	measure 'Bordereau Difference' = SUM(gold_fact_bordereau_reconciliation[difference])
+		formatString: £#,0.00
+
+	/// Broker.
+	column broker_id
+		dataType: string
+		sourceColumn: broker_id
+		summarizeBy: none
+
+	/// Month covered.
+	column bdx_period
+		dataType: string
+		sourceColumn: bdx_period
+		summarizeBy: none
+
+	/// The bordereau file.
+	column file_name
+		dataType: string
+		sourceColumn: file_name
+		summarizeBy: none
+
+	/// Control slip received.
+	column received_date
+		dataType: dateTime
+		sourceColumn: received_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// Received more than 15 days after the month ended.
+	column arrived_late
+		dataType: boolean
+		sourceColumn: arrived_late
+		summarizeBy: none
+
+	/// Total the control slip declares.
+	column control_gross_premium
+		dataType: decimal
+		sourceColumn: control_gross_premium
+		summarizeBy: none
+		isHidden
+
+	/// Total of those lines.
+	column lines_gross_premium
+		dataType: decimal
+		sourceColumn: lines_gross_premium
+		summarizeBy: none
+		isHidden
+
+	/// Lines minus control.
+	column difference
+		dataType: decimal
+		sourceColumn: difference
+		summarizeBy: none
+		isHidden
+
+	/// agrees, total_mismatch or no_valid_lines.
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Premium policy administration holds for the same policies, movements and month.
+	column policy_system_premium
+		dataType: decimal
+		sourceColumn: policy_system_premium
+		summarizeBy: none
+		isHidden
+
+	/// The lines' total equals the policy system's.
+	column matches_policies
+		dataType: boolean
+		sourceColumn: matches_policies
+		summarizeBy: none
+
+	partition gold_fact_bordereau_reconciliation = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_distribution"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_bordereau_reconciliation"]}[Data],
+					Result = Table.SelectColumns(Table, {"broker_id", "bdx_period", "file_name", "received_date", "arrived_late", "control_gross_premium", "lines_gross_premium", "difference", "status", "policy_system_premium", "matches_policies"})
+				in
+					Result

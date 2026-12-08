@@ -1,0 +1,108 @@
+version: 1.0.0
+info:
+  title: Silver — Bordereaux Bordereau Line Northgate
+  target_layer: silver
+  description: Northgate's bordereau lines in the one bordereau layout every broker maps to.
+  table_name: '{silver_layer}_bordereaux_bordereau_line_northgate'
+  system: bordereaux
+  domain: distribution
+model:
+  fields:
+  - name: broker_id
+    type: string
+    required: true
+    description: The broker who sent the bordereau.
+  - name: bdx_period
+    type: string
+    required: true
+    description: The month covered (YYYY-MM).
+  - name: line_no
+    type: integer
+    required: true
+    description: Line number in the broker's file.
+  - name: policy_id
+    type: string
+    required: true
+    description: LakeCover policy number.
+  - name: policyholder_name
+    type: string
+    required: false
+    description: Policyholder name.
+    pii: true
+    classification: person_name
+  - name: inception_date
+    type: date
+    required: false
+    description: Policy start.
+  - name: expiry_date
+    type: date
+    required: false
+    description: Policy end.
+  - name: transaction_type
+    type: string
+    required: false
+    description: new_business, mid_term_adjustment, cancellation or renewal.
+  - name: gross_premium
+    type: decimal
+    required: false
+    description: Gross written premium, pounds.
+  - name: commission
+    type: decimal
+    required: false
+    description: Commission retained, pounds.
+  - name: ipt
+    type: decimal
+    required: false
+    description: Insurance premium tax, pounds.
+primary_key:
+- broker_id
+- bdx_period
+- line_no
+quality:
+  row_rules:
+  - name: broker_id_not_null
+    sql: broker_id IS NOT NULL
+    category: completeness
+    description: broker_id is always present (never null).
+  - name: bdx_period_not_null
+    sql: bdx_period IS NOT NULL
+    category: completeness
+    description: bdx_period is always present (never null).
+  - name: line_no_not_null
+    sql: line_no IS NOT NULL
+    category: completeness
+    description: line_no is always present (never null).
+  - name: gross_premium_present
+    sql: gross_premium IS NOT NULL
+    category: completeness
+    description: Every line carries its gross premium. A file whose premium column is renamed lands every line without
+      one.
+  - name: transaction_type_accepted
+    sql: transaction_type IN ('new_business', 'mid_term_adjustment', 'cancellation', 'renewal')
+    category: validity
+    description: A known movement.
+transformations:
+- phase: pre
+  sql: SELECT 'BRK-001' AS broker_id, bdx_period, CAST(line_no AS INT) AS line_no, policy_ref AS policy_id, insured_name
+    AS policyholder_name, CAST(inception_date AS DATE) AS inception_date, CAST(expiry_date AS DATE) AS expiry_date,
+    CASE transaction_type WHEN 'NB' THEN 'new_business' WHEN 'MTA' THEN 'mid_term_adjustment' WHEN 'CAN' THEN 'cancellation'
+    WHEN 'REN' THEN 'renewal' END AS transaction_type, CAST(gross_premium AS DECIMAL(12, 2)) AS gross_premium, CAST(commission
+    AS DECIMAL(12, 2)) AS commission, CAST(ipt AS DECIMAL(12, 2)) AS ipt FROM source
+- deduplicate:
+    by:
+    - broker_id
+    - bdx_period
+    - line_no
+    sort_by:
+    - line_no
+    order: desc
+dataset: silver_bordereaux_bordereau_line_northgate
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_bordereaux_bordereau_northgate
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII

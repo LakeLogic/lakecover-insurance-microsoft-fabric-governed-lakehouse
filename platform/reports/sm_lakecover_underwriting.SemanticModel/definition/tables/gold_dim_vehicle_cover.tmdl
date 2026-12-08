@@ -1,0 +1,74 @@
+/// Vehicles on cover, by policy version. double_insured flags a vehicle another policy covers on overlapping dates.
+/// From contracts/policy/policy_admin/contracts/gold/gold_dim_vehicle_cover.yaml.
+table gold_dim_vehicle_cover
+	lineageTag: e97402fe-1cfa-5dfa-8ecb-b28f38b93d86
+
+	/// The contract metric 'Double-insured vehicles': records covered by another policy on overlapping dates.
+	measure 'Double-Insured Vehicles' = CALCULATE(COUNTROWS(gold_dim_vehicle_cover), gold_dim_vehicle_cover[double_insured] = TRUE())
+		formatString: #,0
+
+	/// Insured vehicle record.
+	column vehicle_id
+		dataType: string
+		sourceColumn: vehicle_id
+		summarizeBy: none
+
+	/// Policy.
+	column policy_id
+		dataType: string
+		sourceColumn: policy_id
+		summarizeBy: none
+
+	/// Version.
+	column version_no
+		dataType: int64
+		sourceColumn: version_no
+		summarizeBy: none
+
+	/// Registration, hashed at Gold.
+	column registration
+		dataType: string
+		sourceColumn: registration
+		summarizeBy: none
+
+	/// Model.
+	column vehicle_model_code
+		dataType: string
+		sourceColumn: vehicle_model_code
+		summarizeBy: none
+
+	/// On cover from.
+	column valid_from
+		dataType: dateTime
+		sourceColumn: valid_from
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// On cover to.
+	column valid_to
+		dataType: dateTime
+		sourceColumn: valid_to
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// Another policy covers the same registration on overlapping dates.
+	column double_insured
+		dataType: boolean
+		sourceColumn: double_insured
+		summarizeBy: none
+
+	/// That other policy.
+	column other_policy_id
+		dataType: string
+		sourceColumn: other_policy_id
+		summarizeBy: none
+
+	partition gold_dim_vehicle_cover = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_policy"),
+					Table = Catalog{[Schema = "gold", Item = "gold_dim_vehicle_cover"]}[Data],
+					Result = Table.SelectColumns(Table, {"vehicle_id", "policy_id", "version_no", "registration", "vehicle_model_code", "valid_from", "valid_to", "double_insured", "other_policy_id"})
+				in
+					Result

@@ -1,0 +1,63 @@
+version: 1.0.0
+info:
+  title: Silver — Fnol Claim Document
+  target_layer: silver
+  description: 'Documents received on a claim: one row per damage photo, with the claim and the date taken.'
+  table_name: '{silver_layer}_fnol_claim_document'
+  system: fnol
+  domain: claims
+model:
+  fields:
+  - name: file_path
+    type: string
+    required: true
+    description: The landing path of the image.
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: taken_date
+    type: string
+    required: false
+    description: Date taken (YYYY-MM-DD).
+  - name: photo_no
+    type: string
+    required: false
+    description: Photo number in the set.
+  - name: taken_on
+    type: date
+    required: false
+    description: Date taken.
+primary_key:
+- file_path
+quality:
+  row_rules:
+  - name: file_path_not_null
+    sql: file_path IS NOT NULL
+    category: completeness
+    description: file_path is always present (never null).
+transformations:
+- phase: pre
+  derive:
+    field: taken_on
+    sql: TO_DATE(taken_date, 'yyyy-MM-dd')
+- deduplicate:
+    by:
+    - file_path
+    sort_by:
+    - file_path
+    order: desc
+dataset: silver_fnol_claim_document
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_fnol_damage_photo
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII
+  retention:
+    period: P7Y
+    starts: relationship_ended
+    basis: 'Demonstration policy: 7 years after the claim closes.'

@@ -1,0 +1,59 @@
+version: 1.0.0
+info:
+  title: Bronze — Policy Documents Schedule
+  target_layer: bronze
+  description: Policy schedules issued at inception and at each mid-term change, as PDFs; the policy, version, premium
+    and cover are read from the page text.
+  table_name: '{bronze_layer}_policy_documents_schedule'
+  domain: policy
+  system: policy_documents
+model:
+  fields:
+  - name: file_path
+    type: string
+    description: The landing path of the PDF the row was read from.
+  - name: policy_id
+    type: string
+    description: Policy number.
+    extraction_task: metadata
+    extraction_examples:
+    - Policy number:\s*(POL-\d{7})
+  - name: version_no
+    type: string
+    description: Version, as printed.
+    extraction_task: metadata
+    extraction_examples:
+    - Version:\s*(\d+)
+  - name: issued_date
+    type: string
+    description: Date issued (YYYY-MM-DD).
+    extraction_task: metadata
+    extraction_examples:
+    - Issued:\s*(\d{4}-\d{2}-\d{2})
+  - name: annual_premium
+    type: string
+    description: Annual premium, as printed.
+    extraction_task: metadata
+    extraction_examples:
+    - Annual premium:\s*GBP\s*([0-9.]+)
+  - name: cover_summary
+    type: string
+    description: The cover, as printed.
+    extraction_task: metadata
+    extraction_examples:
+    - Cover:\s*(.+?)\n
+source:
+  type: landing
+  path: '{landing_root}/schedule/**/*.pdf'
+  format: pdf
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+extraction:
+  provider: pdfplumber
+primary_key:
+- file_path
+dataset: bronze_policy_documents_schedule
+compliance:
+  sensitivity: Confidential

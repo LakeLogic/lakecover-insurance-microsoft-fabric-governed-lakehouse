@@ -1,0 +1,151 @@
+/// One row per claim. Claims caught by the planted checks are quarantined, so they are not here.
+/// From contracts/claims/claims_system/contracts/gold/gold_fact_claim.yaml.
+table gold_fact_claim
+	lineageTag: 92a00f37-5dad-541b-aa4b-8056d893a014
+
+	/// The contract metric 'Claims reported', by report date.
+	measure 'Claims Reported' = COUNTROWS(gold_fact_claim)
+		formatString: #,0
+
+	/// The contract metric 'Average claim cost': incurred per claim, for claims with a loss in the period.
+	measure 'Average Claim Cost' = CALCULATE(DIVIDE(SUM(gold_fact_claim[incurred]), COUNTROWS(gold_fact_claim)), USERELATIONSHIP(gold_fact_claim[loss_date], gold_dim_date[full_date]))
+		formatString: £#,0
+
+	/// The contract metric 'Average settlement time': days from report to closing, claims closed in the period.
+	measure 'Average Settlement Time' = CALCULATE(AVERAGE(gold_fact_claim[days_to_settle]), gold_fact_claim[status] = "closed", USERELATIONSHIP(gold_fact_claim[closed_date], gold_dim_date[full_date]))
+		formatString: #,0.0
+
+	/// The contract metric 'Fraud referral rate', by report date.
+	measure 'Fraud Referral Rate' = DIVIDE(CALCULATE(COUNTROWS(gold_fact_claim), gold_fact_claim[fraud_referred] = TRUE()), COUNTROWS(gold_fact_claim))
+		formatString: 0.0%
+
+	/// Claims referred for fraud investigation, by report date.
+	measure 'Claims Referred For Fraud' = CALCULATE(COUNTROWS(gold_fact_claim), gold_fact_claim[fraud_referred] = TRUE())
+		formatString: #,0
+
+	/// Paid on the claims reported in the period, to date.
+	measure 'Claims Paid To Date' = SUM(gold_fact_claim[paid_to_date])
+		formatString: £#,0
+
+	/// Reserve still open on the claims reported in the period (not the month-end 'Outstanding reserves').
+	measure 'Claims Open Reserve' = SUM(gold_fact_claim[open_reserve])
+		formatString: £#,0
+
+	/// Claim.
+	column claim_id
+		dataType: string
+		sourceColumn: claim_id
+		summarizeBy: none
+
+	/// Policy.
+	column policy_id
+		dataType: string
+		sourceColumn: policy_id
+		summarizeBy: none
+
+	/// Product.
+	column product_code
+		dataType: string
+		sourceColumn: product_code
+		summarizeBy: none
+
+	/// motor or home.
+	column line
+		dataType: string
+		sourceColumn: line
+		summarizeBy: none
+
+	/// Broker.
+	column broker_id
+		dataType: string
+		sourceColumn: broker_id
+		summarizeBy: none
+
+	/// Peril.
+	column peril
+		dataType: string
+		sourceColumn: peril
+		summarizeBy: none
+
+	/// Postcode district of the loss.
+	column loss_district
+		dataType: string
+		sourceColumn: loss_district
+		summarizeBy: none
+
+	/// Loss.
+	column loss_date
+		dataType: dateTime
+		sourceColumn: loss_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// Reported.
+	column reported_date
+		dataType: dateTime
+		sourceColumn: reported_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// Closed.
+	column closed_date
+		dataType: dateTime
+		sourceColumn: closed_date
+		summarizeBy: none
+		formatString: dd mmm yyyy
+
+	/// open, closed or reopened.
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Injury claim.
+	column is_injury
+		dataType: boolean
+		sourceColumn: is_injury
+		summarizeBy: none
+
+	/// Days from report to closing, for a closed claim.
+	column days_to_settle
+		dataType: int64
+		sourceColumn: days_to_settle
+		summarizeBy: none
+		isHidden
+
+	/// Paid on the claim.
+	column paid_to_date
+		dataType: decimal
+		sourceColumn: paid_to_date
+		summarizeBy: none
+		isHidden
+
+	/// Reserve at the latest month end, while the claim is not closed.
+	column open_reserve
+		dataType: decimal
+		sourceColumn: open_reserve
+		summarizeBy: none
+		isHidden
+
+	/// Paid plus open reserve.
+	column incurred
+		dataType: decimal
+		sourceColumn: incurred
+		summarizeBy: none
+		isHidden
+
+	/// Referred to the counter-fraud team.
+	column fraud_referred
+		dataType: boolean
+		sourceColumn: fraud_referred
+		summarizeBy: none
+
+	partition gold_fact_claim = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_claims"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_claim"]}[Data],
+					Result = Table.SelectColumns(Table, {"claim_id", "policy_id", "product_code", "line", "broker_id", "peril", "loss_district", "loss_date", "reported_date", "closed_date", "status", "is_injury", "days_to_settle", "paid_to_date", "open_reserve", "incurred", "fraud_referred"})
+				in
+					Result

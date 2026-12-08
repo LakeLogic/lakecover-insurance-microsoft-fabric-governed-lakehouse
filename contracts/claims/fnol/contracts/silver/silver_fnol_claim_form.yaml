@@ -1,0 +1,76 @@
+version: 1.0.0
+info:
+  title: Silver — Fnol Claim Form
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: first-notice-of-loss claim forms as PDFs; the claim, policy,
+    date and type of loss and the estimate are read from the page text.'
+  table_name: '{silver_layer}_fnol_claim_form'
+  system: fnol
+  domain: claims
+model:
+  fields:
+  - name: file_path
+    type: string
+    required: true
+    description: The landing path of the PDF the row was read from.
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim reference.
+  - name: policy_id
+    type: string
+    required: false
+    description: Policy number.
+  - name: loss_date
+    type: string
+    required: false
+    description: Date of loss (YYYY-MM-DD).
+  - name: peril
+    type: string
+    required: false
+    description: Type of loss.
+  - name: estimated_amount
+    type: string
+    required: false
+    description: The claimant's estimate, as printed.
+  - name: loss_on
+    type: date
+    required: false
+    description: Date of loss.
+  - name: estimate
+    type: decimal
+    required: false
+    description: The claimant's estimate as a number.
+primary_key:
+- file_path
+quality:
+  row_rules:
+  - name: file_path_not_null
+    sql: file_path IS NOT NULL
+    category: completeness
+    description: file_path is always present (never null).
+transformations:
+- phase: pre
+  derive:
+    field: loss_on
+    sql: TO_DATE(loss_date, 'yyyy-MM-dd')
+- phase: pre
+  derive:
+    field: estimate
+    sql: CAST(estimated_amount AS DECIMAL(12, 2))
+- deduplicate:
+    by:
+    - file_path
+    sort_by:
+    - file_path
+    order: desc
+dataset: silver_fnol_claim_form
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_fnol_claim_form
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

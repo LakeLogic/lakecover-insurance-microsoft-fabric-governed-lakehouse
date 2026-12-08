@@ -1,0 +1,60 @@
+version: 1.0.0
+info:
+  title: Silver — Claims System Recovery
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: money recovered on a claim: from a third party''s insurer, from
+    salvage, or the excess.'
+  table_name: '{silver_layer}_claims_system_recovery'
+  system: claims_system
+  domain: claims
+model:
+  fields:
+  - name: recovery_id
+    type: string
+    required: true
+    description: Recovery identifier.
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: recovery_type
+    type: string
+    required: false
+    description: third_party_insurer, salvage or excess.
+  - name: amount
+    type: decimal
+    required: true
+    description: Amount recovered.
+  - name: received_date
+    type: date
+    required: false
+    description: When it was received.
+primary_key:
+- recovery_id
+quality:
+  row_rules:
+  - name: recovery_id_not_null
+    sql: recovery_id IS NOT NULL
+    category: completeness
+    description: recovery_id is always present (never null).
+  - name: recovery_positive
+    sql: amount > 0
+    category: validity
+    description: A recovery is positive.
+transformations:
+- deduplicate:
+    by:
+    - recovery_id
+    sort_by:
+    - received_date
+    order: desc
+dataset: silver_claims_system_recovery
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claims_system_recovery
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

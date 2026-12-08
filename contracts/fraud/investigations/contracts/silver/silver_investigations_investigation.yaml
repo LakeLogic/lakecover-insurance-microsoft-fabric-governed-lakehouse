@@ -1,0 +1,63 @@
+version: 1.0.0
+info:
+  title: Silver — Investigations Investigation
+  target_layer: silver
+  description: 'One row per investigator report: the claim, the date and the finding.'
+  table_name: '{silver_layer}_investigations_investigation'
+  system: investigations
+  domain: fraud
+model:
+  fields:
+  - name: file_path
+    type: string
+    required: true
+    description: The landing path of the document.
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim.
+  - name: report_date
+    type: string
+    required: false
+    description: Date of the report.
+  - name: investigator_role
+    type: string
+    required: false
+    description: The investigator's role.
+  - name: finding
+    type: string
+    required: false
+    description: The finding.
+  - name: report_on
+    type: date
+    required: false
+    description: Date of the report.
+primary_key:
+- file_path
+quality:
+  row_rules:
+  - name: file_path_not_null
+    sql: file_path IS NOT NULL
+    category: completeness
+    description: file_path is always present (never null).
+transformations:
+- phase: pre
+  derive:
+    field: report_on
+    sql: TO_DATE(report_date, 'yyyy-MM-dd')
+- deduplicate:
+    by:
+    - file_path
+    sort_by:
+    - file_path
+    order: desc
+dataset: silver_investigations_investigation
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_investigations_investigation_report
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted

@@ -1,0 +1,41 @@
+version: 1.0.0
+info:
+  title: Bronze — Reinsurance Reinsurance Recovery
+  target_layer: bronze
+  description: Claims recovered from reinsurers, per claim and quarter.
+  table_name: '{bronze_layer}_reinsurance_reinsurance_recovery'
+  domain: finance
+  system: reinsurance
+model:
+  fields:
+  - name: ri_recovery_id
+    type: string
+    description: Recovery identifier.
+  - name: treaty_id
+    type: string
+    description: The treaty.
+  - name: claim_id
+    type: string
+    description: The claim.
+  - name: quarter
+    type: string
+    description: The quarter (YYYY-Qn).
+  - name: amount
+    type: decimal
+    description: Amount recovered, pounds.
+  - name: received_date
+    type: date
+    description: When it was received.
+source:
+  type: landing
+  path: '{landing_root}/reinsurance_recovery'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- ri_recovery_id
+dataset: bronze_reinsurance_reinsurance_recovery
+compliance:
+  sensitivity: Confidential

@@ -1,0 +1,72 @@
+version: 1.0.0
+info:
+  title: Silver — Weather Weather Event
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: named storms, floods and freezes from the weather service''s
+    API, one JSON file per day. Each event lists the postcode districts it affected, landed as JSON text.'
+  table_name: '{silver_layer}_weather_weather_event'
+  system: weather
+  domain: reference
+model:
+  fields:
+  - name: event_id
+    type: string
+    required: true
+    description: Event identifier.
+  - name: event_type
+    type: string
+    required: true
+    description: storm, flood or freeze.
+  - name: event_name
+    type: string
+    required: false
+    description: The storm's name, when it has one (fictional).
+  - name: start_date
+    type: date
+    required: true
+    description: First day.
+  - name: end_date
+    type: date
+    required: true
+    description: Last day.
+  - name: severity
+    type: string
+    required: false
+    description: yellow, amber or red.
+  - name: affected_districts
+    type: string
+    required: false
+    description: 'The postcode districts affected: a JSON array of strings.'
+primary_key:
+- event_id
+quality:
+  row_rules:
+  - name: event_id_not_null
+    sql: event_id IS NOT NULL
+    category: completeness
+    description: event_id is always present (never null).
+  - name: event_type_accepted
+    sql: event_type IN ('storm', 'flood', 'freeze')
+    category: validity
+    description: Storm, flood or freeze.
+  - name: ends_on_or_after_start
+    sql: end_date >= start_date
+    category: consistency
+    description: An event ends on or after it starts.
+transformations:
+- deduplicate:
+    by:
+    - event_id
+    sort_by:
+    - end_date
+    order: desc
+dataset: silver_weather_weather_event
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_weather_weather_event
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Public

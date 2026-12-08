@@ -1,0 +1,112 @@
+version: 1.0.0
+info:
+  title: Silver — Claims System Claim
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: claims as last changed in the claims system. A correction or
+    a status change sends the claim again; a closed claim can be reopened. Nothing is deleted.'
+  table_name: '{silver_layer}_claims_system_claim'
+  system: claims_system
+  domain: claims
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim reference (CLM-nnnnnn).
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy claimed on.
+  - name: policyholder_id
+    type: string
+    required: false
+    description: The policyholder.
+  - name: loss_date
+    type: date
+    required: true
+    description: When the loss happened.
+  - name: reported_date
+    type: date
+    required: true
+    description: When the loss was reported.
+  - name: peril
+    type: string
+    required: true
+    description: The peril claimed under.
+  - name: loss_district
+    type: string
+    required: false
+    description: Postcode district where the loss happened (e.g. LK4).
+  - name: cause_description
+    type: string
+    required: false
+    description: Free-text notes on what happened, typed by the handler. Must not carry a registration number.
+    pii: true
+    classification: free_text
+  - name: fault
+    type: string
+    required: false
+    description: fault, non_fault or split (motor); empty for home.
+  - name: is_injury
+    type: boolean
+    required: false
+    description: Whether anyone was injured.
+  - name: status
+    type: string
+    required: true
+    description: open, closed or reopened.
+  - name: closed_date
+    type: date
+    required: false
+    description: When the claim was last closed; empty while open.
+  - name: updated_at
+    type: timestamp
+    required: false
+    description: When the claims system last changed the record.
+primary_key:
+- claim_id
+quality:
+  row_rules:
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+  - name: status_accepted
+    sql: status IN ('open', 'closed', 'reopened')
+    category: validity
+    description: Status changes are kept, never deleted.
+  - name: reported_on_or_after_loss
+    sql: reported_date >= loss_date
+    category: consistency
+    description: A loss is reported on or after it happens.
+  - name: closed_has_date
+    sql: status <> 'closed' OR closed_date IS NOT NULL
+    category: consistency
+    description: A closed claim has a closed date.
+  - name: no_registration_in_notes
+    sql: cause_description IS NULL OR NOT cause_description RLIKE '[A-Z]{2}[0-9]{2} ?[A-Z]{3}'
+    category: privacy
+    description: Free-text notes must not carry a vehicle registration (it would escape masking).
+transformations:
+- deduplicate:
+    by:
+    - claim_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_claims_system_claim
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claims_system_claim
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: relationship_ended
+    basis: 'Demonstration policy: 7 years after the claim closes; injury claims longer.'
+retention:
+  subject_identifier: policyholder_id

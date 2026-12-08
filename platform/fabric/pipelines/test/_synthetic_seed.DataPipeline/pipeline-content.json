@@ -1,0 +1,3375 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Seed reference - vehicle_register",
+        "type": "IfCondition",
+        "dependsOn": [],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',reference,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',reference/vehicle_register,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate reference - vehicle_register",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "reference",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "vehicle_register",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_reference",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 1",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed reference - vehicle_register",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed reference - postcode_risk",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 1",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',reference,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',reference/postcode_risk,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate reference - postcode_risk",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "reference",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "postcode_risk",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_reference",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 2",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed reference - postcode_risk",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed reference - weather",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 2",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',reference,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',reference/weather,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate reference - weather",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "reference",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "weather",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_reference",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 3",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed reference - weather",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed customer - crm",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 3",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',customer,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',customer/crm,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate customer - crm",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "customer",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "crm",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_customer",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 4",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed customer - crm",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed policy - policy_admin",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 4",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',policy,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',policy/policy_admin,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate policy - policy_admin",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "policy",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "policy_admin",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_policy",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 5",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed policy - policy_admin",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed policy - quote_engine",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 5",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',policy,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',policy/quote_engine,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate policy - quote_engine",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "policy",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "quote_engine",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_policy",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 6",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed policy - quote_engine",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed policy - policy_documents",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 6",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',policy,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',policy/policy_documents,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate policy - policy_documents",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "policy",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "policy_documents",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_policy",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 7",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed policy - policy_documents",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed distribution - broker_portal",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 7",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',distribution,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',distribution/broker_portal,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate distribution - broker_portal",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "distribution",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "broker_portal",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_distribution",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 8",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed distribution - broker_portal",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed distribution - bordereaux",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 8",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',distribution,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',distribution/bordereaux,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate distribution - bordereaux",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "distribution",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "bordereaux",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_distribution",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 9",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed distribution - bordereaux",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed distribution - comparison_sites",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 9",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',distribution,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',distribution/comparison_sites,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate distribution - comparison_sites",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "distribution",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "comparison_sites",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_distribution",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 10",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed distribution - comparison_sites",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed fraud - fraud_scoring",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 10",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',fraud,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',fraud/fraud_scoring,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate fraud - fraud_scoring",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "fraud",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "fraud_scoring",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_fraud",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 11",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed fraud - fraud_scoring",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed fraud - fraud_register",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 11",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',fraud,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',fraud/fraud_register,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate fraud - fraud_register",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "fraud",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "fraud_register",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_fraud",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 12",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed fraud - fraud_register",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed fraud - investigations",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 12",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',fraud,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',fraud/investigations,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate fraud - investigations",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "fraud",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "investigations",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_fraud",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 13",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed fraud - investigations",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed claims - claims_system",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 13",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',claims,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',claims/claims_system,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate claims - claims_system",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "claims",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "claims_system",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_claims",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 14",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed claims - claims_system",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed claims - fnol",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 14",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',claims,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',claims/fnol,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate claims - fnol",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "claims",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "fnol",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_claims",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 15",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed claims - fnol",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed claims - telematics",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 15",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',claims,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',claims/telematics,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate claims - telematics",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "claims",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "telematics",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_claims",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 16",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed claims - telematics",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed claims - repair_network",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 16",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',claims,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',claims/repair_network,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate claims - repair_network",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "claims",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "repair_network",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_claims",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 17",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed claims - repair_network",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed finance - general_ledger",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 17",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',finance,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',finance/general_ledger,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate finance - general_ledger",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "finance",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "general_ledger",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_finance",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pause 18",
+        "type": "Wait",
+        "dependsOn": [
+          {
+            "activity": "Seed finance - general_ledger",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "waitTimeInSeconds": 60
+        }
+      },
+      {
+        "name": "Seed finance - reinsurance",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "Pause 18",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(and(empty(trim(pipeline().parameters.domains)), empty(trim(pipeline().parameters.systems))), or(contains(concat(',', toLower(replace(pipeline().parameters.domains, ' ', '')), ','), ',finance,'), contains(concat(',', toLower(replace(pipeline().parameters.systems, ' ', '')), ','), ',finance/reinsurance,')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "name": "Generate finance - reinsurance",
+              "type": "TridentNotebook",
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": true
+              },
+              "typeProperties": {
+                "notebookId": "cec9eb3f-cf7c-5167-810c-05790cce1043",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {
+                  "domain": {
+                    "value": "finance",
+                    "type": "string"
+                  },
+                  "system": {
+                    "value": "reinsurance",
+                    "type": "string"
+                  },
+                  "environment": {
+                    "value": "dev",
+                    "type": "string"
+                  },
+                  "storage_mode": {
+                    "value": "catalog",
+                    "type": "string"
+                  },
+                  "telemetry_endpoint": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_endpoint",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_vault": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_vault",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "telemetry_key_secret": {
+                    "value": {
+                      "value": "@pipeline().parameters.telemetry_key_secret",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "lakehouse_name": {
+                    "value": "lakecover",
+                    "type": "string"
+                  },
+                  "rows_per_table": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_table",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "entities": {
+                    "value": {
+                      "value": "@pipeline().parameters.entities",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "rows_per_entity": {
+                    "value": {
+                      "value": "@pipeline().parameters.rows_per_entity",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "mode": {
+                    "value": {
+                      "value": "@pipeline().parameters.mode",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "windows_on_empty": {
+                    "value": {
+                      "value": "@pipeline().parameters.windows_on_empty",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "history_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.history_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_windows": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_windows",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "new_parent_ratio": {
+                    "value": {
+                      "value": "@pipeline().parameters.new_parent_ratio",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "loop_interval_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.loop_interval_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_run_minutes": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_run_minutes",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "default_lakehouse": {
+                    "value": "lakecover_finance",
+                    "type": "string"
+                  }
+                }
+              },
+              "dependsOn": []
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "telemetry_endpoint": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key_vault": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "telemetry_key_secret": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "rows_per_table": {
+        "type": "string",
+        "defaultValue": "100"
+      },
+      "entities": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "rows_per_entity": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "mode": {
+        "type": "string",
+        "defaultValue": "seed"
+      },
+      "windows_on_empty": {
+        "type": "string",
+        "defaultValue": "48"
+      },
+      "history_minutes": {
+        "type": "string",
+        "defaultValue": "2880"
+      },
+      "max_windows": {
+        "type": "string",
+        "defaultValue": "48"
+      },
+      "new_parent_ratio": {
+        "type": "string",
+        "defaultValue": "0.1"
+      },
+      "loop_interval_minutes": {
+        "type": "string",
+        "defaultValue": "0"
+      },
+      "max_run_minutes": {
+        "type": "string",
+        "defaultValue": "60"
+      },
+      "domains": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "systems": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    }
+  }
+}

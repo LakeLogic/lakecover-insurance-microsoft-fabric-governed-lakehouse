@@ -1,0 +1,39 @@
+/// Appointed brokers. Direct business has broker DIRECT, which is not a broker row.
+/// From contracts/distribution/broker_portal/contracts/gold/gold_dim_broker.yaml.
+table gold_dim_broker
+	lineageTag: 5cba1e24-1b71-5084-a79a-65fa91ded0fc
+
+	/// Broker.
+	column broker_id
+		dataType: string
+		sourceColumn: broker_id
+		summarizeBy: none
+		isKey
+
+	/// Name.
+	column broker_name
+		dataType: string
+		sourceColumn: broker_name
+		summarizeBy: none
+
+	/// active or suspended.
+	column status
+		dataType: string
+		sourceColumn: status
+		summarizeBy: none
+
+	/// Bordereau layout.
+	column bordereau_layout
+		dataType: string
+		sourceColumn: bordereau_layout
+		summarizeBy: none
+
+	partition gold_dim_broker = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_distribution"),
+					Table = Catalog{[Schema = "gold", Item = "gold_dim_broker"]}[Data],
+					Result = Table.SelectColumns(Table, {"broker_id", "broker_name", "status", "bordereau_layout"})
+				in
+					Result

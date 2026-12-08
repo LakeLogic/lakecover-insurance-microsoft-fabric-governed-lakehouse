@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_distribution_comparison_sites"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bd51d3fe-9931-5885-a1af-50c8b6db64c4"
+  }
+}

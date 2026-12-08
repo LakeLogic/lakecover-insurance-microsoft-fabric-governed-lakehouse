@@ -1,0 +1,53 @@
+version: 1.0.0
+info:
+  title: Bronze — Investigations Investigation Report
+  target_layer: bronze
+  description: Investigators' reports on referred claims as Word documents; the claim, date, investigator and finding
+    are read from the text.
+  table_name: '{bronze_layer}_investigations_investigation_report'
+  domain: fraud
+  system: investigations
+model:
+  fields:
+  - name: file_path
+    type: string
+    description: The landing path of the document.
+  - name: claim_id
+    type: string
+    description: The claim.
+    extraction_task: metadata
+    extraction_examples:
+    - Claim:\s*(CLM-\d{6})
+  - name: report_date
+    type: string
+    description: Date of the report.
+    extraction_task: metadata
+    extraction_examples:
+    - Date:\s*(\d{4}-\d{2}-\d{2})
+  - name: investigator_role
+    type: string
+    description: The investigator's role.
+    extraction_task: metadata
+    extraction_examples:
+    - Investigator:\s*(.+?)\n
+  - name: finding
+    type: string
+    description: The finding.
+    extraction_task: metadata
+    extraction_examples:
+    - Finding:\s*(.+?)\n
+source:
+  type: landing
+  path: '{landing_root}/investigation_report/**/*.docx'
+  format: docx
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+extraction:
+  provider: document
+primary_key:
+- file_path
+dataset: bronze_investigations_investigation_report
+compliance:
+  sensitivity: Restricted

@@ -1,0 +1,44 @@
+version: 1.0.0
+info:
+  title: Bronze — Claims System Claim Payment
+  target_layer: bronze
+  description: Every payment made on a claim.
+  table_name: '{bronze_layer}_claims_system_claim_payment'
+  domain: claims
+  system: claims_system
+model:
+  fields:
+  - name: payment_id
+    type: string
+    description: Payment identifier (PAY-nnnnnnn).
+  - name: claim_id
+    type: string
+    description: The claim.
+    foreign_key:
+      contract: bronze_claims_system_claim
+      column: claim_id
+  - name: payment_date
+    type: date
+    description: When it was paid.
+  - name: payee_type
+    type: string
+    description: policyholder, repairer, third_party or medical.
+  - name: amount
+    type: decimal
+    description: Amount paid, pounds.
+  - name: payment_method
+    type: string
+    description: bank_transfer or cheque.
+source:
+  type: landing
+  path: '{landing_root}/claim_payment'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- payment_id
+dataset: bronze_claims_system_claim_payment
+compliance:
+  sensitivity: Confidential

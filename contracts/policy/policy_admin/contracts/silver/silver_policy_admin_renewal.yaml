@@ -1,0 +1,76 @@
+version: 1.0.0
+info:
+  title: Silver — Policy Admin Renewal
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: renewal invitations and their outcome: renewed into a new policy,
+    lapsed, or still pending.'
+  table_name: '{silver_layer}_policy_admin_renewal'
+  system: policy_admin
+  domain: policy
+model:
+  fields:
+  - name: renewal_id
+    type: string
+    required: true
+    description: Renewal identifier.
+  - name: policy_id
+    type: string
+    required: true
+    description: The expiring policy.
+  - name: renewal_due_date
+    type: date
+    required: false
+    description: The expiring policy's expiry date plus one day.
+  - name: previous_premium
+    type: decimal
+    required: false
+    description: Premium of the expiring version.
+  - name: offered_premium
+    type: decimal
+    required: false
+    description: Premium offered at renewal.
+  - name: outcome
+    type: string
+    required: true
+    description: renewed, lapsed or pending.
+  - name: new_policy_id
+    type: string
+    required: false
+    description: The new policy when renewed.
+  - name: decided_date
+    type: date
+    required: false
+    description: When the outcome was known.
+primary_key:
+- renewal_id
+quality:
+  row_rules:
+  - name: renewal_id_not_null
+    sql: renewal_id IS NOT NULL
+    category: completeness
+    description: renewal_id is always present (never null).
+  - name: outcome_accepted
+    sql: outcome IN ('renewed', 'lapsed', 'pending')
+    category: validity
+    description: Renewed, lapsed or pending.
+  - name: renewed_has_new_policy
+    sql: outcome <> 'renewed' OR new_policy_id IS NOT NULL
+    category: consistency
+    description: A renewal names the new policy.
+transformations:
+- deduplicate:
+    by:
+    - renewal_id
+    sort_by:
+    - renewal_id
+    order: desc
+dataset: silver_policy_admin_renewal
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_policy_admin_renewal
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

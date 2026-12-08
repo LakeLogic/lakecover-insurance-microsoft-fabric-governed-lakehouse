@@ -1,0 +1,79 @@
+version: 1.0.0
+info:
+  title: Silver — Fraud Scoring Fraud Score
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: a fraud score for each claim at notification and again on each
+    update, streamed as JSON. A score over the threshold refers the claim to the counter-fraud team.'
+  table_name: '{silver_layer}_fraud_scoring_fraud_score'
+  system: fraud_scoring
+  domain: fraud
+model:
+  fields:
+  - name: score_id
+    type: string
+    required: true
+    description: Score identifier.
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim scored.
+  - name: scored_ts
+    type: timestamp
+    required: false
+    description: When scored.
+  - name: score
+    type: integer
+    required: true
+    description: Fraud score, 0 to 1000.
+  - name: model_version
+    type: string
+    required: false
+    description: Scoring model version.
+  - name: referred
+    type: boolean
+    required: false
+    description: Whether the claim was referred.
+  - name: referral_reason
+    type: string
+    required: false
+    description: Why it was referred, when it was.
+  - name: scored_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `scored_ts`.'
+primary_key:
+- score_id
+quality:
+  row_rules:
+  - name: score_id_not_null
+    sql: score_id IS NOT NULL
+    category: completeness
+    description: score_id is always present (never null).
+  - name: score_in_range
+    sql: score BETWEEN 0 AND 1000
+    category: validity
+    description: Scores run 0 to 1000.
+transformations:
+- phase: pre
+  derive:
+    field: scored_date
+    sql: CAST(scored_ts AS DATE)
+- deduplicate:
+    by:
+    - score_id
+    sort_by:
+    - scored_ts
+    order: desc
+materialization:
+  partition_by:
+  - scored_date
+dataset: silver_fraud_scoring_fraud_score
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_fraud_scoring_fraud_score
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted

@@ -1,0 +1,44 @@
+version: 1.0.0
+info:
+  title: Bronze — Fraud Scoring Fraud Score
+  target_layer: bronze
+  description: A fraud score for each claim at notification and again on each update, streamed as JSON. A score
+    over the threshold refers the claim to the counter-fraud team.
+  table_name: '{bronze_layer}_fraud_scoring_fraud_score'
+  domain: fraud
+  system: fraud_scoring
+model:
+  fields:
+  - name: score_id
+    type: string
+    description: Score identifier.
+  - name: claim_id
+    type: string
+    description: The claim scored.
+  - name: scored_ts
+    type: timestamp
+    description: When scored.
+  - name: score
+    type: integer
+    description: Fraud score, 0 to 1000.
+  - name: model_version
+    type: string
+    description: Scoring model version.
+  - name: referred
+    type: boolean
+    description: Whether the claim was referred.
+  - name: referral_reason
+    type: string
+    description: Why it was referred, when it was.
+source:
+  type: stream
+  path: '{landing_root}/fraud_score'
+  format: ndjson
+  options:
+    kind: files
+    trigger: available_now
+primary_key:
+- score_id
+dataset: bronze_fraud_scoring_fraud_score
+compliance:
+  sensitivity: Restricted

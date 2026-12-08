@@ -1,0 +1,74 @@
+/// The underwriting result per month: premium earned less claims, commission and expenses. Company-wide.
+/// From contracts/finance/general_ledger/contracts/gold/gold_fact_underwriting_result_monthly.yaml.
+table gold_fact_underwriting_result_monthly
+	lineageTag: dee4f5f3-0d2d-5959-8fe5-ca6920ca6928
+
+	/// The contract metric 'Combined ratio'. Under 100% is an underwriting profit.
+	measure 'Combined Ratio' = DIVIDE(SUM(gold_fact_underwriting_result_monthly[incurred_claims]) + SUM(gold_fact_underwriting_result_monthly[commission]) + SUM(gold_fact_underwriting_result_monthly[expenses]), SUM(gold_fact_underwriting_result_monthly[earned_premium]))
+		formatString: 0.0%
+
+	/// Earned premium less claims, commission and expenses.
+	measure 'Underwriting Result' = SUM(gold_fact_underwriting_result_monthly[underwriting_result])
+		formatString: £#,0
+
+	/// Operating expenses charged in the month.
+	measure 'Operating Expenses' = SUM(gold_fact_underwriting_result_monthly[expenses])
+		formatString: £#,0
+
+	/// Month (YYYY-MM).
+	column month
+		dataType: string
+		sourceColumn: month
+		summarizeBy: none
+
+	/// First day of the month.
+	column month_start
+		dataType: dateTime
+		sourceColumn: month_start
+		summarizeBy: none
+		formatString: mmm yyyy
+
+	/// Premium earned.
+	column earned_premium
+		dataType: decimal
+		sourceColumn: earned_premium
+		summarizeBy: none
+		isHidden
+
+	/// Incurred on losses in the month.
+	column incurred_claims
+		dataType: decimal
+		sourceColumn: incurred_claims
+		summarizeBy: none
+		isHidden
+
+	/// Broker commission earned in the month.
+	column commission
+		dataType: decimal
+		sourceColumn: commission
+		summarizeBy: none
+		isHidden
+
+	/// Operating expenses posted (GL 6100).
+	column expenses
+		dataType: decimal
+		sourceColumn: expenses
+		summarizeBy: none
+		isHidden
+
+	/// Earned premium less claims, commission and expenses.
+	column underwriting_result
+		dataType: decimal
+		sourceColumn: underwriting_result
+		summarizeBy: none
+		isHidden
+
+	partition gold_fact_underwriting_result_monthly = m
+		mode: directQuery
+		source =
+				let
+					Catalog = Sql.Database(FabricSqlEndpoint, LakehousePrefix & "_finance"),
+					Table = Catalog{[Schema = "gold", Item = "gold_fact_underwriting_result_monthly"]}[Data],
+					Result = Table.SelectColumns(Table, {"month", "month_start", "earned_premium", "incurred_claims", "commission", "expenses", "underwriting_result"})
+				in
+					Result

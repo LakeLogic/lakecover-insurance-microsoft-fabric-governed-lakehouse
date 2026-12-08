@@ -1,0 +1,103 @@
+version: 1.0.0
+info:
+  title: Silver — Telematics Trip
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: trips recorded by in-car devices on telematics motor policies,
+    streamed as a JSON event when each trip ends.'
+  table_name: '{silver_layer}_telematics_trip'
+  system: telematics
+  domain: claims
+model:
+  fields:
+  - name: trip_id
+    type: string
+    required: true
+    description: Trip identifier.
+  - name: device_id
+    type: string
+    required: false
+    description: The in-car device.
+  - name: policy_id
+    type: string
+    required: true
+    description: The policy the device is fitted under.
+  - name: start_ts
+    type: timestamp
+    required: true
+    description: Trip start.
+  - name: end_ts
+    type: timestamp
+    required: true
+    description: Trip end.
+  - name: distance_miles
+    type: decimal
+    required: false
+    description: Distance driven.
+  - name: max_speed_mph
+    type: decimal
+    required: false
+    description: Highest speed recorded.
+  - name: start_area
+    type: string
+    required: false
+    description: Postcode district where the trip started.
+    pii: true
+    classification: location
+  - name: end_area
+    type: string
+    required: false
+    description: Postcode district where the trip ended.
+    pii: true
+    classification: location
+  - name: start_date
+    type: date
+    required: false
+    description: 'Partition column: the calendar date of `start_ts`.'
+primary_key:
+- trip_id
+quality:
+  row_rules:
+  - name: trip_id_not_null
+    sql: trip_id IS NOT NULL
+    category: completeness
+    description: trip_id is always present (never null).
+  - name: ends_after_start
+    sql: end_ts > start_ts
+    category: consistency
+    description: A trip ends after it starts.
+  - name: speed_plausible
+    sql: max_speed_mph <= 155
+    category: validity
+    description: No road car on a UK policy records over 155 mph; a higher figure is a device fault.
+  - name: distance_not_negative
+    sql: distance_miles >= 0
+    category: validity
+    description: Distance is never negative.
+transformations:
+- phase: pre
+  derive:
+    field: start_date
+    sql: CAST(start_ts AS DATE)
+- deduplicate:
+    by:
+    - trip_id
+    sort_by:
+    - end_ts
+    order: desc
+materialization:
+  partition_by:
+  - start_date
+dataset: silver_telematics_trip
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_telematics_trip
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: PII
+  retention:
+    period: P13M
+    starts: record_created
+    basis: 'Demonstration policy: telematics trips kept 13 months.'

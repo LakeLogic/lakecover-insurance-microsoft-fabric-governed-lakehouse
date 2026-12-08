@@ -1,0 +1,55 @@
+version: 1.0.0
+info:
+  title: Silver — Reinsurance Ceded Premium
+  target_layer: silver
+  description: 'Cleansed, typed and de-duplicated: premium ceded to reinsurers under each treaty, per quarter.'
+  table_name: '{silver_layer}_reinsurance_ceded_premium'
+  system: reinsurance
+  domain: finance
+model:
+  fields:
+  - name: cession_id
+    type: string
+    required: true
+    description: Cession identifier.
+  - name: treaty_id
+    type: string
+    required: true
+    description: The treaty.
+  - name: quarter
+    type: string
+    required: false
+    description: The quarter (YYYY-Qn).
+  - name: ceded_amount
+    type: decimal
+    required: true
+    description: Premium ceded, pounds.
+  - name: posted_date
+    type: date
+    required: false
+    description: When it was posted.
+primary_key:
+- cession_id
+quality:
+  row_rules:
+  - name: cession_id_not_null
+    sql: cession_id IS NOT NULL
+    category: completeness
+    description: cession_id is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - cession_id
+    sort_by:
+    - posted_date
+    order: desc
+dataset: silver_reinsurance_ceded_premium
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_reinsurance_ceded_premium
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential

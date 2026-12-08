@@ -1,0 +1,58 @@
+version: 1.0.0
+info:
+  title: Silver — Fraud Scoring Fraud Referral
+  target_layer: silver
+  description: 'Claims referred to the counter-fraud team: the scores that crossed the threshold, one row per claim
+    (its first referral).'
+  table_name: '{silver_layer}_fraud_scoring_fraud_referral'
+  system: fraud_scoring
+  domain: fraud
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: The claim scored.
+  - name: score_id
+    type: string
+    required: true
+    description: Score identifier.
+  - name: scored_ts
+    type: timestamp
+    required: false
+    description: When scored.
+  - name: score
+    type: integer
+    required: false
+    description: Fraud score, 0 to 1000.
+  - name: referral_reason
+    type: string
+    required: false
+    description: Why it was referred, when it was.
+primary_key:
+- claim_id
+quality:
+  row_rules:
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+transformations:
+- phase: pre
+  sql: SELECT claim_id, score_id, scored_ts, score, referral_reason FROM source WHERE referred = true
+- deduplicate:
+    by:
+    - claim_id
+    sort_by:
+    - scored_ts
+    order: asc
+dataset: silver_fraud_scoring_fraud_referral
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_fraud_scoring_fraud_score
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted

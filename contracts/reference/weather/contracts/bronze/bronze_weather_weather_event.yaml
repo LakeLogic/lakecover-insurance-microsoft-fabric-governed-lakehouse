@@ -1,0 +1,45 @@
+version: 1.0.0
+info:
+  title: Bronze — Weather Weather Event
+  target_layer: bronze
+  description: Named storms, floods and freezes from the weather service's API, one JSON file per day. Each event
+    lists the postcode districts it affected, landed as JSON text.
+  table_name: '{bronze_layer}_weather_weather_event'
+  domain: reference
+  system: weather
+model:
+  fields:
+  - name: event_id
+    type: string
+    description: Event identifier.
+  - name: event_type
+    type: string
+    description: storm, flood or freeze.
+  - name: event_name
+    type: string
+    description: The storm's name, when it has one (fictional).
+  - name: start_date
+    type: date
+    description: First day.
+  - name: end_date
+    type: date
+    description: Last day.
+  - name: severity
+    type: string
+    description: yellow, amber or red.
+  - name: affected_districts
+    type: string
+    description: 'The postcode districts affected: a JSON array of strings.'
+source:
+  type: landing
+  path: '{landing_root}/weather_event'
+  format: json
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- event_id
+dataset: bronze_weather_weather_event
+compliance:
+  sensitivity: Public
