@@ -53,6 +53,15 @@ model:
 primary_key:
 - policy_id
 - exposure_date
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - policy_id
+      - exposure_date
+      name: policy_id_exposure_date_unique
+      category: uniqueness
+      description: One row per policy_id, exposure_date, the declared grain.
 transformations:
 - phase: pre
   sql: |-

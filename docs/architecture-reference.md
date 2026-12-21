@@ -9,7 +9,7 @@ Every table is defined once, in a contract. People, AI agents and the pipeline a
 | Domain | System | Bronze | Silver | Gold |
 | --- | --- | --- | --- | --- |
 | Claims | claim decisions | 1 | 1 | 2 |
-| Claims | claims system | 5 | 5 | 5 |
+| Claims | claims system | 5 | 5 | 6 |
 | Claims | fnol | 2 | 2 | 0 |
 | Claims | repair network | 1 | 1 | 0 |
 | Claims | supplier network | 4 | 4 | 2 |

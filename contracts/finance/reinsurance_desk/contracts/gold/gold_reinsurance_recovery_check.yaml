@@ -48,6 +48,14 @@ primary_key:
 - claim_id
 - quarter
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - claim_id
+      - quarter
+      name: claim_id_quarter_unique
+      category: uniqueness
+      description: One row per claim_id, quarter, the declared grain.
   row_rules:
   - name: recovery_result_accepted
     sql: recovery_result IN ('recovered', 'not_recovered', 'wrong_amount')

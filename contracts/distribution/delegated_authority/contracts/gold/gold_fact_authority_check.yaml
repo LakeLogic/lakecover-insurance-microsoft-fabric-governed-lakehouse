@@ -47,6 +47,13 @@ model:
 primary_key:
 - policy_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - policy_id
+      name: policy_id_unique
+      category: uniqueness
+      description: One row per policy_id, the declared grain.
   row_rules:
   - name: authority_result_accepted
     sql: authority_result IN ('within_authority', 'no_agreement', 'risk_too_large')

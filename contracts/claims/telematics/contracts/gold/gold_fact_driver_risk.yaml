@@ -48,6 +48,14 @@ model:
     description: Incurred on them.
 primary_key:
 - policy_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - policy_id
+      name: policy_id_unique
+      category: uniqueness
+      description: One row per policy_id, the declared grain.
 transformations:
 - phase: pre
   sql: |-

@@ -110,6 +110,19 @@ model:
 primary_key:
 - claim_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - claim_id
+      name: claim_id_unique
+      category: uniqueness
+      description: One row per claim_id, the declared grain.
+  - name: policy_known
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_code IS NULL
+    must_be_less_than: 1
+    severity: warning
+    category: referential
+    description: Every claim's policy is in policy administration.
   row_rules:
   - name: loss_on_or_after_inception
     sql: loss_date >= inception_date

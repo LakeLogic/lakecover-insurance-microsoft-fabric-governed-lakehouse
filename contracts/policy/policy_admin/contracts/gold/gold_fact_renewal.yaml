@@ -63,6 +63,14 @@ model:
     description: Decided.
 primary_key:
 - renewal_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - renewal_id
+      name: renewal_id_unique
+      category: uniqueness
+      description: One row per renewal_id, the declared grain.
 transformations:
 - phase: pre
   sql: |-

@@ -55,9 +55,16 @@ model:
 primary_key:
 - broker_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - broker_id
+      name: broker_id_unique
+      category: uniqueness
+      description: One row per broker_id, the declared grain.
   row_rules:
   - name: oversight_result_accepted
-    sql: oversight_result IN ('current', 'review_overdue')
+    sql: oversight_result IN ('current', 'review_overdue', 'no_review_recorded')
     category: validity
     description: oversight_result is one of the known values.
 transformations:
@@ -66,7 +73,7 @@ transformations:
     SELECT s.broker_id, s.broker_name, CAST(COALESCE(w.written, 0) AS DECIMAL(18, 2)) AS premium_written, CAST(a.premium_limit AS DECIMAL(18, 2)) AS premium_limit,
       CAST(CAST(COALESCE(w.written, 0) AS DOUBLE) / NULLIF(CAST(a.premium_limit AS DOUBLE), 0) AS DECIMAL(8, 4)) AS share_of_limit,
       r.last_reviewed_on, r.review_due_on, COALESCE(r.open_findings, 0) AS open_findings, COALESCE(b.bad, 0) AS statements_not_agreeing,
-      CASE WHEN r.review_due_on < m.today THEN 'review_overdue' ELSE 'current' END AS oversight_result
+      CASE WHEN r.broker_id IS NULL THEN 'no_review_recorded' WHEN r.review_due_on < m.today THEN 'review_overdue' ELSE 'current' END AS oversight_result
     FROM source s
     LEFT JOIN (SELECT broker_id, SUM(premium_limit) AS premium_limit FROM silver_delegated_authority_binding_agreement GROUP BY broker_id) a
       ON a.broker_id = s.broker_id
@@ -79,7 +86,7 @@ transformations:
     LEFT JOIN (SELECT broker_id, MAX(completed_on) AS last_reviewed_on, MIN(CASE WHEN completed_on IS NULL THEN due_on END) AS review_due_on,
                  SUM(open_findings) AS open_findings
                FROM silver_delegated_authority_broker_review GROUP BY broker_id) r ON r.broker_id = s.broker_id
-    LEFT JOIN (SELECT broker_id, SUM(CASE WHEN status <> 'agrees' THEN 1 ELSE 0 END) AS bad FROM gold_fact_bordereau_reconciliation GROUP BY broker_id) b
+    LEFT JOIN (SELECT broker_id, SUM(CASE WHEN status NOT IN ('agrees', 'nil_return') THEN 1 ELSE 0 END) AS bad FROM gold_fact_bordereau_reconciliation GROUP BY broker_id) b
       ON b.broker_id = s.broker_id
     CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM silver_delegated_authority_binding_agreement) m
     WHERE s.status = 'active'

@@ -59,6 +59,13 @@ model:
 primary_key:
 - hire_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - hire_id
+      name: hire_id_unique
+      category: uniqueness
+      description: One row per hire_id, the declared grain.
   row_rules:
   - name: hire_result_accepted
     sql: hire_result IN ('on_hire', 'ended_with_repair', 'ran_on')

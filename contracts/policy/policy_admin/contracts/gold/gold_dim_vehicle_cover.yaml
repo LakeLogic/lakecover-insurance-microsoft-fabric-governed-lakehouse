@@ -59,6 +59,14 @@ model:
     description: That other policy.
 primary_key:
 - vehicle_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - vehicle_id
+      name: vehicle_id_unique
+      category: uniqueness
+      description: One row per vehicle_id, the declared grain.
 transformations:
 - phase: pre
   sql: |-

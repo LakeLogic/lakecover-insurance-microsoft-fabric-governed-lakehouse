@@ -12,7 +12,7 @@ LakeCover is fictional and all data is synthetic. Life, health and commercial in
 | --- | --- |
 | Domains | 7: Customer, Policy, Claims, Distribution, Fraud, Finance, Reference |
 | Systems | 30, each with a `_system.yaml` registry |
-| Contracts | 159: 58 Bronze, 60 Silver, 41 Gold |
+| Contracts | 160: 58 Bronze, 60 Silver, 42 Gold |
 | Data products | 25, each owned by one domain |
 | Sources | CSV, JSON weather events, JSON event streams (quotes and in-car devices), XML repair estimates, an Excel broker file, and PDF, image and Word documents |
 | Platform | None needed: the contracts are the blueprint. An optional example runs it on Microsoft Fabric |
@@ -74,7 +74,7 @@ LakeCover is fictional and all data is synthetic. Life, health and commercial in
 | Premium | Policy | Premium written on each movement, and premium earned each day a policy was in force. | `gold_fact_premium`, `gold_fact_exposure_daily` |
 | Quotes and Renewals | Policy | Which quotes became policies, and who renewed at what price. | `gold_fact_quote`, `gold_fact_renewal` |
 | Claims Register | Claims | Every claim against the policy version live on its loss date, with payments and reserves. | `gold_fact_claim`, `gold_fact_claim_payment`, `gold_fact_claim_reserve_monthly` |
-| Loss Ratio | Claims | Claims incurred over premium earned, by month, product and broker. | `gold_fact_loss_ratio_monthly` |
+| Loss Ratio | Claims | Claims incurred over premium earned, by month, product and broker, today and as known at each earlier month end. | `gold_fact_loss_ratio_monthly`, `gold_fact_loss_ratio_as_at` |
 | Storm Impact | Claims | What each named storm or flood cost in each postcode district. | `gold_fact_storm_impact` |
 | Driver Risk | Claims | Miles, speed and harsh events for each telematics policy, beside its claims. | `gold_fact_driver_risk` |
 | Broker Statements | Distribution | Whether each broker's monthly file agrees with its control slip and with the policies it lists. | `gold_fact_bordereau_line`, `gold_fact_bordereau_reconciliation` |

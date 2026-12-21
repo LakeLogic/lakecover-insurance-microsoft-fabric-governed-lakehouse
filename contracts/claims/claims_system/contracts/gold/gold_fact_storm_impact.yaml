@@ -52,6 +52,15 @@ model:
 primary_key:
 - event_id
 - postcode_district
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - event_id
+      - postcode_district
+      name: event_id_postcode_district_unique
+      category: uniqueness
+      description: One row per event_id, postcode_district, the declared grain.
 transformations:
 - phase: pre
   sql: |-

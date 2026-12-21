@@ -78,7 +78,7 @@ quality:
       category: uniqueness
 transformations:
 - phase: pre
-  sql: SELECT policyholder_id, full_name, YEAR(date_of_birth) AS birth_year, town, SPLIT(postcode, ' ')[0] AS postcode_district,
+  sql: SELECT policyholder_id, full_name, YEAR(date_of_birth) AS birth_year, town, SPLIT_PART(postcode, ' ', 1) AS postcode_district,
     status, customer_since FROM source
 materialization:
   strategy: scd2

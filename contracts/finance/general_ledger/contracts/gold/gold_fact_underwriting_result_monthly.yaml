@@ -7,7 +7,8 @@ info:
   title: Gold — Fact Underwriting Result Monthly
   target_layer: gold
   description: 'grain: one row per month. A cross-domain product: earned premium from Policy, claims incurred from
-    Claims, broker commission from Distribution and operating expenses from the ledger. The combined ratio.'
+    Claims (the latest valuation of gold_fact_loss_ratio_as_at, the same figure the loss ratio uses), broker commission
+    from Distribution and operating expenses from the ledger. The combined ratio.'
   table_name: '{gold_layer}_fact_underwriting_result_monthly'
   system: general_ledger
   domain: finance
@@ -28,7 +29,7 @@ model:
   - name: incurred_claims
     type: decimal
     required: false
-    description: Incurred on losses in the month.
+    description: Incurred on losses in the month at the latest valuation; empty when an open claim has no reserve.
   - name: commission
     type: decimal
     required: false
@@ -43,21 +44,31 @@ model:
     description: Earned premium less claims, commission and expenses.
 primary_key:
 - month
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - month
+      name: month_unique
+      category: uniqueness
+      description: One row per month, the declared grain.
 transformations:
 - phase: pre
   sql: |-
     WITH e AS (SELECT DATE_FORMAT(exposure_date, 'yyyy-MM') AS month, SUM(earned_premium) AS earned_premium FROM source GROUP BY DATE_FORMAT(exposure_date, 'yyyy-MM')),
-    c AS (SELECT DATE_FORMAT(loss_date, 'yyyy-MM') AS month, SUM(incurred) AS incurred_claims FROM gold_fact_claim GROUP BY DATE_FORMAT(loss_date, 'yyyy-MM')),
+    c AS (SELECT month, SUM(incurred_claims) AS incurred_claims, MAX(CASE WHEN incurred_claims IS NULL THEN 1 ELSE 0 END) AS incomplete
+      FROM gold_fact_loss_ratio_as_at WHERE is_latest_valuation GROUP BY month),
     m AS (SELECT DATE_FORMAT(earned_date, 'yyyy-MM') AS month, SUM(commission_amount) AS commission FROM gold_fact_commission GROUP BY DATE_FORMAT(earned_date, 'yyyy-MM')),
     x AS (SELECT DATE_FORMAT(posting_date, 'yyyy-MM') AS month, SUM(debit - credit) AS expenses FROM silver_general_ledger_journal_entry WHERE gl_account_code = '6100' GROUP BY DATE_FORMAT(posting_date, 'yyyy-MM'))
-    SELECT e.month, TO_DATE(CONCAT(e.month, '-01')) AS month_start, e.earned_premium, COALESCE(c.incurred_claims, 0) AS incurred_claims,
+    SELECT e.month, TO_DATE(CONCAT(e.month, '-01')) AS month_start, e.earned_premium,
+      CASE WHEN COALESCE(c.incomplete, 0) = 0 THEN COALESCE(c.incurred_claims, 0) END AS incurred_claims,
       COALESCE(m.commission, 0) AS commission, COALESCE(x.expenses, 0) AS expenses,
-      e.earned_premium - COALESCE(c.incurred_claims, 0) - COALESCE(m.commission, 0) - COALESCE(x.expenses, 0) AS underwriting_result
+      CASE WHEN COALESCE(c.incomplete, 0) = 0 THEN e.earned_premium - COALESCE(c.incurred_claims, 0) - COALESCE(m.commission, 0) - COALESCE(x.expenses, 0) END AS underwriting_result
     FROM e LEFT JOIN c ON e.month = c.month LEFT JOIN m ON e.month = m.month LEFT JOIN x ON e.month = x.month
 links:
-- name: gold_fact_claim
+- name: gold_fact_loss_ratio_as_at
   type: table
-  path: table:`{domain_catalog_prefix}_claims`.{gold_layer}.{gold_layer}_fact_claim
+  path: table:`{domain_catalog_prefix}_claims`.{gold_layer}.{gold_layer}_fact_loss_ratio_as_at
 - name: gold_fact_commission
   type: table
   path: table:`{domain_catalog_prefix}_distribution`.{gold_layer}.{gold_layer}_fact_commission

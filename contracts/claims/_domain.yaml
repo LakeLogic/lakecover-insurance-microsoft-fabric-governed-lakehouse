@@ -140,11 +140,15 @@ products:
     kind: table
 - id: loss_ratio
   name: Loss Ratio
-  description: Claims incurred over premium earned, by month, product and broker.
+  description: Claims incurred over premium earned, by month, product and broker, today and as known at each earlier
+    month end.
   lifecycle: active
   expected_outputs:
   - id: gold_fact_loss_ratio_monthly
     name: Gold — Fact Loss Ratio Monthly
+    kind: table
+  - id: gold_fact_loss_ratio_as_at
+    name: Gold — Fact Loss Ratio As At
     kind: table
 - id: storm_impact
   name: Storm Impact

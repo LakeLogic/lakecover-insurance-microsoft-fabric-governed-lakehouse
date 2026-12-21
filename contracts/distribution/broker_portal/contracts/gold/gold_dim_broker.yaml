@@ -38,6 +38,14 @@ model:
     description: Bordereau layout.
 primary_key:
 - broker_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - broker_id
+      name: broker_id_unique
+      category: uniqueness
+      description: One row per broker_id, the declared grain.
 transformations:
 - phase: pre
   sql: SELECT broker_id, broker_name, commission_rate, status, appointed_date, bordereau_layout FROM source

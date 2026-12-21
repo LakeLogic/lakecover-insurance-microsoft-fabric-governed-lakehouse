@@ -42,6 +42,14 @@ model:
     description: Earned.
 primary_key:
 - commission_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - commission_id
+      name: commission_id_unique
+      category: uniqueness
+      description: One row per commission_id, the declared grain.
 transformations:
 - phase: pre
   sql: SELECT commission_id, broker_id, policy_id, premium_transaction_id, commission_rate, commission_amount, earned_date

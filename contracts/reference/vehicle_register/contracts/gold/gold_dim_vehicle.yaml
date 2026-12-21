@@ -43,6 +43,14 @@ model:
     description: Withdrawn from the register.
 primary_key:
 - vehicle_model_code
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - vehicle_model_code
+      name: vehicle_model_code_unique
+      category: uniqueness
+      description: One row per vehicle_model_code, the declared grain.
 transformations:
 - phase: pre
   sql: SELECT vehicle_model_code, make, model, insurance_group, body_type, fuel, COALESCE(is_deleted, false) AS

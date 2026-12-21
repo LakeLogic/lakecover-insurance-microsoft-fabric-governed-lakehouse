@@ -148,11 +148,19 @@ contracts:
   - silver_claims_system_claim_payment
   - silver_claims_system_claim_reserve
 - layer: gold
+  entity: gold_fact_loss_ratio_as_at
+  path: contracts/gold/gold_fact_loss_ratio_as_at.yaml
+  enabled: true
+  depends_on:
+  - gold_fact_claim
+  - silver_claims_system_claim_payment
+  - silver_claims_system_claim_reserve
+- layer: gold
   entity: gold_fact_loss_ratio_monthly
   path: contracts/gold/gold_fact_loss_ratio_monthly.yaml
   enabled: true
   depends_on:
-  - gold_fact_claim
+  - gold_fact_loss_ratio_as_at
 - layer: gold
   entity: gold_fact_storm_impact
   path: contracts/gold/gold_fact_storm_impact.yaml

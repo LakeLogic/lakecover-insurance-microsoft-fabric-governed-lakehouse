@@ -36,6 +36,14 @@ model:
     description: Difference under half a penny.
 primary_key:
 - recon_date
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - recon_date
+      name: recon_date_unique
+      category: uniqueness
+      description: One row per recon_date, the declared grain.
 transformations:
 - phase: pre
   sql: |-

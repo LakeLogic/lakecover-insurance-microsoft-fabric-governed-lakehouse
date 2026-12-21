@@ -67,6 +67,20 @@ model:
     description: Amount less tax.
 primary_key:
 - transaction_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - transaction_id
+      name: transaction_id_unique
+      category: uniqueness
+      description: One row per transaction_id, the declared grain.
+  - name: policy_known
+    sql: SELECT COUNT(*) FROM {dataset} WHERE product_code IS NULL
+    must_be_less_than: 1
+    severity: warning
+    category: referential
+    description: Every premium movement's policy is in policy administration.
 transformations:
 - phase: pre
   sql: |-

@@ -43,6 +43,13 @@ model:
 primary_key:
 - journal_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - journal_id
+      name: journal_id_unique
+      category: uniqueness
+      description: One row per journal_id, the declared grain.
   row_rules:
   - name: journal_balances
     sql: ABS(total_debit - total_credit) < 0.005

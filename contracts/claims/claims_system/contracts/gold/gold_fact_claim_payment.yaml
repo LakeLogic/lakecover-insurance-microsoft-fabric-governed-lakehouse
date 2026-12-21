@@ -48,6 +48,13 @@ model:
 primary_key:
 - payment_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - payment_id
+      name: payment_id_unique
+      category: uniqueness
+      description: One row per payment_id, the declared grain.
   row_rules:
   - name: within_sum_insured
     sql: sum_insured IS NULL OR amount <= sum_insured

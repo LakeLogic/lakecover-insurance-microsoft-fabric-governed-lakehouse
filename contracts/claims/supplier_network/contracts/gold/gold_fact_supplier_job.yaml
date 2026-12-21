@@ -75,6 +75,13 @@ model:
 primary_key:
 - job_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - job_id
+      name: job_id_unique
+      category: uniqueness
+      description: One row per job_id, the declared grain.
   row_rules:
   - name: job_result_accepted
     sql: job_result IN ('on_time', 'late', 'open', 'open_overdue', 'not_started')

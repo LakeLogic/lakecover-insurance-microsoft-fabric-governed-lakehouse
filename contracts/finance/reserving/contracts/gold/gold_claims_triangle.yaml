@@ -37,6 +37,15 @@ primary_key:
 - loss_month
 - development_month
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - line
+      - loss_month
+      - development_month
+      name: line_loss_month_development_month_unique
+      category: uniqueness
+      description: One row per line, loss_month, development_month, the declared grain.
   row_rules:
   - name: development_month_in_range
     sql: development_month >= 0

@@ -67,6 +67,13 @@ model:
 primary_key:
 - renewal_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - renewal_id
+      name: renewal_id_unique
+      category: uniqueness
+      description: One row per renewal_id, the declared grain.
   row_rules:
   - name: price_result_accepted
     sql: price_result IN ('within', 'above_new_business_price')

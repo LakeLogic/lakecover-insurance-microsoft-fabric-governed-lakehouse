@@ -69,6 +69,16 @@ primary_key:
 - broker_id
 - bdx_period
 - line_no
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - broker_id
+      - bdx_period
+      - line_no
+      name: broker_id_bdx_period_line_no_unique
+      category: uniqueness
+      description: One row per broker_id, bdx_period, line_no, the declared grain.
 transformations:
 - phase: pre
   sql: |-

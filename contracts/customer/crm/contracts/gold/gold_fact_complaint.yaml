@@ -59,6 +59,14 @@ model:
     description: Still open more than 56 days after it was received, as of the latest complaint record.
 primary_key:
 - complaint_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - complaint_id
+      name: complaint_id_unique
+      category: uniqueness
+      description: One row per complaint_id, the declared grain.
 transformations:
 - phase: pre
   sql: |-

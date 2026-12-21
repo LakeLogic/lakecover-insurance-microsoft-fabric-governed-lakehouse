@@ -75,6 +75,13 @@ model:
 primary_key:
 - plan_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - plan_id
+      name: plan_id_unique
+      category: uniqueness
+      description: One row per plan_id, the declared grain.
   row_rules:
   - name: plan_result_accepted
     sql: plan_result IN ('up_to_date', 'in_arrears', 'missed_no_contact', 'stopped_after_help', 'stopped_without_help')

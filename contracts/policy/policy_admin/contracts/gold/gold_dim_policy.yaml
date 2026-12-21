@@ -85,6 +85,15 @@ model:
 primary_key:
 - policy_id
 - version_no
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - policy_id
+      - version_no
+      name: policy_id_version_no_unique
+      category: uniqueness
+      description: One row per policy_id, version_no, the declared grain.
 transformations:
 - phase: pre
   sql: |-

@@ -84,6 +84,13 @@ model:
 primary_key:
 - claim_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - claim_id
+      name: claim_id_unique
+      category: uniqueness
+      description: One row per claim_id, the declared grain.
   row_rules:
   - name: decision_check_accepted
     sql: decision_check IN ('supported', 'storm_was_recorded', 'customer_not_told')

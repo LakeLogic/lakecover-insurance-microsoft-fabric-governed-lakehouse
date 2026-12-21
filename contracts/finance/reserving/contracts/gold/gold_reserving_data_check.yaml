@@ -57,6 +57,15 @@ primary_key:
 - line
 - loss_month
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - valued_on
+      - line
+      - loss_month
+      name: valued_on_line_loss_month_unique
+      category: uniqueness
+      description: One row per valued_on, line, loss_month, the declared grain.
   row_rules:
   - name: extract_result_accepted
     sql: extract_result IN ('agrees', 'incomplete')

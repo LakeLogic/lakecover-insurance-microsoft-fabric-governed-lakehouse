@@ -53,6 +53,16 @@ primary_key:
 - half_year
 - line
 - category
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - half_year
+      - line
+      - category
+      name: half_year_line_category_unique
+      category: uniqueness
+      description: One row per half_year, line, category, the declared grain.
 transformations:
 - phase: pre
   sql: |-

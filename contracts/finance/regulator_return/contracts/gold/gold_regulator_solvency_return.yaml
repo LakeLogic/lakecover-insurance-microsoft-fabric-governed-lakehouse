@@ -52,6 +52,14 @@ model:
     description: Operating expenses (GL 6100).
 primary_key:
 - month
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - month
+      name: month_unique
+      category: uniqueness
+      description: One row per month, the declared grain.
 transformations:
 - phase: pre
   sql: |-

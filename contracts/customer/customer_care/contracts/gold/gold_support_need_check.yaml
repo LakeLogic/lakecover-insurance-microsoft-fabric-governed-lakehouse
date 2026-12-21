@@ -49,6 +49,13 @@ model:
 primary_key:
 - need_id
 quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - need_id
+      name: need_id_unique
+      category: uniqueness
+      description: One row per need_id, the declared grain.
   row_rules:
   - name: support_result_accepted
     sql: support_result IN ('no_contact_yet', 'followed', 'not_followed')

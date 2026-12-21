@@ -8,8 +8,8 @@ info:
   target_layer: gold
   description: 'grain: one row per broker per month. Does each bordereau agree with its control slip, and with the
     premium policy administration holds for the policies it lists? A bordereau that does not is kept with its difference
-    and status (total_mismatch, or no_valid_lines when every line was quarantined), not dropped. A month with no business agrees when
-    the slip says so too.'
+    and status (total_mismatch, or no_valid_lines when every line was quarantined), not dropped. Lines with no control slip are kept as no_control_slip. A month with no business on the
+    slip or in the file is a nil_return: nothing was there to check.'
   table_name: '{gold_layer}_fact_bordereau_reconciliation'
   system: bordereaux
   domain: distribution
@@ -58,7 +58,7 @@ model:
   - name: status
     type: string
     required: false
-    description: agrees, total_mismatch or no_valid_lines.
+    description: agrees, total_mismatch, no_valid_lines, no_control_slip or nil_return.
   - name: policy_system_premium
     type: decimal
     required: false
@@ -66,10 +66,19 @@ model:
   - name: matches_policies
     type: boolean
     required: false
-    description: The lines' total equals the policy system's.
+    description: The lines' total equals the policy system's; empty when there are no valid lines to compare.
 primary_key:
 - broker_id
 - bdx_period
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - broker_id
+      - bdx_period
+      name: broker_id_bdx_period_unique
+      category: uniqueness
+      description: One row per broker_id, bdx_period, the declared grain.
 transformations:
 - phase: pre
   sql: |-
@@ -81,20 +90,21 @@ transformations:
       FROM k JOIN silver_policy_admin_premium_transaction t
         ON k.policy_id = t.policy_id AND k.transaction_type = t.transaction_type AND DATE_FORMAT(t.effective_date, 'yyyy-MM') = k.bdx_period
       GROUP BY k.broker_id, k.bdx_period)
-    SELECT c.broker_id, c.bdx_period, c.file_name, c.received_date,
+    SELECT COALESCE(c.broker_id, l.broker_id) AS broker_id, COALESCE(c.bdx_period, l.bdx_period) AS bdx_period, c.file_name, c.received_date,
       c.received_date > DATE_ADD(LAST_DAY(TO_DATE(CONCAT(c.bdx_period, '-01'))), 15) AS arrived_late,
       c.line_count AS control_line_count, c.total_gross_premium AS control_gross_premium,
       COALESCE(l.line_count, 0) AS valid_line_count, COALESCE(l.lines_gross_premium, 0) AS lines_gross_premium,
       COALESCE(l.lines_gross_premium, 0) - c.total_gross_premium AS difference,
-      CASE WHEN c.line_count = 0 AND l.line_count IS NULL AND ABS(c.total_gross_premium) < 0.005 THEN 'agrees'
+      CASE WHEN c.broker_id IS NULL THEN 'no_control_slip'
+           WHEN c.line_count = 0 AND l.line_count IS NULL AND ABS(c.total_gross_premium) < 0.005 THEN 'nil_return'
            WHEN l.line_count IS NULL THEN 'no_valid_lines'
            WHEN l.line_count = c.line_count AND ABS(l.lines_gross_premium - c.total_gross_premium) < 0.005 THEN 'agrees'
            ELSE 'total_mismatch' END AS status,
       p.policy_system_premium,
-      ABS(COALESCE(l.lines_gross_premium, 0) - COALESCE(p.policy_system_premium, 0)) < 0.005 AS matches_policies
+      CASE WHEN l.line_count IS NOT NULL THEN ABS(l.lines_gross_premium - COALESCE(p.policy_system_premium, 0)) < 0.005 END AS matches_policies
     FROM source c
-    LEFT JOIN l ON c.broker_id = l.broker_id AND c.bdx_period = l.bdx_period
-    LEFT JOIN p ON c.broker_id = p.broker_id AND c.bdx_period = p.bdx_period
+    FULL OUTER JOIN l ON c.broker_id = l.broker_id AND c.bdx_period = l.bdx_period
+    LEFT JOIN p ON COALESCE(c.broker_id, l.broker_id) = p.broker_id AND COALESCE(c.bdx_period, l.bdx_period) = p.bdx_period
 links:
 - name: gold_fact_bordereau_line
   type: table
@@ -108,7 +118,7 @@ metrics:
 - name: Bordereaux not agreeing
   aggregation: count
   expr: bdx_period
-  filter: status <> 'agrees'
+  filter: status NOT IN ('agrees', 'nil_return')
   description: Broker-months whose bordereau does not agree with its control slip.
 dataset: gold_fact_bordereau_reconciliation
 source:

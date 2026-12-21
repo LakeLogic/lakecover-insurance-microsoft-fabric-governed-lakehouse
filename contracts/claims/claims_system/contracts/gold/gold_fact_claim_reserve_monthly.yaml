@@ -53,6 +53,15 @@ model:
 primary_key:
 - claim_id
 - snapshot_date
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - claim_id
+      - snapshot_date
+      name: claim_id_snapshot_date_unique
+      category: uniqueness
+      description: One row per claim_id, snapshot_date, the declared grain.
 transformations:
 - phase: pre
   sql: |-

@@ -34,6 +34,14 @@ model:
     description: Launched.
 primary_key:
 - product_code
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - product_code
+      name: product_code_unique
+      category: uniqueness
+      description: One row per product_code, the declared grain.
 transformations:
 - phase: pre
   sql: SELECT product_code, product_name, line, cover_type, launched_date FROM source

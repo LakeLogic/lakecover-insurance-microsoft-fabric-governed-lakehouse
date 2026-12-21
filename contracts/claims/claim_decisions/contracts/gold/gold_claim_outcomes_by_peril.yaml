@@ -55,6 +55,15 @@ model:
 primary_key:
 - product_code
 - peril
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - product_code
+      - peril
+      name: product_code_peril_unique
+      category: uniqueness
+      description: One row per product_code, peril, the declared grain.
 transformations:
 - phase: pre
   sql: |-

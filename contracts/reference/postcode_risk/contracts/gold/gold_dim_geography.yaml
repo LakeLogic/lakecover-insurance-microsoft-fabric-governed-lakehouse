@@ -34,6 +34,14 @@ model:
     description: Risk score.
 primary_key:
 - postcode_district
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - postcode_district
+      name: postcode_district_unique
+      category: uniqueness
+      description: One row per postcode_district, the declared grain.
 transformations:
 - phase: pre
   sql: SELECT postcode_district, town, flood_risk, theft_risk, risk_score FROM source

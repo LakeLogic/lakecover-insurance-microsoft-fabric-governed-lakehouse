@@ -8,7 +8,8 @@ info:
   target_layer: gold
   description: 'grain: one row per month, product and broker (''DIRECT'' for direct and comparison business). A
     cross-domain product: earned premium and exposure from Policy, claims incurred from Claims by loss month. The
-    loss ratio and claims frequency.'
+    loss ratio and claims frequency at the latest valuation: the latest row of gold_fact_loss_ratio_as_at, which keeps
+    the same figures as they were known at every earlier month end.'
   table_name: '{gold_layer}_fact_loss_ratio_monthly'
   system: claims_system
   domain: claims
@@ -37,7 +38,7 @@ model:
   - name: earned_premium
     type: decimal
     required: false
-    description: Premium earned.
+    description: Premium earned; empty when no policy was in force, never a made-up zero.
   - name: earned_exposure_years
     type: decimal
     required: false
@@ -49,36 +50,44 @@ model:
   - name: incurred_claims
     type: decimal
     required: false
-    description: Incurred on those claims.
+    description: Incurred on those claims (paid plus reserve) at the latest valuation; empty when a reserve is missing.
 primary_key:
 - month
 - product_code
 - broker_id
+quality:
+  dataset_rules:
+  - unique:
+      columns:
+      - month
+      - product_code
+      - broker_id
+      name: month_product_code_broker_id_unique
+      category: uniqueness
+      description: One row per month, product_code, broker_id, the declared grain.
+  - name: no_incurred_without_a_claim
+    sql: SELECT COUNT(*) FROM {dataset} WHERE claim_count = 0 AND incurred_claims <> 0
+    must_be_less_than: 1
+    severity: warning
+    category: consistency
+    description: Incurred only appears where a claim was made (reconciliation of the two halves).
+  - name: premium_and_incurred_known
+    sql: SELECT COUNT(*) FROM {dataset} WHERE earned_premium IS NULL OR incurred_claims IS NULL
+    must_be_less_than: 1
+    severity: warning
+    category: completeness
+    description: 'Kept and flagged: a row with no premium earned, or an open claim with no reserve, so the ratio is not complete.'
+  - name: product_known
+    sql: SELECT COUNT(*) FROM {dataset} WHERE line IS NULL
+    must_be_less_than: 1
+    severity: warning
+    category: referential
+    description: Every row's product is in the product list.
 transformations:
 - phase: pre
   sql: |-
-    WITH e AS (
-      SELECT DATE_FORMAT(exposure_date, 'yyyy-MM') AS month, product_code, COALESCE(broker_id, 'DIRECT') AS broker_id,
-        SUM(earned_premium) AS earned_premium, SUM(earned_exposure_years) AS earned_exposure_years
-      FROM source GROUP BY DATE_FORMAT(exposure_date, 'yyyy-MM'), product_code, COALESCE(broker_id, 'DIRECT')),
-    c AS (
-      SELECT DATE_FORMAT(loss_date, 'yyyy-MM') AS month, product_code, COALESCE(broker_id, 'DIRECT') AS broker_id,
-        COUNT(*) AS claim_count, SUM(incurred) AS incurred_claims
-      FROM gold_fact_claim GROUP BY DATE_FORMAT(loss_date, 'yyyy-MM'), product_code, COALESCE(broker_id, 'DIRECT'))
-    SELECT k.month, TO_DATE(CONCAT(k.month, '-01')) AS month_start, k.product_code, pr.line, k.broker_id,
-      COALESCE(e.earned_premium, 0) AS earned_premium, COALESCE(e.earned_exposure_years, 0) AS earned_exposure_years,
-      COALESCE(c.claim_count, 0) AS claim_count, COALESCE(c.incurred_claims, 0) AS incurred_claims
-    FROM (SELECT month, product_code, broker_id FROM e UNION SELECT month, product_code, broker_id FROM c) k
-    LEFT JOIN e ON k.month = e.month AND k.product_code = e.product_code AND k.broker_id = e.broker_id
-    LEFT JOIN c ON k.month = c.month AND k.product_code = c.product_code AND k.broker_id = c.broker_id
-    LEFT JOIN silver_policy_admin_product pr ON k.product_code = pr.product_code
-links:
-- name: gold_fact_claim
-  type: table
-  path: table:{gold_root}.{gold_layer}_fact_claim
-- name: silver_policy_admin_product
-  type: table
-  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+    SELECT month, month_start, product_code, line, broker_id, earned_premium, earned_exposure_years, claim_count, incurred_claims
+    FROM source WHERE is_latest_valuation
 materialization:
   strategy: overwrite
 metrics:
@@ -99,7 +108,7 @@ metrics:
 dataset: gold_fact_loss_ratio_monthly
 source:
   type: table
-  path: table:`{domain_catalog_prefix}_policy`.{gold_layer}.{gold_layer}_fact_exposure_daily
+  path: table:{gold_root}.{gold_layer}_fact_loss_ratio_as_at
   load_mode: full
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
