@@ -59,7 +59,7 @@ _TARGET = f"/tmp/lakelogic_libs_{os.getpid()}_{uuid.uuid4().hex[:8]}"
 # Capture pip's output: streaming its full log into the cell breaks the Fabric session
 # (MismatchedInputException: No content to map). Warnings and errors are still printed.
 _pip = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "--target",
-                       _TARGET, "lakelogic[synthetic]==2.9.1", "pdfplumber", "typing_extensions",
+                       _TARGET, "lakelogic[synthetic]>=2.12.0", "pdfplumber", "typing_extensions",
                        "typing-inspection", "pyyaml"],
                       capture_output=True, text=True)
 for _line in (_pip.stdout + _pip.stderr).splitlines():
@@ -1232,7 +1232,13 @@ def extend_bronze_estate(
                 meta["doc"], landing_root=landing_root, out_root=out_root, entity=entity, at=cursor,
             )
             dest = layout.get("path") or f"{out_root.rstrip('/')}/{entity}"
-            entity_fmt = meta["fmt"] if meta["fmt"] in ("delta", "parquet", "csv", "json") else "csv"
+            entity_fmt = str(meta["fmt"] or "").strip().lower()
+            if entity_fmt in ("ndjson", "jsonl"):  # JSON Lines, as the reader expects
+                entity_fmt, layout = "json", {**layout, "multiline": False}
+            if entity_fmt not in ("delta", "parquet", "csv", "json"):
+                # CSV here would break the reader (excel, pdf); leave this source to its own files.
+                print(f"[synthetic_seed] {entity}: no synthetic writer for {entity_fmt!r}; skipped")
+                continue
             if meta["fmt"] in ("ndjson", "jsonl"):
                 # JSON lines: one record per line. Falling back to CSV here landed CSV under
                 # a contract that reads JSON, so Bronze read every column as null.
@@ -1358,9 +1364,12 @@ def seed_bronze_estate(
         dest = layout.get("path") or f"{out_root.rstrip('/')}/{entity}"
         # Per-contract format.
         entity_fmt = (layout.get("format") or fmt or "delta").strip().lower()
+        if entity_fmt in ("ndjson", "jsonl"):  # JSON Lines, as the reader expects
+            entity_fmt, layout = "json", {**layout, "multiline": False}
         if entity_fmt not in ("delta", "parquet", "csv", "json"):
-            print(f"[synthetic_seed] {entity}: unsupported declared format {entity_fmt!r}; using csv")
-            entity_fmt = "csv"
+            # CSV here would break the reader (excel, pdf); leave this source to its own files.
+            print(f"[synthetic_seed] {entity}: no synthetic writer for {entity_fmt!r}; skipped")
+            continue
 
         written = _write_entity(
             df, dest, entity, entity_fmt, layout,

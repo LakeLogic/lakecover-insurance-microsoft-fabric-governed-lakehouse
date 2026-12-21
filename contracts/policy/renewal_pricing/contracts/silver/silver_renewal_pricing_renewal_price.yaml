@@ -1,0 +1,109 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Renewal Pricing Renewal Price
+  target_layer: silver
+  description: One row per renewal price. The pricing engine's answer for each renewal invitation, with the price the same
+    customer would get as new business through the same channel that day.
+  table_name: '{silver_layer}_renewal_pricing_renewal_price'
+  system: renewal_pricing
+  domain: policy
+model:
+  fields:
+  - name: renewal_id
+    type: string
+    required: true
+    description: Renewal invitation.
+  - name: policy_id
+    type: string
+    required: true
+    description: Expiring policy.
+  - name: channel
+    type: string
+    required: true
+    description: Channel the customer first bought through.
+  - name: years_held
+    type: integer
+    required: true
+    description: Full years with the company.
+  - name: renewal_price
+    type: decimal(18,2)
+    required: true
+    description: Yearly price invited, GBP.
+  - name: new_business_price
+    type: decimal(18,2)
+    required: true
+    description: Equivalent new business price, GBP.
+  - name: priced_at
+    type: timestamp
+    required: true
+    description: When priced.
+primary_key:
+- renewal_id
+quality:
+  row_rules:
+  - name: renewal_id_not_null
+    sql: renewal_id IS NOT NULL
+    category: completeness
+    description: renewal_id is always present (never null).
+  - name: policy_id_not_null
+    sql: policy_id IS NOT NULL
+    category: completeness
+    description: policy_id is always present (never null).
+  - name: channel_not_null
+    sql: channel IS NOT NULL
+    category: completeness
+    description: channel is always present (never null).
+  - name: channel_accepted
+    sql: channel IN ('direct', 'broker', 'comparison')
+    category: validity
+    description: channel is one of the known values.
+  - name: years_held_not_null
+    sql: years_held IS NOT NULL
+    category: completeness
+    description: years_held is always present (never null).
+  - name: years_held_in_range
+    sql: years_held BETWEEN 0 AND 60
+    category: validity
+    description: years_held is between 0 and 60.
+  - name: renewal_price_not_null
+    sql: renewal_price IS NOT NULL
+    category: completeness
+    description: renewal_price is always present (never null).
+  - name: renewal_price_in_range
+    sql: renewal_price >= 0
+    category: validity
+    description: renewal_price is at least 0.
+  - name: new_business_price_not_null
+    sql: new_business_price IS NOT NULL
+    category: completeness
+    description: new_business_price is always present (never null).
+  - name: new_business_price_in_range
+    sql: new_business_price >= 0
+    category: validity
+    description: new_business_price is at least 0.
+  - name: priced_at_not_null
+    sql: priced_at IS NOT NULL
+    category: completeness
+    description: priced_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - renewal_id
+    sort_by:
+    - priced_at
+    order: desc
+dataset: silver_renewal_pricing_renewal_price
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_renewal_pricing_renewal_price
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: pricing evidence 7 years.'

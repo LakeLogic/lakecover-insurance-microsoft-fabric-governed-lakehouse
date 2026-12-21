@@ -101,10 +101,10 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: PII
   retention:
     period: P12M
     starts: record_created
     basis: 'Demonstration policy: an unconverted quote is kept 12 months.'
-retention:
-  subject_identifier: policyholder_id

@@ -1,0 +1,85 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Reinsurance Desk Flood Cession
+  target_layer: silver
+  description: One row per flood cession. Home policies passed to the national flood reinsurance scheme, which takes the flood
+    part of older homes at a fixed price.
+  table_name: '{silver_layer}_reinsurance_desk_flood_cession'
+  system: reinsurance_desk
+  domain: finance
+model:
+  fields:
+  - name: cession_ref
+    type: string
+    required: true
+    description: Cession (FLD-nnnnnn).
+  - name: policy_id
+    type: string
+    required: true
+    description: Home policy.
+  - name: council_tax_band
+    type: string
+    required: true
+    description: Band that sets the price.
+  - name: ceded_premium
+    type: decimal(18,2)
+    required: true
+    description: Paid to the scheme, GBP.
+  - name: ceded_on
+    type: date
+    required: true
+    description: Day ceded.
+primary_key:
+- cession_ref
+quality:
+  row_rules:
+  - name: cession_ref_not_null
+    sql: cession_ref IS NOT NULL
+    category: completeness
+    description: cession_ref is always present (never null).
+  - name: policy_id_not_null
+    sql: policy_id IS NOT NULL
+    category: completeness
+    description: policy_id is always present (never null).
+  - name: council_tax_band_not_null
+    sql: council_tax_band IS NOT NULL
+    category: completeness
+    description: council_tax_band is always present (never null).
+  - name: council_tax_band_accepted
+    sql: council_tax_band IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H')
+    category: validity
+    description: council_tax_band is one of the known values.
+  - name: ceded_premium_not_null
+    sql: ceded_premium IS NOT NULL
+    category: completeness
+    description: ceded_premium is always present (never null).
+  - name: ceded_premium_in_range
+    sql: ceded_premium >= 0
+    category: validity
+    description: ceded_premium is at least 0.
+  - name: ceded_on_not_null
+    sql: ceded_on IS NOT NULL
+    category: completeness
+    description: ceded_on is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - cession_ref
+    sort_by:
+    - ceded_on
+    order: desc
+dataset: silver_reinsurance_desk_flood_cession
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_reinsurance_desk_flood_cession
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: reinsurance records 7 years.'

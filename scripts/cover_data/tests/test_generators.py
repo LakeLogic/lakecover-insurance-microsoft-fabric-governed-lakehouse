@@ -62,14 +62,23 @@ def test_another_seed_changes_the_data(tmp_path):
     assert tree_hash(a) != tree_hash(b)
 
 
-def test_manifest_lists_nine_planted_problems(run):
+def test_manifest_lists_every_planted_problem(run):
     out, m = run
     assert m["synthetic"] is True
-    assert len(m["planted"]) == 9
+    assert [int(k.split("_")[0]) for k in m["planted"]] == list(range(1, 29))
     on_disk = json.load(open(os.path.join(out, "manifest.json"), encoding="utf-8"))
     assert on_disk["planted"].keys() == m["planted"].keys()
     for p in m["planted"].values():
-        assert p["rule"] and p["action"] and p["expected_count"] >= 1
+        assert p["what"] and p["action"] in ("quarantine", "flag") and p["count"] >= 1
+        assert p.get("rule") or p.get("catches")
+
+
+def test_every_story_names_a_contract_in_this_repository(run):
+    _, m = run
+    root = os.path.join(os.path.dirname(__file__), "..", "..", "..", "contracts")
+    names = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(root, "**", "*.yaml"), recursive=True)}
+    for key, p in {**m["planted"], **m["must_pass"]}.items():
+        assert p["contract"] in names, key
 
 
 def test_every_agreed_metric_has_an_expected_value(run):
@@ -97,7 +106,7 @@ def test_2_loss_in_the_lapse_gap_and_the_cancellation_edge_case(run):
     claim = next(r for r in rows(out, "claims", "claims_system", "claim") if r["claim_id"] == p["claim_id"])
     for _, start, end in p["versions"]:
         assert not (start <= claim["loss_date"] <= end)
-    edge = p["edge_case_that_must_pass"]
+    edge = m["must_pass"]["reported_after_cancellation"]
     assert edge["loss_date"] < edge["cancelled_date"] < edge["reported_date"]
 
 
@@ -183,3 +192,29 @@ def test_damage_photos_are_marked_synthetic(run):
     pytest.importorskip("PIL")
     out, m = run
     assert m["expected"]["rows"]["damage_photos_written"] > 0
+
+
+def test_10_the_refused_storm_claim_has_a_storm_on_that_day(run):
+    out, m = run
+    cid = m["planted"]["10_storm_claim_refused_wrongly"]["claim_id"]
+    claim = next(r for r in rows(out, "claims", "claims_system", "claim") if r["claim_id"] == cid)
+    storms = [w for w in rows(out, "reference", "weather", "weather_event") if w["event_type"] == "storm" and w["start_date"] <= claim["loss_date"] <= w["end_date"]]
+    assert storms
+
+
+def test_16_cover_stopped_without_help_explains_the_gap_in_problem_2(run):
+    _, m = run
+    assert m["planted"]["16_cover_stopped_without_help"]["policy_id"] == m["planted"]["2_loss_outside_every_cover_version"]["policy_id"]
+
+
+def test_18_the_refusal_has_no_reason(run):
+    out, m = run
+    cid = m["planted"]["18_refusal_without_reason"]["claim_id"]
+    got = [r for r in rows(out, "claims", "claim_decisions", "claim_decision") if r["claim_id"] == cid]
+    assert got and not got[-1]["reason"]
+
+
+def test_the_ratios_are_ones_an_insurer_would_recognise(run):
+    _, m = run
+    got = m["expected"]["metrics"]
+    assert 0.4 < got["Loss ratio"] < 1 and 0.6 < got["Combined ratio"] < 1.3

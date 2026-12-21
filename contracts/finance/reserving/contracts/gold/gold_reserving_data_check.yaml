@@ -1,0 +1,111 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: reserving
+  data_product_output: gold_reserving_data_check
+  title: Gold — Reserving Data Check
+  target_layer: gold
+  description: 'grain: one row per valuation, line and month of loss. The paid claims in the actuaries'' extract against the
+    claims system on the same day. A difference means the estimate rests on incomplete data.'
+  table_name: '{gold_layer}_reserving_data_check'
+  system: reserving
+  domain: finance
+model:
+  fields:
+  - name: valued_on
+    type: date
+    required: true
+    description: Month end.
+  - name: line
+    type: string
+    required: true
+    description: Line of business.
+  - name: loss_month
+    type: date
+    required: true
+    description: First day of the month of loss.
+  - name: paid_in_extract
+    type: decimal(18,2)
+    required: false
+    description: Paid in the actuaries' data, GBP.
+  - name: paid_in_claims_system
+    type: decimal(18,2)
+    required: false
+    description: Paid in the claims system by that day, GBP.
+  - name: difference
+    type: decimal(18,2)
+    required: false
+    description: Extract minus claims system, GBP.
+  - name: final_cost
+    type: decimal(18,2)
+    required: false
+    description: Estimated final cost, GBP.
+  - name: still_to_pay
+    type: decimal(18,2)
+    required: false
+    description: Final cost less paid in the extract, GBP.
+  - name: method
+    type: string
+    required: false
+    description: How it was estimated.
+  - name: extract_result
+    type: string
+    required: true
+    description: Whether the extract was complete.
+primary_key:
+- valued_on
+- line
+- loss_month
+quality:
+  row_rules:
+  - name: extract_result_accepted
+    sql: extract_result IN ('agrees', 'incomplete')
+    category: validity
+    description: extract_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.valued_on, s.line, s.loss_month, s.paid_in_extract, CAST(COALESCE(k.paid, 0) AS DECIMAL(18, 2)) AS paid_in_claims_system,
+      CAST(s.paid_in_extract - COALESCE(k.paid, 0) AS DECIMAL(18, 2)) AS difference, s.final_cost,
+      CAST(s.final_cost - s.paid_in_extract AS DECIMAL(18, 2)) AS still_to_pay, s.method,
+      CASE WHEN ABS(CAST(s.paid_in_extract AS DOUBLE) - CAST(COALESCE(k.paid, 0) AS DOUBLE)) < 0.005 THEN 'agrees' ELSE 'incomplete' END AS extract_result
+    FROM source s
+    LEFT JOIN (SELECT v.valued_on, d.line, CAST(TRUNC(c.loss_date, 'MM') AS DATE) AS loss_month, SUM(y.amount) AS paid
+               FROM (SELECT DISTINCT valued_on FROM source) v
+               JOIN silver_claims_system_claim_payment y ON y.payment_date <= v.valued_on
+               JOIN silver_claims_system_claim c ON c.claim_id = y.claim_id
+               JOIN silver_policy_admin_policy p ON p.policy_id = c.policy_id
+               JOIN silver_policy_admin_product d ON d.product_code = p.product_code
+               GROUP BY v.valued_on, d.line, CAST(TRUNC(c.loss_date, 'MM') AS DATE)) k
+      ON k.valued_on = s.valued_on AND k.line = s.line AND k.loss_month = s.loss_month
+links:
+- name: silver_claims_system_claim_payment
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim_payment
+- name: silver_claims_system_claim
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: silver_policy_admin_product
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+metrics:
+- name: Projections on incomplete data
+  aggregation: count
+  expr: loss_month
+  filter: extract_result = 'incomplete'
+  date_column: valued_on
+  description: Reserve estimates made from an extract that does not agree with the claims system.
+dataset: gold_reserving_data_check
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_reserving_reserve_projection
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

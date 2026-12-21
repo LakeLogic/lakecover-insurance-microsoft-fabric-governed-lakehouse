@@ -1,0 +1,62 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Instalments Instalment Plan
+  target_layer: bronze
+  description: Customers who pay monthly, with the amount borrowed, the charge for credit and the rate. One row per change.
+  table_name: '{bronze_layer}_instalments_instalment_plan'
+  domain: finance
+  system: instalments
+model:
+  fields:
+  - name: plan_id
+    type: string
+    description: Plan (PLN-nnnnnn).
+  - name: policy_id
+    type: string
+    description: Policy paid for.
+  - name: policyholder_id
+    type: string
+    description: Who pays.
+    pii: true
+    classification: customer_identifier
+  - name: amount_financed
+    type: decimal(18,2)
+    description: Yearly premium spread over the plan, GBP.
+  - name: credit_charge
+    type: decimal(18,2)
+    description: Added for paying monthly, GBP. Zero on an interest free plan.
+  - name: apr
+    type: decimal(6,2)
+    description: Yearly rate, percent.
+  - name: instalment_count
+    type: integer
+    description: Payments in the plan.
+  - name: first_due_on
+    type: date
+    description: First payment due.
+  - name: status
+    type: string
+    description: State of the plan.
+  - name: cover_stopped_on
+    type: date
+    description: Day cover was stopped for non-payment. Empty when it never was.
+  - name: updated_at
+    type: timestamp
+    description: When the row changed.
+source:
+  type: landing
+  path: '{landing_root}/instalment_plan'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- plan_id
+- updated_at
+dataset: bronze_instalments_instalment_plan
+compliance:
+  sensitivity: Confidential
+  erasure:
+    subject_id_column: policyholder_id

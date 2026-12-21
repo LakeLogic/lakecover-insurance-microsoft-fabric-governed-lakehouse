@@ -1,0 +1,116 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Customer Care Customer Contact
+  target_layer: silver
+  description: One row per customer contact. Calls, emails, letters and chats with customers about claims and complaints.
+  table_name: '{silver_layer}_customer_care_customer_contact'
+  system: customer_care
+  domain: customer
+model:
+  fields:
+  - name: contact_id
+    type: string
+    required: true
+    description: Contact (CON-nnnnnn).
+  - name: policyholder_id
+    type: string
+    required: true
+    description: Customer.
+    pii: true
+    classification: customer_identifier
+  - name: claim_id
+    type: string
+    required: false
+    description: Claim it was about, if any.
+  - name: direction
+    type: string
+    required: true
+    description: Who started it.
+  - name: channel
+    type: string
+    required: true
+    description: How.
+  - name: topic
+    type: string
+    required: true
+    description: What about.
+  - name: contacted_at
+    type: timestamp
+    required: true
+    description: When.
+  - name: wait_minutes
+    type: integer
+    required: false
+    description: Minutes waiting for an answer, for a call from a customer.
+  - name: adjustment_used
+    type: boolean
+    required: false
+    description: The recorded adjustment was used. Empty when none was on file.
+primary_key:
+- contact_id
+quality:
+  row_rules:
+  - name: contact_id_not_null
+    sql: contact_id IS NOT NULL
+    category: completeness
+    description: contact_id is always present (never null).
+  - name: policyholder_id_not_null
+    sql: policyholder_id IS NOT NULL
+    category: completeness
+    description: policyholder_id is always present (never null).
+  - name: direction_not_null
+    sql: direction IS NOT NULL
+    category: completeness
+    description: direction is always present (never null).
+  - name: direction_accepted
+    sql: direction IN ('from_customer', 'to_customer')
+    category: validity
+    description: direction is one of the known values.
+  - name: channel_not_null
+    sql: channel IS NOT NULL
+    category: completeness
+    description: channel is always present (never null).
+  - name: channel_accepted
+    sql: channel IN ('phone', 'email', 'post', 'chat')
+    category: validity
+    description: channel is one of the known values.
+  - name: topic_not_null
+    sql: topic IS NOT NULL
+    category: completeness
+    description: topic is always present (never null).
+  - name: topic_accepted
+    sql: topic IN ('claim_update', 'chasing_claim', 'complaint')
+    category: validity
+    description: topic is one of the known values.
+  - name: contacted_at_not_null
+    sql: contacted_at IS NOT NULL
+    category: completeness
+    description: contacted_at is always present (never null).
+  - name: wait_minutes_in_range
+    sql: wait_minutes IS NULL OR wait_minutes BETWEEN 0 AND 240
+    category: validity
+    description: wait_minutes is between 0 and 240.
+transformations:
+- deduplicate:
+    by:
+    - contact_id
+    sort_by:
+    - contacted_at
+    order: desc
+dataset: silver_customer_care_customer_contact
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_customer_care_customer_contact
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  erasure:
+    subject_id_column: policyholder_id
+  retention:
+    period: P2Y
+    starts: record_created
+    basis: 'Demonstration policy: contact records 2 years.'

@@ -93,10 +93,10 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Confidential
   retention:
     period: P7Y
     starts: relationship_ended
     basis: 'Demonstration policy: 7 years after the policy ends.'
-retention:
-  subject_identifier: policyholder_id

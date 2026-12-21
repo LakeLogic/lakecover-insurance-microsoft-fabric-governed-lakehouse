@@ -1,0 +1,55 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Customer Care Customer Contact
+  target_layer: bronze
+  description: Calls, emails, letters and chats with customers about claims and complaints.
+  table_name: '{bronze_layer}_customer_care_customer_contact'
+  domain: customer
+  system: customer_care
+model:
+  fields:
+  - name: contact_id
+    type: string
+    description: Contact (CON-nnnnnn).
+  - name: policyholder_id
+    type: string
+    description: Customer.
+    pii: true
+    classification: customer_identifier
+  - name: claim_id
+    type: string
+    description: Claim it was about, if any.
+  - name: direction
+    type: string
+    description: Who started it.
+  - name: channel
+    type: string
+    description: How.
+  - name: topic
+    type: string
+    description: What about.
+  - name: contacted_at
+    type: timestamp
+    description: When.
+  - name: wait_minutes
+    type: integer
+    description: Minutes waiting for an answer, for a call from a customer.
+  - name: adjustment_used
+    type: boolean
+    description: The recorded adjustment was used. Empty when none was on file.
+source:
+  type: landing
+  path: '{landing_root}/customer_contact'
+  format: ndjson
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- contact_id
+dataset: bronze_customer_care_customer_contact
+compliance:
+  sensitivity: Confidential
+  erasure:
+    subject_id_column: policyholder_id

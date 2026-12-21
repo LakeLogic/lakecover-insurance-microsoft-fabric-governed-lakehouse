@@ -1,0 +1,123 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Insured Vehicle Database Vehicle Submission
+  target_layer: silver
+  description: One row per vehicle submission. Each record sent to the national database of insured vehicles, with the answer
+    that came back. Police and the licensing agency read that database.
+  table_name: '{silver_layer}_insured_vehicle_database_vehicle_submission'
+  system: insured_vehicle_database
+  domain: policy
+model:
+  fields:
+  - name: submission_id
+    type: string
+    required: true
+    description: Submission (VDS-nnnnnnn).
+  - name: vehicle_id
+    type: string
+    required: true
+    description: Insured vehicle record.
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy.
+  - name: registration
+    type: string
+    required: false
+    description: Registration as sent.
+    pii: true
+    classification: vehicle_registration
+  - name: action
+    type: string
+    required: true
+    description: What was sent.
+  - name: cover_from
+    type: date
+    required: true
+    description: First day of cover sent.
+  - name: cover_to
+    type: date
+    required: true
+    description: Last day of cover sent.
+  - name: submitted_at
+    type: timestamp
+    required: true
+    description: When sent.
+  - name: answer
+    type: string
+    required: true
+    description: The database's answer.
+  - name: reject_reason
+    type: string
+    required: false
+    description: Why it was rejected.
+primary_key:
+- submission_id
+quality:
+  row_rules:
+  - name: submission_id_not_null
+    sql: submission_id IS NOT NULL
+    category: completeness
+    description: submission_id is always present (never null).
+  - name: vehicle_id_not_null
+    sql: vehicle_id IS NOT NULL
+    category: completeness
+    description: vehicle_id is always present (never null).
+  - name: policy_id_not_null
+    sql: policy_id IS NOT NULL
+    category: completeness
+    description: policy_id is always present (never null).
+  - name: action_not_null
+    sql: action IS NOT NULL
+    category: completeness
+    description: action is always present (never null).
+  - name: action_accepted
+    sql: action IN ('add', 'amend')
+    category: validity
+    description: action is one of the known values.
+  - name: cover_from_not_null
+    sql: cover_from IS NOT NULL
+    category: completeness
+    description: cover_from is always present (never null).
+  - name: cover_to_not_null
+    sql: cover_to IS NOT NULL
+    category: completeness
+    description: cover_to is always present (never null).
+  - name: submitted_at_not_null
+    sql: submitted_at IS NOT NULL
+    category: completeness
+    description: submitted_at is always present (never null).
+  - name: answer_not_null
+    sql: answer IS NOT NULL
+    category: completeness
+    description: answer is always present (never null).
+  - name: answer_accepted
+    sql: answer IN ('accepted', 'rejected')
+    category: validity
+    description: answer is one of the known values.
+  - name: rejection_has_reason
+    sql: answer <> 'rejected' OR reject_reason IS NOT NULL
+    category: completeness
+    description: A rejected record says why.
+transformations:
+- deduplicate:
+    by:
+    - submission_id
+    sort_by:
+    - submitted_at
+    order: desc
+dataset: silver_insured_vehicle_database_vehicle_submission
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_insured_vehicle_database_vehicle_submission
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: policy records 7 years.'

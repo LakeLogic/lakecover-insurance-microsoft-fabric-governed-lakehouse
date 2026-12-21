@@ -1,0 +1,89 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: reinsurance_control
+  data_product_output: gold_flood_cession_check
+  title: Gold — Flood Cession Check
+  target_layer: gold
+  description: 'grain: one row per home buildings policy in force that is in a high flood risk district or was passed to the
+    flood scheme. The scheme takes homes built before 2009. A newer home passed to it does not qualify, so the insurer still
+    holds that flood risk.'
+  table_name: '{gold_layer}_flood_cession_check'
+  system: reinsurance_desk
+  domain: finance
+model:
+  fields:
+  - name: policy_id
+    type: string
+    required: true
+    description: Home policy.
+  - name: postcode_district
+    type: string
+    required: false
+    description: District.
+  - name: flood_risk
+    type: string
+    required: false
+    description: Flood risk of the district.
+  - name: year_built
+    type: integer
+    required: false
+    description: Year built.
+  - name: cession_ref
+    type: string
+    required: false
+    description: Cession, when passed to the scheme.
+  - name: ceded_premium
+    type: decimal(18,2)
+    required: false
+    description: Paid to the scheme, GBP.
+  - name: flood_result
+    type: string
+    required: true
+    description: Outcome.
+primary_key:
+- policy_id
+quality:
+  row_rules:
+  - name: flood_result_accepted
+    sql: flood_result IN ('ceded', 'ceded_not_eligible', 'eligible_not_ceded', 'kept_not_eligible')
+    category: validity
+    description: flood_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.policy_id, r.postcode_district, r.flood_risk, h.year_built, f.cession_ref, f.ceded_premium,
+      CASE WHEN f.cession_ref IS NOT NULL AND h.year_built < 2009 THEN 'ceded' WHEN f.cession_ref IS NOT NULL THEN 'ceded_not_eligible'
+           WHEN h.year_built < 2009 THEN 'eligible_not_ceded' ELSE 'kept_not_eligible' END AS flood_result
+    FROM source s
+    JOIN silver_policy_admin_insured_property h ON h.policy_id = s.policy_id
+    LEFT JOIN silver_postcode_risk_postcode_risk r ON h.postcode LIKE CONCAT(r.postcode_district, ' %')
+    LEFT JOIN silver_reinsurance_desk_flood_cession f ON f.policy_id = s.policy_id
+    WHERE s.status = 'live' AND s.product_code IN ('HOM-BC', 'HOM-B') AND (r.flood_risk = 'high' OR f.cession_ref IS NOT NULL)
+links:
+- name: silver_policy_admin_insured_property
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_insured_property
+- name: silver_postcode_risk_postcode_risk
+  type: table
+  path: table:`{domain_catalog_prefix}_reference`.{silver_layer}.{silver_layer}_postcode_risk_postcode_risk
+- name: silver_reinsurance_desk_flood_cession
+  type: table
+  path: table:{silver_root}.{silver_layer}_reinsurance_desk_flood_cession
+metrics:
+- name: Homes ceded that do not qualify
+  aggregation: count
+  expr: policy_id
+  filter: flood_result = 'ceded_not_eligible'
+  description: Homes built in 2009 or later that were passed to the flood scheme.
+dataset: gold_flood_cession_check
+source:
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

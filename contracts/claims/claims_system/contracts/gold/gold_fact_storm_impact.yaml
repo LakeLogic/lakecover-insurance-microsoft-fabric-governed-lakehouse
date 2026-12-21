@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: storm_impact
+  data_product_output: gold_fact_storm_impact
   title: Gold — Fact Storm Impact
   target_layer: gold
   description: 'grain: one row per weather event per affected postcode district. A cross-domain product: storm and
@@ -53,11 +55,12 @@ primary_key:
 transformations:
 - phase: pre
   sql: |-
-    SELECT w.event_id, x.district AS postcode_district, w.event_type, w.event_name, w.severity, w.start_date, w.end_date,
+    SELECT w.event_id, w.district AS postcode_district, w.event_type, w.event_name, w.severity, w.start_date, w.end_date,
       COUNT(c.claim_id) AS claims, COALESCE(SUM(c.incurred), 0) AS incurred
-    FROM source w LATERAL VIEW EXPLODE(FROM_JSON(w.affected_districts, 'array<string>')) x AS district
-    LEFT JOIN gold_fact_claim c ON c.loss_district = x.district AND c.loss_date BETWEEN w.start_date AND w.end_date AND c.peril IN ('storm', 'flood')
-    GROUP BY w.event_id, x.district, w.event_type, w.event_name, w.severity, w.start_date, w.end_date
+    FROM (SELECT e.event_id, e.event_type, e.event_name, e.severity, e.start_date, e.end_date, x.district
+          FROM source e LATERAL VIEW EXPLODE(FROM_JSON(e.affected_districts, 'array<string>')) x AS district) w
+    LEFT JOIN gold_fact_claim c ON c.loss_district = w.district AND c.loss_date BETWEEN w.start_date AND w.end_date AND c.peril IN ('storm', 'flood')
+    GROUP BY w.event_id, w.district, w.event_type, w.event_name, w.severity, w.start_date, w.end_date
 links:
 - name: gold_fact_claim
   type: table
@@ -67,7 +70,7 @@ materialization:
 dataset: gold_fact_storm_impact
 source:
   type: table
-  path: table:`{domain_catalog_prefix}_reference`.{silver_layer}.{silver_layer}_weather_event
+  path: table:`{domain_catalog_prefix}_reference`.{silver_layer}.{silver_layer}_weather_weather_event
   load_mode: full
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'

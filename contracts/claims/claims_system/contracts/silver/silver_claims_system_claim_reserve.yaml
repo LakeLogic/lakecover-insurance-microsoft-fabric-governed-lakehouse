@@ -2,8 +2,8 @@ version: 1.0.0
 info:
   title: Silver — Claims System Claim Reserve
   target_layer: silver
-  description: 'Cleansed, typed and de-duplicated: the reserve on every open claim at each month end, with paid
-    to date: a month-end snapshot.'
+  description: 'Cleansed, typed and de-duplicated: the reserve on every open claim at each month end and at
+    the latest extract, with paid to date.'
   table_name: '{silver_layer}_claims_system_claim_reserve'
   system: claims_system
   domain: claims
@@ -16,7 +16,7 @@ model:
   - name: snapshot_date
     type: date
     required: true
-    description: The month end.
+    description: The month end, or the day of the latest extract.
   - name: reserve_amount
     type: decimal
     required: true

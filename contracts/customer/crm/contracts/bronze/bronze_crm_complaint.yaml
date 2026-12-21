@@ -50,6 +50,6 @@ primary_key:
 - complaint_id
 dataset: bronze_crm_complaint
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Confidential
-retention:
-  subject_identifier: policyholder_id

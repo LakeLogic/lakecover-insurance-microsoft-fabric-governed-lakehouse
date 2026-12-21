@@ -2,7 +2,7 @@ version: 1.0.0
 info:
   title: Bronze — Claims System Claim Reserve
   target_layer: bronze
-  description: 'The reserve on every open claim at each month end, with paid to date: a month-end snapshot.'
+  description: 'The reserve on every open claim at each month end and at the latest extract, with paid to date.'
   table_name: '{bronze_layer}_claims_system_claim_reserve'
   domain: claims
   system: claims_system
@@ -13,7 +13,7 @@ model:
     description: The claim.
   - name: snapshot_date
     type: date
-    description: The month end.
+    description: The month end, or the day of the latest extract.
   - name: reserve_amount
     type: decimal
     description: 'Open reserve: what the handler expects still to pay.'

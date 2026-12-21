@@ -1,0 +1,149 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Instalments Instalment Plan
+  target_layer: silver
+  description: One row per instalment plan, its latest version. Customers who pay monthly, with the amount borrowed, the charge
+    for credit and the rate. One row per change.
+  table_name: '{silver_layer}_instalments_instalment_plan'
+  system: instalments
+  domain: finance
+model:
+  fields:
+  - name: plan_id
+    type: string
+    required: true
+    description: Plan (PLN-nnnnnn).
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy paid for.
+  - name: policyholder_id
+    type: string
+    required: true
+    description: Who pays.
+    pii: true
+    classification: customer_identifier
+  - name: amount_financed
+    type: decimal(18,2)
+    required: true
+    description: Yearly premium spread over the plan, GBP.
+  - name: credit_charge
+    type: decimal(18,2)
+    required: true
+    description: Added for paying monthly, GBP. Zero on an interest free plan.
+  - name: apr
+    type: decimal(6,2)
+    required: true
+    description: Yearly rate, percent.
+  - name: instalment_count
+    type: integer
+    required: true
+    description: Payments in the plan.
+  - name: first_due_on
+    type: date
+    required: true
+    description: First payment due.
+  - name: status
+    type: string
+    required: true
+    description: State of the plan.
+  - name: cover_stopped_on
+    type: date
+    required: false
+    description: Day cover was stopped for non-payment. Empty when it never was.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- plan_id
+quality:
+  row_rules:
+  - name: plan_id_not_null
+    sql: plan_id IS NOT NULL
+    category: completeness
+    description: plan_id is always present (never null).
+  - name: policy_id_not_null
+    sql: policy_id IS NOT NULL
+    category: completeness
+    description: policy_id is always present (never null).
+  - name: policyholder_id_not_null
+    sql: policyholder_id IS NOT NULL
+    category: completeness
+    description: policyholder_id is always present (never null).
+  - name: amount_financed_not_null
+    sql: amount_financed IS NOT NULL
+    category: completeness
+    description: amount_financed is always present (never null).
+  - name: amount_financed_in_range
+    sql: amount_financed >= 0
+    category: validity
+    description: amount_financed is at least 0.
+  - name: credit_charge_not_null
+    sql: credit_charge IS NOT NULL
+    category: completeness
+    description: credit_charge is always present (never null).
+  - name: credit_charge_in_range
+    sql: credit_charge >= 0
+    category: validity
+    description: credit_charge is at least 0.
+  - name: apr_not_null
+    sql: apr IS NOT NULL
+    category: completeness
+    description: apr is always present (never null).
+  - name: apr_in_range
+    sql: apr BETWEEN 0 AND 100
+    category: validity
+    description: apr is between 0 and 100.
+  - name: instalment_count_not_null
+    sql: instalment_count IS NOT NULL
+    category: completeness
+    description: instalment_count is always present (never null).
+  - name: instalment_count_in_range
+    sql: instalment_count BETWEEN 1 AND 12
+    category: validity
+    description: instalment_count is between 1 and 12.
+  - name: first_due_on_not_null
+    sql: first_due_on IS NOT NULL
+    category: completeness
+    description: first_due_on is always present (never null).
+  - name: status_not_null
+    sql: status IS NOT NULL
+    category: completeness
+    description: status is always present (never null).
+  - name: status_accepted
+    sql: status IN ('active', 'completed', 'stopped')
+    category: validity
+    description: status is one of the known values.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+  - name: charge_matches_rate
+    sql: (apr = 0 AND credit_charge = 0) OR (apr > 0 AND credit_charge > 0)
+    category: consistency
+    description: A plan with a rate has a charge, and an interest free plan has none.
+transformations:
+- deduplicate:
+    by:
+    - plan_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_instalments_instalment_plan
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_instalments_instalment_plan
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  erasure:
+    subject_id_column: policyholder_id
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: credit agreements 7 years.'

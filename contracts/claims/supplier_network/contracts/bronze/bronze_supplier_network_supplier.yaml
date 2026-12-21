@@ -1,0 +1,39 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Supplier Network Supplier
+  target_layer: bronze
+  description: Approved garages, drying firms, builders and replacement suppliers, with the days each has to finish a job.
+    The whole list, sent daily.
+  table_name: '{bronze_layer}_supplier_network_supplier'
+  domain: claims
+  system: supplier_network
+model:
+  fields:
+  - name: supplier_id
+    type: string
+    description: Supplier.
+  - name: supplier_name
+    type: string
+    description: Fictional name.
+  - name: trade
+    type: string
+    description: What they do.
+  - name: target_days
+    type: integer
+    description: Days allowed from instruction to finish.
+  - name: updated_at
+    type: timestamp
+    description: When the list was sent.
+source:
+  type: landing
+  path: '{landing_root}/supplier'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: full
+primary_key:
+- supplier_id
+dataset: bronze_supplier_network_supplier
+compliance:
+  sensitivity: Internal

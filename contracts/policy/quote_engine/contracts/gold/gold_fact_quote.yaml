@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: quotes_and_renewals
+  data_product_output: gold_fact_quote
   title: Gold — Fact Quote
   target_layer: gold
   description: 'grain: one row per quote, with whether it was bought (a policy names the quote) and its drivers.
@@ -98,6 +100,6 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Internal
-retention:
-  subject_identifier: policyholder_id

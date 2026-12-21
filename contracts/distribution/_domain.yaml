@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,110 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: broker_statements
+  name: Broker Statements
+  description: Whether each broker's monthly file agrees with its control slip and with the policies it lists.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_bordereau_line
+    name: Gold — Fact Bordereau Line
+    kind: table
+  - id: gold_fact_bordereau_reconciliation
+    name: Gold — Fact Bordereau Reconciliation
+    kind: table
+- id: broker_commission
+  name: Broker Commission
+  description: What each broker earns on each premium movement.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_broker
+    name: Gold — Dim Broker
+    kind: table
+  - id: gold_fact_commission
+    name: Gold — Fact Commission
+    kind: table
+- id: broker_oversight
+  name: Broker Oversight
+  description: Policies a broker had no authority to agree, premium against each limit, and reviews that are overdue.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_authority_check
+    name: Gold — Fact Authority Check
+    kind: table
+  - id: gold_broker_oversight
+    name: Gold — Broker Oversight
+    kind: table
+
+relationships:
+- from: Broker
+  verb: sells
+  to: Policy
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Policy: broker_id
+- from: Broker
+  verb: sends
+  to: Broker submission
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Broker submission: broker_id
+- from: Broker
+  verb: sends
+  to: Broker statement
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Broker statement: broker_id
+- from: Broker
+  verb: earns
+  to: Commission line
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Commission line: broker_id
+- from: Broker
+  verb: works under
+  to: Binding agreement
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Binding agreement: broker_id
+- from: Broker
+  verb: is checked by
+  to: Broker review
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Broker review: broker_id
+
+concepts:
+  Broker:
+    definition: A firm that sells policies for the insurer.
+    identifier: broker_id
+  Broker submission:
+    definition: Business a broker sent in, and what became of it.
+    identifier: submission_id
+    also_called:
+    - Submission
+  Commission line:
+    definition: What a broker earns on one premium movement.
+    identifier: commission_id
+    also_called:
+    - Commission
+  Broker statement:
+    definition: 'The slip sent with a broker''s monthly file: how many lines and how much premium it should hold.'
+    identifier: bdx_period
+    also_called:
+    - Bordereau
+  Binding agreement:
+    definition: What a broker may agree on the insurer's behalf, with its limits and dates.
+    identifier: agreement_id
+    also_called:
+    - Delegated authority
+  Broker review:
+    definition: A check the insurer makes of a broker, with the findings still open.
+    identifier: review_id

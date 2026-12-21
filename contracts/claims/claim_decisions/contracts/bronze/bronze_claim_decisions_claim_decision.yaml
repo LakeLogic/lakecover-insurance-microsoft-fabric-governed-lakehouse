@@ -1,0 +1,58 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Claim Decisions Claim Decision
+  target_layer: bronze
+  description: The decision on each claim, with the reason, the evidence used and who decided. One row per change.
+  table_name: '{bronze_layer}_claim_decisions_claim_decision'
+  domain: claims
+  system: claim_decisions
+model:
+  fields:
+  - name: claim_id
+    type: string
+    description: Claim.
+  - name: decision
+    type: string
+    description: Outcome.
+  - name: reason
+    type: string
+    description: Why, for anything not accepted in full.
+  - name: claimed_amount
+    type: decimal(18,2)
+    description: Amount claimed, GBP.
+  - name: agreed_amount
+    type: decimal(18,2)
+    description: Amount agreed, GBP.
+  - name: settlement
+    type: string
+    description: How it is settled.
+  - name: evidence
+    type: string
+    description: What the decision rests on.
+  - name: decided_by
+    type: string
+    description: Who decided.
+  - name: decided_on
+    type: date
+    description: Day decided.
+  - name: customer_told_on
+    type: date
+    description: Day the customer was told. Empty until they are.
+  - name: updated_at
+    type: timestamp
+    description: When the row changed.
+source:
+  type: landing
+  path: '{landing_root}/claim_decision'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- claim_id
+- updated_at
+dataset: bronze_claim_decisions_claim_decision
+compliance:
+  sensitivity: Confidential

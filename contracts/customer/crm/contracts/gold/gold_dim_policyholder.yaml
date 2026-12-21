@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: policyholder_register
+  data_product_output: gold_dim_policyholder
   title: Gold — Dim Policyholder (SCD2)
   target_layer: gold
   description: 'One row per policyholder per version. A policyholder who moves house gets a new version with the
@@ -103,6 +105,6 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Internal
-retention:
-  subject_identifier: policyholder_id

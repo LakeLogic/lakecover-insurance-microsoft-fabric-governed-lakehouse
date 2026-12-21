@@ -1,0 +1,118 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: broker_oversight
+  data_product_output: gold_broker_oversight
+  title: Gold — Broker Oversight
+  target_layer: gold
+  description: 'grain: one row per active broker. Premium written under the agreements against their limit, the last review,
+    findings still open, and monthly files that do not agree. What a conduct committee asks for, in one place.'
+  table_name: '{gold_layer}_broker_oversight'
+  system: delegated_authority
+  domain: distribution
+model:
+  fields:
+  - name: broker_id
+    type: string
+    required: true
+    description: Broker.
+  - name: broker_name
+    type: string
+    required: false
+    description: Fictional name.
+  - name: premium_written
+    type: decimal(18,2)
+    required: false
+    description: Premium written since the agreements began, GBP.
+  - name: premium_limit
+    type: decimal(18,2)
+    required: false
+    description: Most they may write under them, GBP.
+  - name: share_of_limit
+    type: decimal(8,4)
+    required: false
+    description: Written over limit.
+  - name: last_reviewed_on
+    type: date
+    required: false
+    description: Day the last review finished.
+  - name: review_due_on
+    type: date
+    required: false
+    description: Day the next review is, or was, due.
+  - name: open_findings
+    type: long
+    required: false
+    description: Findings not yet fixed.
+  - name: statements_not_agreeing
+    type: long
+    required: false
+    description: Monthly files that do not agree with their control slip.
+  - name: oversight_result
+    type: string
+    required: true
+    description: What needs attention.
+primary_key:
+- broker_id
+quality:
+  row_rules:
+  - name: oversight_result_accepted
+    sql: oversight_result IN ('current', 'review_overdue')
+    category: validity
+    description: oversight_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.broker_id, s.broker_name, CAST(COALESCE(w.written, 0) AS DECIMAL(18, 2)) AS premium_written, CAST(a.premium_limit AS DECIMAL(18, 2)) AS premium_limit,
+      CAST(CAST(COALESCE(w.written, 0) AS DOUBLE) / NULLIF(CAST(a.premium_limit AS DOUBLE), 0) AS DECIMAL(8, 4)) AS share_of_limit,
+      r.last_reviewed_on, r.review_due_on, COALESCE(r.open_findings, 0) AS open_findings, COALESCE(b.bad, 0) AS statements_not_agreeing,
+      CASE WHEN r.review_due_on < m.today THEN 'review_overdue' ELSE 'current' END AS oversight_result
+    FROM source s
+    LEFT JOIN (SELECT broker_id, SUM(premium_limit) AS premium_limit FROM silver_delegated_authority_binding_agreement GROUP BY broker_id) a
+      ON a.broker_id = s.broker_id
+    LEFT JOIN (SELECT p.broker_id, SUM(t.amount) AS written
+               FROM silver_policy_admin_premium_transaction t
+               JOIN silver_policy_admin_policy p ON p.policy_id = t.policy_id
+               JOIN (SELECT broker_id, MIN(starts_on) AS starts_on FROM silver_delegated_authority_binding_agreement GROUP BY broker_id) g
+                 ON g.broker_id = p.broker_id AND t.effective_date >= g.starts_on
+               GROUP BY p.broker_id) w ON w.broker_id = s.broker_id
+    LEFT JOIN (SELECT broker_id, MAX(completed_on) AS last_reviewed_on, MIN(CASE WHEN completed_on IS NULL THEN due_on END) AS review_due_on,
+                 SUM(open_findings) AS open_findings
+               FROM silver_delegated_authority_broker_review GROUP BY broker_id) r ON r.broker_id = s.broker_id
+    LEFT JOIN (SELECT broker_id, SUM(CASE WHEN status <> 'agrees' THEN 1 ELSE 0 END) AS bad FROM gold_fact_bordereau_reconciliation GROUP BY broker_id) b
+      ON b.broker_id = s.broker_id
+    CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM silver_delegated_authority_binding_agreement) m
+    WHERE s.status = 'active'
+links:
+- name: silver_delegated_authority_binding_agreement
+  type: table
+  path: table:{silver_root}.{silver_layer}_delegated_authority_binding_agreement
+- name: silver_delegated_authority_broker_review
+  type: table
+  path: table:{silver_root}.{silver_layer}_delegated_authority_broker_review
+- name: silver_policy_admin_premium_transaction
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_premium_transaction
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: gold_fact_bordereau_reconciliation
+  type: table
+  path: table:{gold_root}.{gold_layer}_fact_bordereau_reconciliation
+metrics:
+- name: Broker reviews overdue
+  aggregation: count
+  expr: broker_id
+  filter: oversight_result = 'review_overdue'
+  description: Active brokers whose review is past its due date.
+dataset: gold_broker_oversight
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_broker_portal_broker
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

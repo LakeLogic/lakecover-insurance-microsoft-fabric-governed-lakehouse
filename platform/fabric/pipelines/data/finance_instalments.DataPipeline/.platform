@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_finance_instalments"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a5e4f3e8-29bb-52c4-8c85-84dca6ee9d07"
+  }
+}

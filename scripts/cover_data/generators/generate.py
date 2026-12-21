@@ -25,6 +25,7 @@ import random
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
+from . import extended
 from .documents import write_docx, write_photo_image, write_xlsx
 from .pdf import write_text_pdf
 
@@ -32,8 +33,8 @@ END = date(2026, 11, 30)
 #: Three month ends, so reserves have a history and one bordereau can arrive a month late.
 MIN_DAYS = 91
 SCALES = {
-    # about 1% of benchmark: every planted problem can be counted by hand
-    "demo": dict(policyholders=200, days=91, claims=48, trips_per_day=1.2),
+    # about 3% of benchmark: every planted problem can be counted by hand
+    "demo": dict(policyholders=600, days=91, claims=40, trips_per_day=0.5),
     # about 10%: more files per source (the restart, late and resent files the spec asks for are not generated yet)
     "integration": dict(policyholders=2000, days=183, claims=480, trips_per_day=1.0),
     # the spec's benchmark: 20,000 policyholders, ~25,000 policies, 3,000 claims, ~2M telematics events
@@ -66,6 +67,7 @@ CLAIM_PERILS = {"MOT-COMP": ["accident"] * 5 + ["windscreen"] * 3 + ["theft", "t
                 "HOM-B": ["escape_of_water", "escape_of_water", "fire"], "HOM-C": ["theft", "accidental_damage", "escape_of_water"]}
 COST = {"accident": (1500, 9000), "windscreen": (150, 600), "theft": (900, 9000), "third_party": (2000, 16000), "fire": (2500, 20000),
         "storm": (1200, 9000), "flood": (4000, 22000), "escape_of_water": (1500, 9000), "accidental_damage": (250, 2000)}
+COST_PENCE = 28  # keeps the claims of this small book in proportion to its premium
 NOTES = {"accident": ["rear-ended at a roundabout near {d}", "hit a parked car while reversing", "collision at a junction near {d}, third party admits fault",
                       "side swipe on the bypass, both drivers stopped"],
          "windscreen": ["stone chip on the motorway spread across the screen", "windscreen cracked by falling branch"],
@@ -147,6 +149,22 @@ class Writer:
 
     def jsonl(self, rel: str, recs) -> None:
         self.text(rel, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs))
+
+
+DIM_DATE_COLUMNS = ("date_key full_date year month day day_of_week day_of_year day_name day_abbrev month_name "
+                    "month_abbrev quarter year_quarter year_month iso_year iso_week iso_weekday is_weekend "
+                    "is_business_day is_holiday holiday_name is_month_start is_month_end is_quarter_start "
+                    "is_quarter_end is_year_start is_year_end fiscal_year fiscal_quarter fiscal_month "
+                    "fiscal_year_quarter").split()
+
+
+def _write_dim_date_seed(out: str) -> None:
+    """The header-only file gold_dim_date loads before its generator fills it. On a platform
+    the orchestrator's seed step writes it; a local run (the demo refresh) needs it landed here."""
+    folder = os.path.join(out, "landing", "reference", "internal", "dim_date_seed")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "dim_date_seed.csv"), "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerow(DIM_DATE_COLUMNS)
 
 
 def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
@@ -548,6 +566,8 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         rec = DAYS[rng.randrange(0, len(DAYS) - 5)]
         dur = rng.choice([5, 12, 20, 30, 41, 50, 55, 60, 70, 84])
         resolved = rec + timedelta(days=dur) if rec + timedelta(days=dur) <= END else None
+        if k == 0:
+            rec, resolved = DAYS[4], None  # planted 11: nobody has answered it, and the 8 weeks are long gone
         c = dict(id=f"CMP-{k + 1:06d}", p=p, policy=p["policies"][0]["id"], received=rec, resolved=resolved,
                  category=rng.choice(["claims_handling", "pricing", "service", "cancellation"]), outcome=rng.choice(["upheld", "not_upheld"]))
         complaints.append(c)
@@ -582,7 +602,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         c = dict(id=f"CLM-{clm_n:06d}", pol=pol, loss=loss, reported=reported, peril=peril, district=district or pol["person"]["district"],
                  note=note or rng.choice(NOTES[peril]).format(d=district or pol["person"]["district"]),
                  fault=(rng.choice(["fault", "non_fault", "non_fault", "split"]) if peril in ("accident", "third_party") else ("" if pol["line"] == "home" else "non_fault")),
-                 injury=peril in ("accident", "third_party") and rng.random() < 0.25, estimate=estimate or rng.randrange(lo, hi) * 100,
+                 injury=peril in ("accident", "third_party") and rng.random() < 0.25, estimate=estimate or rng.randrange(lo, hi) * COST_PENCE,
                  payments=[], events=[(reported, "open", None, loss)], closed=None, reopened=None, extra_estimate=0, parties=[])
         v = live_version(pol, loss)
         if v and estimate is None:  # a claim never costs more than 80% of the sum insured for its peril
@@ -614,7 +634,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     for e, s, t in storm_windows:
         for dist in e["affected_districts"]:
             cands = [pol for pol in home_by_district[dist] if live_version(pol, s)]
-            for pol in cands[:max(1, len(cands) // 6)]:
+            for pol in cands[:max(1, len(cands) // 15)]:
                 loss = s + timedelta(days=rng.randrange(0, (t - s).days + 1))
                 if not live_version(pol, loss):
                     continue
@@ -676,6 +696,39 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     corrected["events"].insert(1, (corrected["reported"] + timedelta(days=3), "open", None, c_loss))
     corrected["events"].sort(key=lambda e: e[0])
 
+    # Claims turned down or withdrawn: closed with nothing paid. Their own random stream, so the claims above never change.
+    name_n, own = clm_n, random.Random(seed + 101)
+    homes = [pol for pol in policies if pol["product"] in ("HOM-BC", "HOM-B") and pol["id"] != cancel_edge["id"] and not pol.get("cancelled")]
+    storm, storm_start, storm_end = next((e, s, t) for e, s, t in storm_windows if e["event_type"] == "storm")
+    refused = [("storm", "declined", "wear_and_tear"), ("storm", "declined", "no_storm_recorded"), ("storm", "withdrawn", "customer_withdrew"),
+               ("escape_of_water", "declined", "wear_and_tear"), ("escape_of_water", "declined", "under_excess"), ("fire", "declined", ""),
+               ("storm", "declined", "under_excess"), ("escape_of_water", "withdrawn", "customer_withdrew")]
+    refusals = {}
+    for k in range(max(8, target // 6)):
+        peril, decision, reason = refused[k] if k < 8 else refused[:5][k % 5]
+        in_storm = k == 0 or k == 1  # planted 10 is k == 1: turned down for no storm, on a storm day in a storm district
+        for _ in range(4000):
+            pol = own.choice(homes)
+            loss = storm_start if in_storm else DAYS[own.randrange(2, len(DAYS) - 24)]
+            calm = not any(s <= loss <= t and pol["person"]["district"] in e["affected_districts"] for e, s, t in storm_windows)
+            if live_version(pol, loss) and not pol["claims"] and (pol["person"]["district"] in storm["affected_districts"] if in_storm else calm):
+                break
+        else:
+            raise ValueError("no home policy is free for a refused claim; use a larger scale")
+        if k == 6:
+            reason = "no_storm_recorded"  # must pass: no storm was recorded there that day
+        c = new_claim(pol, loss, loss + timedelta(days=own.randrange(1, 5)), peril, note=own.choice(NOTES[peril]).format(d=pol["person"]["district"]),
+                      estimate=own.randrange(250, 3200) * 100)
+        c["closed"], c["own_rng"] = c["reported"] + timedelta(days=own.randrange(4, 16)), own
+        c["events"].append((c["closed"], "closed", c["closed"], c["loss"]))
+        refusals[c["id"]] = (decision, reason)
+        if k == 1:
+            storm_refusal = c
+        if k == 5:
+            no_reason = c
+        if k == 6:
+            calm_refusal = c
+
     def status_at(c, d):
         st = None
         for (day, s, cl, _) in c["events"]:
@@ -710,7 +763,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
                 payee = "medical"
             pay_rows[L(day)].append([f"PAY-{pay_n:07d}", c["id"], day.isoformat(), payee, money(amt), rng.choice(["bank_transfer", "bank_transfer", "cheque"])])
             c.setdefault("pay_ids", []).append(f"PAY-{pay_n:07d}")
-        for me in MONTH_ENDS:
+        for me in sorted({*MONTH_ENDS, END}):  # each month end, and the position today
             if c["reported"] <= me and status_at(c, me) in ("open", "reopened"):
                 paid = paid_by(c, me)
                 reserve = max(0, estimate_at(c, me) - paid)
@@ -725,7 +778,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         parts = [("policyholder", ph["name"], pol["vehicles"][0]["reg"] if pol["vehicles"] else "", "")]
         if c["peril"] in ("accident", "third_party"):
             tp_reg = p8_reg if c is p8 else new_reg()
-            parts.append(("third_party", f"{FIRST[(clm_n + len(parts) * 5 + int(c['id'][-3:])) % len(FIRST)]} {LAST[int(c['id'][-4:]) % len(LAST)]}", tp_reg,
+            parts.append(("third_party", f"{FIRST[(name_n + len(parts) * 5 + int(c['id'][-3:])) % len(FIRST)]} {LAST[int(c['id'][-4:]) % len(LAST)]}", tp_reg,
                           rng.choice(INJURIES) if c["injury"] else ""))
             if int(c["id"][-2:]) % 4 == 0:
                 parts.append(("witness", f"{FIRST[int(c['id'][-2:]) % len(FIRST)]} {LAST[(int(c['id'][-3:]) * 3) % len(LAST)]}", "", ""))
@@ -845,19 +898,20 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     for c in claims:
         if c["reported"] < START:
             continue
+        draw = c.get("own_rng", rng)
         for k, day in enumerate([c["reported"]] + ([c["reported"] + timedelta(days=7)] if int(c["id"][-1]) % 3 == 0 else [])):
             if day > END:
                 continue
             score_n += 1
-            s = rng.randrange(40, 760)
+            s = draw.randrange(40, 760)
             if c is p8 or (int(c["id"][-2:]) % 11 == 0 and k == 0):
-                s = rng.randrange(820, 990)
+                s = draw.randrange(820, 990)
             ref = s >= 800
             if ref:
                 referred.add(c["id"])
-            scores_by_day[day].append({"score_id": f"SCR-{score_n:07d}", "claim_id": c["id"], "scored_ts": ts(day, 19, rng.randrange(0, 60)), "score": s,
+            scores_by_day[day].append({"score_id": f"SCR-{score_n:07d}", "claim_id": c["id"], "scored_ts": ts(day, 19, draw.randrange(0, 60)), "score": s,
                                        "model_version": "fs-3.2", "referred": ref,
-                                       "referral_reason": (rng.choice(["early claim on a new policy", "inconsistent damage description", "linked to register entry"])
+                                       "referral_reason": (draw.choice(["early claim on a new policy", "inconsistent damage description", "linked to register entry"])
                                                            if ref else None)})
     for d in sorted(scores_by_day):
         W.jsonl(landed("fraud", "fraud_scoring", "fraud_score", d, f"scores_{d.isoformat()}.jsonl", 23), scores_by_day[d])
@@ -868,7 +922,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
             continue
         write_docx(W.path(landed("fraud", "investigations", "investigation_report", day, f"investigation_{cid}.docx", 10)),
                    ["LakeCover Counter Fraud - Investigation report (SYNTHETIC)", f"Claim: {cid}", f"Date: {day.isoformat()}", "Investigator: Senior Claims Investigator",
-                    f"Finding: {rng.choice(['No evidence of fraud; release for payment', 'Inconsistent account; refer to solicitors', 'Claim withdrawn by the policyholder'])}",
+                    f"Finding: {c.get('own_rng', rng).choice(['No evidence of fraud; release for payment', 'Inconsistent account; refer to solicitors', 'Claim withdrawn by the policyholder'])}",
                     "Notes: interview held by telephone; documents reviewed."])
     register = [[f"REG-{k + 1:04d}", "person" if k % 3 else "vehicle",
                  (f"{FIRST[(k * 5) % len(FIRST)]} {LAST[(k * 11) % len(LAST)]}" if k % 3 else reg(900000 + k)),
@@ -951,13 +1005,24 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         W.csv(landed("distribution", "broker_portal", "commission", d, f"commission_{d.isoformat()}.csv", 22),
               ["commission_id", "broker_id", "policy_id", "premium_transaction_id", "commission_rate", "commission_amount", "earned_date"], com_rows[d])
     bdx = {}
+
+    def statement_months(lag):
+        """The months whose file has arrived, ``lag`` days after the month began. Never fewer than two."""
+        got, back = [m for m in MONTHS if date(int(m[:4]), int(m[5:]), 1) + timedelta(days=lag) <= END], START.replace(day=1)
+        while len(got) < 2:
+            if f"{back:%Y-%m}" not in got:
+                got.insert(0, f"{back:%Y-%m}")
+            back = (back - timedelta(days=1)).replace(day=1)
+        return got
+
+    ng_months, hb_months = statement_months(36), statement_months(38)
     for broker in ("BRK-001", "BRK-002"):
-        for m in MONTHS:
+        for m in sorted({*MONTHS, *ng_months, *hb_months}):
             lines = [t for t in txns if pol_by_id[t["policy"]]["broker"] == broker and f"{t['eff']:%Y-%m}" == m]
             bdx[(broker, m)] = sorted(lines, key=lambda t: t["id"])
     landed_bdx = {}
-    ng_months = [m for m in MONTHS if date(int(m[:4]), int(m[5:]), 1) + timedelta(days=36) <= END]
-    renamed_month = ng_months[1]
+    # a problem needs a file with lines in it
+    renamed_month = next(m for m in (ng_months[1], *ng_months) if bdx[("BRK-001", m)])
     for m in ng_months:
         y, mo = int(m[:4]), int(m[5:])
         land = month_end(date(y, mo, 1)) + timedelta(days=5)
@@ -971,8 +1036,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         fname = f"northgate_bordereau_{m}.csv"
         W.csv(landed("distribution", "bordereaux", "bordereau_northgate", land, fname, 9), header, rows)
         landed_bdx[("BRK-001", m)] = (fname, land, len(rows), sum(t["amount"] for t in bdx[("BRK-001", m)]))
-    hb_months = [m for m in MONTHS if date(int(m[:4]), int(m[5:]), 1) + timedelta(days=38) <= END]
-    late_month, mismatch_month = hb_months[0], hb_months[1]
+    late_month, mismatch_month = hb_months[0], next(m for m in (hb_months[1], *hb_months) if bdx[("BRK-002", m)])
     for m in hb_months:
         y, mo = int(m[:4]), int(m[5:])
         me = month_end(date(y, mo, 1))
@@ -1005,8 +1069,14 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     # ------------------------------------------------------------------ finance: reinsurance and the ledger
     W.csv(landed("finance", "general_ledger", "gl_account", START, "chart_of_accounts.csv", 5),
           ["gl_account_code", "gl_account_name", "account_class", "control_for"], [list(g) for g in GL])
-    treaties = [["TRT-001", "Lakeshore Re (fictional)", "quota_share", "motor", "0.30", "", "2026-01-01", "2026-12-31"],
-                ["TRT-002", "Northcliff Re (fictional)", "excess_of_loss", "home", "", "25000.00", "2026-01-01", "2026-12-31"]]
+    quarter_ends = [q for q in (month_end(date(y, mo, 1)) for y in range(START.year - 1, END.year + 1) for mo in (3, 6, 9, 12))
+                    if q + timedelta(days=10) <= END]
+    settled = [q for q in quarter_ends if q + timedelta(days=10) >= START] or quarter_ends[-1:]
+    treaties, quota_share = [], {}
+    for k, y in enumerate(range(min(START.year, settled[0].year), END.year + 1)):
+        quota_share[y] = f"TRT-{2 * k + 1:03d}"
+        treaties += [[quota_share[y], "Lakeshore Re (fictional)", "quota_share", "motor", "0.30", "", f"{y}-01-01", f"{y}-12-31"],
+                     [f"TRT-{2 * k + 2:03d}", "Northcliff Re (fictional)", "excess_of_loss", "home", "", "25000.00", f"{y}-01-01", f"{y}-12-31"]]
     W.csv(landed("finance", "reinsurance", "treaty", START, "treaties.csv", 5),
           ["treaty_id", "reinsurer_name", "treaty_type", "line", "cession_rate", "retention_amount", "start_date", "end_date"], treaties)
     jl = defaultdict(list)  # posting date -> lines
@@ -1050,26 +1120,26 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         journal(me, f"JNL-{me:%Y%m%d}-EXP", "manual", [("6100", expenses[me], 0), ("1000", 0, expenses[me])], "Operating expenses for the month")
     ced_rows, rir_rows = defaultdict(list), defaultdict(list)
     ri_n = 0
-    for qe in [me for me in MONTH_ENDS if me.month in (3, 6, 9, 12) and me >= START]:
-        qs = date(qe.year, qe.month - 2, 1)
-        post = qe + timedelta(days=10)
-        if post > END:
-            continue
-        q = f"{qe.year}-Q{(qe.month - 1) // 3 + 1}"
-        motor_gwp = sum(t["amount"] for t in txns if pol_by_id[t["policy"]]["line"] == "motor" and qs <= t["eff"] <= qe and t["eff"] >= START)
+    forgotten = None
+    for qe in settled:
+        qs, post = date(qe.year, qe.month - 2, 1), qe + timedelta(days=10)
+        q, treaty = f"{qe.year}-Q{(qe.month - 1) // 3 + 1}", quota_share[qe.year]
+        motor_gwp = sum(t["amount"] for t in txns if pol_by_id[t["policy"]]["line"] == "motor" and qs <= t["eff"] <= qe)
         ceded = int(round(motor_gwp * 0.30))
-        ced_rows[post].append([f"CES-{q}-TRT-001", "TRT-001", q, money(ceded), post.isoformat()])
+        ced_rows[L(post)].append([f"CES-{q}-{treaty}", treaty, q, money(ceded), post.isoformat()])
         journal(post, f"JNL-{post:%Y%m%d}-RIP", "manual", [("4100", ceded, 0), ("1000", 0, ceded)], f"Quota share premium ceded {q}")
         tot_rec = 0
-        for c in claims:
-            if c["pol"]["line"] != "motor":
+        shares = [(c, sum(a for day, a in c["payments"] if qs <= day <= qe)) for c in claims if c["pol"]["line"] == "motor"]
+        shares = [(c, paid_q) for c, paid_q in shares if paid_q]
+        if qe == settled[-1]:  # planted 24: the largest share of the quarter was never asked for
+            forgotten = max(shares, key=lambda x: (x[1], x[0]["id"]))[0]
+        for c, paid_q in shares:
+            if qe == settled[-1] and c is forgotten:
                 continue
-            paid_q = sum(a for day, a in c["payments"] if qs <= day <= qe and day >= START)
-            if paid_q:
-                ri_n += 1
-                amt = int(round(paid_q * 0.30))
-                tot_rec += amt
-                rir_rows[post].append([f"RIR-{ri_n:06d}", "TRT-001", c["id"], q, money(amt), post.isoformat()])
+            ri_n += 1
+            amt = int(round(paid_q * 0.30))
+            tot_rec += amt
+            rir_rows[L(post)].append([f"RIR-{ri_n:06d}", treaty, c["id"], q, money(amt), post.isoformat()])
         if tot_rec:
             journal(post, f"JNL-{post:%Y%m%d}-RIR", "manual", [("1000", tot_rec, 0), ("5100", 0, tot_rec)], f"Quota share recoveries {q}")
     for d in sorted(ced_rows):
@@ -1088,41 +1158,54 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     # ------------------------------------------------------------------ manifest: planted problems
     p4_rows = [vh["id"] for pol in (double_a, double_b) for vh in pol["vehicles"] if vh["reg"] == double_b["vehicles"][0]["reg"]]
     renamed_lines = landed_bdx[("BRK-001", renamed_month)][2]
-    planted["1_claim_before_policy_start"] = dict(
-        claim_id=p1["id"], policy_id=p1_pol["id"], loss_date=p1["loss"].isoformat(), inception_date=p1_pol["inception"].isoformat(),
-        rule="gold_fact_claim: loss_on_or_after_inception", action="quarantine", expected_count=1)
-    planted["2_loss_outside_every_cover_version"] = dict(
-        claim_id=p2["id"], policy_id=lapse_pol["id"], loss_date=p2["loss"].isoformat(),
-        versions=[[v["no"], v["vf"].isoformat(), v["vt"].isoformat()] for v in lapse_pol["versions"]],
-        rule="gold_fact_claim: loss_within_cover", action="quarantine", expected_count=1,
-        edge_case_that_must_pass=dict(claim_id=edge["id"], policy_id=cancel_edge["id"], cancelled_date=cancel_day.isoformat(),
-                                      loss_date=edge["loss"].isoformat(), reported_date=edge["reported"].isoformat()))
-    planted["3_payment_larger_than_sum_insured"] = dict(
-        payment_id=p3["pay_ids"][0], claim_id=p3["id"], amount=money(187500), sum_insured=money(150000), peril="windscreen",
-        rule="gold_fact_claim_payment: within_sum_insured", action="quarantine", expected_count=1)
-    planted["4_vehicle_insured_twice"] = dict(
-        registration=double_b["vehicles"][0]["reg"], policy_ids=[double_a["id"], double_b["id"]], vehicle_ids=sorted(p4_rows),
-        rule="gold_dim_vehicle_cover: double_insured", action="keep both rows and flag double_insured = true (for review, not rejected)",
-        expected_count=1, flagged_rows=2,
-        edge_case_that_must_pass="a renewal carries the same registration on the next day: adjacent, not overlapping, so not flagged")
-    planted["5_bordereau_column_renamed"] = dict(
-        broker_id="BRK-001", bdx_period=renamed_month, file=landed_bdx[("BRK-001", renamed_month)][0], renamed=["gross_premium", "gross_written_premium"],
-        rule="silver_bordereaux_bordereau_line_northgate: gross_premium_present", action="quarantine every line of the file",
-        expected_count=1, quarantined_lines=renamed_lines,
-        knock_on="gold_fact_bordereau_reconciliation shows that broker-month as no_valid_lines")
-    planted["6_driver_aged_15"] = dict(
-        quote_id=young_quote["id"], driver_no=2, date_of_birth=young_quote["drivers"][1]["date_of_birth"], quote_date=young_quote["day"].isoformat(),
-        rule="silver_quote_engine_quote_driver: driver_of_driving_age", action="quarantine", expected_count=1)
-    planted["7_trip_at_400_mph"] = dict(
-        trip_id=fast_trip, policy_id=fast_pol["id"] if fast_pol else None, max_speed_mph="400.0",
-        rule="silver_telematics_trip: speed_plausible", action="quarantine", expected_count=1)
-    planted["8_registration_in_claim_notes"] = dict(
-        claim_id=p8["id"], rule="silver_claims_system_claim: no_registration_in_notes", action="quarantine", expected_count=1,
-        note="The registration is synthetic (ZZ memory tag). Bronze keeps the raw extract; nothing downstream holds it.")
-    planted["9_bordereau_total_does_not_match_lines"] = dict(
-        broker_id="BRK-002", bdx_period=mismatch_month, declared=money(landed_bdx[("BRK-002", mismatch_month)][3] + 25000),
-        lines_total=money(landed_bdx[("BRK-002", mismatch_month)][3]), difference="-250.00",
-        rule="gold_fact_bordereau_reconciliation: status", action="keep and flag status = total_mismatch", expected_count=1)
+    ok: dict = {}
+
+    def plant(key, what, contract, action, count=1, **more):
+        planted[key] = dict(what=what, contract=contract, action=action, count=count, **more)
+
+    plant("1_claim_before_policy_start", "A claim dated six days before its policy started.", "gold_fact_claim", "quarantine",
+          rule="loss_on_or_after_inception", claim_id=p1["id"], policy_id=p1_pol["id"], loss_date=p1["loss"].isoformat(),
+          inception_date=p1_pol["inception"].isoformat())
+    plant("2_loss_outside_every_cover_version", "A loss in the five days when cover had lapsed.", "gold_fact_claim", "quarantine",
+          rule="loss_within_cover", claim_id=p2["id"], policy_id=lapse_pol["id"], loss_date=p2["loss"].isoformat(),
+          versions=[[v["no"], v["vf"].isoformat(), v["vt"].isoformat()] for v in lapse_pol["versions"]])
+    plant("3_payment_larger_than_sum_insured", "A windscreen payment larger than the windscreen limit.", "gold_fact_claim_payment", "quarantine",
+          rule="within_sum_insured", payment_id=p3["pay_ids"][0], claim_id=p3["id"], amount=money(187500), sum_insured=money(150000), peril="windscreen")
+    plant("4_vehicle_insured_twice", "Two policies cover the same vehicle on the same dates. Both stay, marked for review.", "gold_dim_vehicle_cover", "flag",
+          count=len(p4_rows), catches="double_insured = true", registration=double_b["vehicles"][0]["reg"], policy_ids=[double_a["id"], double_b["id"]],
+          vehicle_ids=sorted(p4_rows))
+    plant("5_bordereau_column_renamed", "A broker renamed the premium column, so no line of that file has a premium.",
+          "silver_bordereaux_bordereau_line_northgate", "quarantine", count=renamed_lines, rule="gross_premium_present", broker_id="BRK-001",
+          bdx_period=renamed_month, file=landed_bdx[("BRK-001", renamed_month)][0], renamed=["gross_premium", "gross_written_premium"])
+    plant("6_driver_aged_15", "A quoted driver aged 15.", "silver_quote_engine_quote_driver", "quarantine", rule="driver_of_driving_age",
+          quote_id=young_quote["id"], driver_no=2, date_of_birth=young_quote["drivers"][1]["date_of_birth"], quote_date=young_quote["day"].isoformat())
+    plant("7_trip_at_400_mph", "A device fault recorded a trip at 400 mph.", "silver_telematics_trip", "quarantine", rule="speed_plausible",
+          trip_id=fast_trip, policy_id=fast_pol["id"] if fast_pol else None, max_speed_mph="400.0")
+    plant("8_registration_in_claim_notes", "Another driver's registration typed into a claim note. Bronze keeps the raw extract; nothing after it does.",
+          "silver_claims_system_claim", "quarantine", rule="no_registration_in_notes", claim_id=p8["id"])
+    plant("9_bordereau_total_does_not_match_lines", "A broker file whose lines do not add up to its control slip.", "gold_fact_bordereau_reconciliation", "flag",
+          catches="status = 'total_mismatch'", broker_id="BRK-002", bdx_period=mismatch_month,
+          declared=money(landed_bdx[("BRK-002", mismatch_month)][3] + 25000), lines_total=money(landed_bdx[("BRK-002", mismatch_month)][3]), difference="-250.00")
+    ok["reported_after_cancellation"] = dict(
+        what="A loss while cover was live, reported after the policy was cancelled.", contract="gold_fact_claim", where=f"claim_id = '{edge['id']}'",
+        expect="covered_on_loss_date", claim_id=edge["id"], policy_id=cancel_edge["id"], cancelled_date=cancel_day.isoformat(),
+        loss_date=edge["loss"].isoformat(), reported_date=edge["reported"].isoformat())
+    renewed = next((r for r in renewals if r["new"] and r["new"]["vehicles"]), None)
+    if renewed:
+        ok["same_vehicle_on_its_renewal"] = dict(
+            what="A renewal carries the same registration from the next day: adjacent, so not insured twice.", contract="gold_dim_vehicle_cover",
+            where=f"policy_id = '{renewed['new']['id']}'", expect="double_insured = false")
+    as_of = max([START, *(c["resolved"] or c["received"] for c in complaints)])
+    late_complaints = [c["id"] for c in complaints if not c["resolved"] and (as_of - c["received"]).days > 56]
+    plant("11_complaint_open_past_8_weeks", "Complaints still open after 8 weeks, with no final answer.", "gold_fact_complaint", "flag",
+          count=len(late_complaints), catches="open_over_8_weeks = true", complaint_ids=late_complaints)
+    extended.emit(W, landed, plant, ok, rng=random.Random(seed + 202), START=START, END=END, DAYS=DAYS, MONTH_ENDS=MONTH_ENDS, policies=policies, claims=claims,
+                  renewals=renewals, complaints=complaints, est_versions=est_versions, high_flood=[x[0] for x in DISTRICTS if x[2] == "high"],
+                  refusals=refusals, storm_refusal=storm_refusal, no_reason=no_reason, calm_refusal=calm_refusal, forgotten=forgotten, quarter=q,
+                  under_review={p1["id"], p2["id"]}, lapse_pol=lapse_pol, gap_start=gap_start, cancel_edge=cancel_edge, cancel_day=cancel_day,
+                  taken={double_a["id"], double_b["id"], lapse_pol["id"], p1_pol["id"]}, hidden={p8["id"]})
+    planted = dict(sorted(planted.items(), key=lambda kv: int(kv[0].split("_")[0])))
+    manifest["must_pass"] = ok
     manifest["planted"] = planted
     manifest["patterns"] = {
         "full_reload": {"vehicle_model": f"{withdrawn_model} withdrawn from {withdrawn_from}", "postcode_risk": "complete file on the first of each month",
@@ -1182,7 +1265,9 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     res_cmp = [c for c in complaints if win(c["resolved"])]
     gwp = sum(t["amount"] for t in txns if win(t["eff"]))
     paid_gold = sum(a for c in claims for (d, a) in c["payments"] if win(d)) - 187500
-    reserves_end = sum(max(0, estimate_at(c, END) - paid_by(c, END)) for c in claims if status_at(c, END) in ("open", "reopened"))
+    last_me = MONTH_ENDS[-1]
+    reserves_end = sum(max(0, estimate_at(c, last_me) - paid_by(c, last_me)) for c in claims
+                       if c["reported"] <= last_me and status_at(c, last_me) in ("open", "reopened"))
     expected = {"rows": {"policyholders": N, "policies": len(policies), "policy_versions": sum(len(p["versions"]) for p in policies),
                          "premium_transactions": len(txns), "quotes": len(quotes), "claims": len(claims),
                          "claim_payments": sum(len(c["payments"]) for c in claims), "renewals": len(renewals), "complaints": len(complaints),
@@ -1203,7 +1288,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         "Complaints resolved within 8 weeks": round(sum(1 for c in res_cmp if (c["resolved"] - c["received"]).days <= 56) / len(res_cmp), 6) if res_cmp else None,
         "Claims paid": money(paid_gold),
         "Broker commission": money(com_win),
-        "Outstanding reserves": {"on": END.isoformat(), "value": money(reserves_end)},
+        "Outstanding reserves": {"on": last_me.isoformat(), "value": money(reserves_end)},
         "_basis": ("Over the window, the way each Gold metric is defined: premium by effective date, earned premium and exposure for days in force "
                    f"from {START} to the latest posting date ({as_at}), claims by loss date (incurred = paid plus open reserve at {END}), settlement by "
                    "closed date, quotes by quote date, renewals by due date, complaints by resolved date. Claims quarantined by Silver or Gold "
@@ -1216,6 +1301,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         "claims_paid_within_incurred": "true at every month end",
     }
     manifest["expected"] = expected
+    _write_dim_date_seed(out)
     manifest["files"] = len(W.files)
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, ensure_ascii=False)
@@ -1238,8 +1324,13 @@ def main() -> None:
     ap.add_argument("--scale", choices=list(SCALES), default="demo")
     ap.add_argument("--out", default="data")
     ap.add_argument("--seed", type=int, default=20261130)
-    ap.add_argument("--days", type=int, default=None, help="override the scale's number of days (ending 2026-11-30)")
+    ap.add_argument("--days", type=int, default=None, help="override the scale's number of days (ending --end)")
+    ap.add_argument("--end", default=None,
+                    help="last day of data, YYYY-MM-DD or 'today' (default 2026-11-30); LakeLogic's daily demo refresh passes today")
     a = ap.parse_args()
+    if a.end:
+        global END
+        END = date.today() if a.end == "today" else date.fromisoformat(a.end)
     os.makedirs(a.out, exist_ok=True)
     m = generate(a.scale, a.out, a.seed, a.days)
     print(f"wrote {m['files']} files to {a.out} ({a.scale}, {m['days']} days); planted problems: {len(m['planted'])}")

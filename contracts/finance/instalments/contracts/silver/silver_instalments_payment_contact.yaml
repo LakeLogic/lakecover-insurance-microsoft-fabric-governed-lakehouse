@@ -1,0 +1,72 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Instalments Payment Contact
+  target_layer: silver
+  description: One row per payment contact. Every message sent to a customer about a missed payment.
+  table_name: '{silver_layer}_instalments_payment_contact'
+  system: instalments
+  domain: finance
+model:
+  fields:
+  - name: contact_id
+    type: string
+    required: true
+    description: Message (PCN-nnnnnn).
+  - name: plan_id
+    type: string
+    required: true
+    description: Plan.
+  - name: contact_type
+    type: string
+    required: true
+    description: What was sent.
+  - name: sent_on
+    type: date
+    required: true
+    description: Day sent.
+primary_key:
+- contact_id
+quality:
+  row_rules:
+  - name: contact_id_not_null
+    sql: contact_id IS NOT NULL
+    category: completeness
+    description: contact_id is always present (never null).
+  - name: plan_id_not_null
+    sql: plan_id IS NOT NULL
+    category: completeness
+    description: plan_id is always present (never null).
+  - name: contact_type_not_null
+    sql: contact_type IS NOT NULL
+    category: completeness
+    description: contact_type is always present (never null).
+  - name: contact_type_accepted
+    sql: contact_type IN ('reminder', 'payment_help', 'cancellation_notice')
+    category: validity
+    description: contact_type is one of the known values.
+  - name: sent_on_not_null
+    sql: sent_on IS NOT NULL
+    category: completeness
+    description: sent_on is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - contact_id
+    sort_by:
+    - sent_on
+    order: desc
+dataset: silver_instalments_payment_contact
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_instalments_payment_contact
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: evidence of fair treatment 7 years.'

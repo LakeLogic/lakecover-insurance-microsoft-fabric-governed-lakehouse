@@ -1,0 +1,80 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Supplier Network Supplier Invoice
+  target_layer: silver
+  description: One row per supplier invoice. Invoices from suppliers.
+  table_name: '{silver_layer}_supplier_network_supplier_invoice'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: invoice_id
+    type: string
+    required: true
+    description: Invoice number.
+  - name: job_id
+    type: string
+    required: true
+    description: Job.
+  - name: supplier_id
+    type: string
+    required: true
+    description: Supplier.
+  - name: amount
+    type: decimal(18,2)
+    required: true
+    description: Amount, GBP.
+  - name: invoiced_on
+    type: date
+    required: true
+    description: Invoice day.
+primary_key:
+- invoice_id
+quality:
+  row_rules:
+  - name: invoice_id_not_null
+    sql: invoice_id IS NOT NULL
+    category: completeness
+    description: invoice_id is always present (never null).
+  - name: job_id_not_null
+    sql: job_id IS NOT NULL
+    category: completeness
+    description: job_id is always present (never null).
+  - name: supplier_id_not_null
+    sql: supplier_id IS NOT NULL
+    category: completeness
+    description: supplier_id is always present (never null).
+  - name: amount_not_null
+    sql: amount IS NOT NULL
+    category: completeness
+    description: amount is always present (never null).
+  - name: amount_in_range
+    sql: amount >= 0
+    category: validity
+    description: amount is at least 0.
+  - name: invoiced_on_not_null
+    sql: invoiced_on IS NOT NULL
+    category: completeness
+    description: invoiced_on is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - invoice_id
+    sort_by:
+    - invoiced_on
+    order: desc
+dataset: silver_supplier_network_supplier_invoice
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_supplier_network_supplier_invoice
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: finance records 7 years.'

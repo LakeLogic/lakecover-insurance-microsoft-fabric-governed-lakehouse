@@ -57,6 +57,6 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: PII
-retention:
-  subject_identifier: policyholder_id

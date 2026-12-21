@@ -1,0 +1,117 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Delegated Authority Binding Agreement
+  target_layer: silver
+  description: One row per binding agreement. What each broker may agree on our behalf, by line, with the largest single risk
+    and the most premium they may write. The whole list, sent daily.
+  table_name: '{silver_layer}_delegated_authority_binding_agreement'
+  system: delegated_authority
+  domain: distribution
+model:
+  fields:
+  - name: agreement_id
+    type: string
+    required: true
+    description: Agreement (BND-nnn).
+  - name: broker_id
+    type: string
+    required: true
+    description: Broker.
+  - name: line
+    type: string
+    required: true
+    description: Line of business.
+  - name: largest_risk
+    type: decimal(18,2)
+    required: true
+    description: Largest fire sum insured on one policy, GBP.
+  - name: premium_limit
+    type: decimal(18,2)
+    required: true
+    description: Most premium under the agreement, GBP.
+  - name: starts_on
+    type: date
+    required: true
+    description: First day.
+  - name: ends_on
+    type: date
+    required: true
+    description: Last day.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the list was sent.
+primary_key:
+- agreement_id
+quality:
+  row_rules:
+  - name: agreement_id_not_null
+    sql: agreement_id IS NOT NULL
+    category: completeness
+    description: agreement_id is always present (never null).
+  - name: broker_id_not_null
+    sql: broker_id IS NOT NULL
+    category: completeness
+    description: broker_id is always present (never null).
+  - name: line_not_null
+    sql: line IS NOT NULL
+    category: completeness
+    description: line is always present (never null).
+  - name: line_accepted
+    sql: line IN ('motor', 'home')
+    category: validity
+    description: line is one of the known values.
+  - name: largest_risk_not_null
+    sql: largest_risk IS NOT NULL
+    category: completeness
+    description: largest_risk is always present (never null).
+  - name: largest_risk_in_range
+    sql: largest_risk >= 0
+    category: validity
+    description: largest_risk is at least 0.
+  - name: premium_limit_not_null
+    sql: premium_limit IS NOT NULL
+    category: completeness
+    description: premium_limit is always present (never null).
+  - name: premium_limit_in_range
+    sql: premium_limit >= 0
+    category: validity
+    description: premium_limit is at least 0.
+  - name: starts_on_not_null
+    sql: starts_on IS NOT NULL
+    category: completeness
+    description: starts_on is always present (never null).
+  - name: ends_on_not_null
+    sql: ends_on IS NOT NULL
+    category: completeness
+    description: ends_on is always present (never null).
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+  - name: ends_after_start
+    sql: ends_on > starts_on
+    category: consistency
+    description: An agreement ends after it starts.
+transformations:
+- deduplicate:
+    by:
+    - agreement_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_delegated_authority_binding_agreement
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_delegated_authority_binding_agreement
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: contracts 7 years.'

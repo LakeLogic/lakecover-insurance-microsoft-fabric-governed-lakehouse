@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,109 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: policyholder_register
+  name: Policyholder Register
+  description: Every policyholder, with history when they move house.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_policyholder
+    name: Gold — Dim Policyholder (SCD2)
+    kind: table
+- id: complaint_handling
+  name: Complaint Handling
+  description: How long each complaint took, and whether it was resolved within 8 weeks.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_complaint
+    name: Gold — Fact Complaint
+    kind: table
+- id: customer_support
+  name: Customer Support
+  description: Whether customers who asked for support got it, and the counts behind the half-yearly complaints
+    return.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_support_need_check
+    name: Gold — Support Need Check
+    kind: table
+  - id: gold_complaints_return
+    name: Gold — Complaints Return
+    kind: table
+
+relationships:
+- from: Policyholder
+  verb: lives at
+  to: Address
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Address: policyholder_id
+- from: Policyholder
+  verb: gives
+  to: Consent
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Consent: policyholder_id
+- from: Policyholder
+  verb: makes
+  to: Complaint
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Complaint: policyholder_id
+- from: Policyholder
+  verb: asks for
+  to: Quote
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Quote: policyholder_id
+- from: Policyholder
+  verb: holds
+  to: Policy
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Policy: policyholder_id
+- from: Policyholder
+  verb: has
+  to: Support need
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Support need: policyholder_id
+- from: Policyholder
+  verb: is contacted through
+  to: Customer contact
+  cardinality: one_to_many
+  x-columns:
+    Policyholder: policyholder_id
+    Customer contact: policyholder_id
+
+concepts:
+  Policyholder:
+    definition: A person who holds a policy, or who has only asked for a quote.
+    identifier: policyholder_id
+    also_called:
+    - Customer
+  Address:
+    definition: Somewhere a policyholder lived, with the dates it applied.
+    identifier: address_id
+  Consent:
+    definition: What a policyholder agreed to, such as marketing or device tracking.
+    identifier: consent_id
+  Complaint:
+    definition: A complaint about a policy, and how it was resolved.
+    identifier: complaint_id
+  Support need:
+    definition: What a customer told the insurer they need, such as phone calls only. Broad on purpose, with no
+      diagnosis.
+    identifier: need_id
+    also_called:
+    - Vulnerability record
+  Customer contact:
+    definition: One call, email, letter or chat with a customer.
+    identifier: contact_id

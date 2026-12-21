@@ -1,0 +1,16 @@
+# How LakeLogic keeps this blueprint's demo current.
+#
+# Each night LakeLogic runs the generator for a window ending today, then runs every contract in
+# contracts/ on its local engine (polars) against what the generator landed, and records the
+# results in the demo organisation. Nothing runs on Fabric.
+#
+# Run the same thing on your laptop:
+#   cd scripts/cover_data && python -m generators.generate --scale demo --out ../../data --end today
+refresh:
+  generator:
+    workdir: scripts/cover_data             # where the generator module is run from
+    module: generators.generate            # run as: python -m <module> <args>
+    args: [--scale, demo, --out, "{out}", --end, "{end}"]
+  landing: landing                         # under {out}: <domain>/<system>/ for each system
+  contracts: contracts                     # <domain>/<system>/_system.yaml
+  environment: dev

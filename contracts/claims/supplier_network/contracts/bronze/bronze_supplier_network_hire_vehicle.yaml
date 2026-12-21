@@ -1,0 +1,47 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Supplier Network Hire Vehicle
+  target_layer: bronze
+  description: Replacement vehicles while a repair is under way, both our own courtesy cars and credit hire claimed by the
+    other driver.
+  table_name: '{bronze_layer}_supplier_network_hire_vehicle'
+  domain: claims
+  system: supplier_network
+model:
+  fields:
+  - name: hire_id
+    type: string
+    description: Hire (HIR-nnnnnn).
+  - name: claim_id
+    type: string
+    description: Claim.
+  - name: hire_type
+    type: string
+    description: Who arranged it.
+  - name: daily_rate
+    type: decimal(18,2)
+    description: Cost for each day, GBP.
+  - name: started_on
+    type: date
+    description: First day.
+  - name: ended_on
+    type: date
+    description: Last day. Empty while on hire.
+  - name: updated_at
+    type: timestamp
+    description: When the row changed.
+source:
+  type: landing
+  path: '{landing_root}/hire_vehicle'
+  format: ndjson
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- hire_id
+- updated_at
+dataset: bronze_supplier_network_hire_vehicle
+compliance:
+  sensitivity: Internal

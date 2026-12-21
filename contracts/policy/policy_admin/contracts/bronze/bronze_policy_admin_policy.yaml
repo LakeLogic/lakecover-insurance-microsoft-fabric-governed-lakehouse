@@ -63,6 +63,6 @@ primary_key:
 - policy_id
 dataset: bronze_policy_admin_policy
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Confidential
-retention:
-  subject_identifier: policyholder_id

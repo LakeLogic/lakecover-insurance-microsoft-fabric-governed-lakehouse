@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,45 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: insurance_reference
+  name: Insurance Reference
+  description: Dates, postcode risk and vehicle insurance groups that every domain uses.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_date
+    name: Gold — Dim Date
+    kind: table
+  - id: gold_dim_geography
+    name: Gold — Dim Geography
+    kind: table
+  - id: gold_dim_vehicle
+    name: Gold — Dim Vehicle
+    kind: table
+
+relationships:
+- from: Vehicle model
+  verb: describes
+  to: Insured vehicle
+  cardinality: one_to_many
+  x-columns:
+    Vehicle model: vehicle_model_code
+    Insured vehicle: vehicle_model_code
+- from: Postcode district
+  verb: is where
+  to: Claim
+  cardinality: one_to_many
+  x-columns:
+    Postcode district: postcode_district
+    Claim: loss_district
+
+concepts:
+  Vehicle model:
+    definition: A make and model, with its insurance group.
+    identifier: vehicle_model_code
+  Postcode district:
+    definition: An area, with its flood and theft risk.
+    identifier: postcode_district
+    also_called:
+    - Postcode risk

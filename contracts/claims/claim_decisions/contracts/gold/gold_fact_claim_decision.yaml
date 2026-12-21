@@ -1,0 +1,140 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: claim_outcomes
+  data_product_output: gold_fact_claim_decision
+  title: Gold — Fact Claim Decision
+  target_layer: gold
+  description: 'grain: one row per decided claim. Days to decide and, for a storm claim turned down because no storm was recorded,
+    whether the weather service recorded one in that district on that day. A mismatch is a prompt to look again, never an
+    automatic reversal.'
+  table_name: '{gold_layer}_fact_claim_decision'
+  system: claim_decisions
+  domain: claims
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: product_code
+    type: string
+    required: false
+    description: Product.
+  - name: broker_id
+    type: string
+    required: false
+    description: Broker, when sold through one.
+  - name: peril
+    type: string
+    required: false
+    description: What happened.
+  - name: loss_date
+    type: date
+    required: false
+    description: Day of the loss.
+  - name: reported_date
+    type: date
+    required: false
+    description: Day reported.
+  - name: decided_on
+    type: date
+    required: true
+    description: Day decided.
+  - name: days_to_decide
+    type: integer
+    required: false
+    description: Days from report to decision.
+  - name: decision
+    type: string
+    required: true
+    description: Outcome.
+  - name: reason
+    type: string
+    required: false
+    description: Why.
+  - name: evidence
+    type: string
+    required: false
+    description: What the decision rests on.
+  - name: decided_by
+    type: string
+    required: false
+    description: Own team or an outsourced handler.
+  - name: settlement
+    type: string
+    required: false
+    description: How it is settled.
+  - name: claimed_amount
+    type: decimal(18,2)
+    required: false
+    description: Claimed, GBP.
+  - name: agreed_amount
+    type: decimal(18,2)
+    required: false
+    description: Agreed, GBP.
+  - name: storm_recorded
+    type: boolean
+    required: false
+    description: The weather service recorded a storm in that district on that day. Empty for other perils.
+  - name: decision_check
+    type: string
+    required: true
+    description: Whether our own records support the decision.
+primary_key:
+- claim_id
+quality:
+  row_rules:
+  - name: decision_check_accepted
+    sql: decision_check IN ('supported', 'storm_was_recorded', 'customer_not_told')
+    category: validity
+    description: decision_check is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.claim_id, p.product_code, p.broker_id, c.peril, c.loss_date, c.reported_date, s.decided_on,
+      DATEDIFF(DAY, c.reported_date, s.decided_on) AS days_to_decide, s.decision, s.reason, s.evidence, s.decided_by, s.settlement,
+      s.claimed_amount, s.agreed_amount, CASE WHEN c.peril = 'storm' THEN w.claim_id IS NOT NULL END AS storm_recorded,
+      CASE WHEN s.reason = 'no_storm_recorded' AND w.claim_id IS NOT NULL THEN 'storm_was_recorded'
+           WHEN s.customer_told_on IS NULL AND DATEDIFF(DAY, s.decided_on, m.today) > 5 THEN 'customer_not_told' ELSE 'supported' END AS decision_check
+    FROM source s
+    LEFT JOIN silver_claims_system_claim c ON c.claim_id = s.claim_id
+    LEFT JOIN silver_policy_admin_policy p ON p.policy_id = c.policy_id
+    LEFT JOIN (SELECT DISTINCT k.claim_id FROM silver_claims_system_claim k
+               JOIN silver_weather_weather_event e ON e.event_type = 'storm' AND k.loss_date BETWEEN e.start_date AND e.end_date
+                 AND e.affected_districts LIKE CONCAT('%"', k.loss_district, '"%')) w ON w.claim_id = s.claim_id
+    CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM source) m
+links:
+- name: silver_claims_system_claim
+  type: table
+  path: table:{silver_root}.{silver_layer}_claims_system_claim
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: silver_weather_weather_event
+  type: table
+  path: table:`{domain_catalog_prefix}_reference`.{silver_layer}.{silver_layer}_weather_weather_event
+metrics:
+- name: Refusals our records do not support
+  aggregation: count
+  expr: claim_id
+  filter: decision_check = 'storm_was_recorded'
+  date_column: decided_on
+  description: Storm claims turned down for no storm on a day the weather service recorded one.
+- name: Average days to decide
+  aggregation: avg
+  expr: days_to_decide
+  unit: days
+  date_column: decided_on
+  description: Days from report to decision.
+dataset: gold_fact_claim_decision
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_claim_decisions_claim_decision
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

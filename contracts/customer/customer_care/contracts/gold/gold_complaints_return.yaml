@@ -1,0 +1,98 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: customer_support
+  data_product_output: gold_complaints_return
+  title: Gold — Complaints Return
+  target_layer: gold
+  description: 'grain: one row per half year, line and cause. Complaints received, resolved, upheld and still open past 8
+    weeks, and how many came from customers with a recorded support need. Illustrative: these are counts a half-yearly complaints
+    return is built from, not the regulator''s own layout. No customer appears.'
+  table_name: '{gold_layer}_complaints_return'
+  system: customer_care
+  domain: customer
+model:
+  fields:
+  - name: half_year
+    type: string
+    required: true
+    description: Half year received (YYYY-Hn).
+  - name: line
+    type: string
+    required: true
+    description: motor or home.
+  - name: category
+    type: string
+    required: true
+    description: Cause.
+  - name: received
+    type: long
+    required: false
+    description: Complaints received.
+  - name: resolved
+    type: long
+    required: false
+    description: Resolved.
+  - name: resolved_within_8_weeks
+    type: long
+    required: false
+    description: Resolved within 56 days.
+  - name: open_over_8_weeks
+    type: long
+    required: false
+    description: Still open after 56 days.
+  - name: upheld
+    type: long
+    required: false
+    description: Upheld.
+  - name: from_customers_with_needs
+    type: long
+    required: false
+    description: From customers with a support need on file when they complained.
+primary_key:
+- half_year
+- line
+- category
+transformations:
+- phase: pre
+  sql: |-
+    SELECT q.half_year, q.line, q.category, COUNT(*) AS received, SUM(CASE WHEN q.resolved_date IS NOT NULL THEN 1 ELSE 0 END) AS resolved,
+      SUM(CASE WHEN q.resolved_date IS NOT NULL AND q.days <= 56 THEN 1 ELSE 0 END) AS resolved_within_8_weeks,
+      SUM(CASE WHEN q.resolved_date IS NULL AND q.days > 56 THEN 1 ELSE 0 END) AS open_over_8_weeks,
+      SUM(CASE WHEN q.outcome = 'upheld' THEN 1 ELSE 0 END) AS upheld, SUM(q.has_need) AS from_customers_with_needs
+    FROM (SELECT CONCAT(DATE_FORMAT(s.received_date, 'yyyy'), CASE WHEN MONTH(s.received_date) <= 6 THEN '-H1' ELSE '-H2' END) AS half_year,
+            COALESCE(d.line, 'unknown') AS line, s.category, s.resolved_date, s.outcome,
+            DATEDIFF(DAY, s.received_date, COALESCE(s.resolved_date, m.today)) AS days, CASE WHEN n.policyholder_id IS NULL THEN 0 ELSE 1 END AS has_need
+          FROM source s
+          LEFT JOIN silver_policy_admin_policy p ON p.policy_id = s.policy_id
+          LEFT JOIN silver_policy_admin_product d ON d.product_code = p.product_code
+          LEFT JOIN (SELECT policyholder_id, MIN(recorded_on) AS recorded_on FROM silver_customer_care_support_need GROUP BY policyholder_id) n
+            ON n.policyholder_id = s.policyholder_id AND n.recorded_on <= s.received_date
+          CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM source) m) q
+    GROUP BY q.half_year, q.line, q.category
+links:
+- name: silver_customer_care_support_need
+  type: table
+  path: table:{silver_root}.{silver_layer}_customer_care_support_need
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: silver_policy_admin_product
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+metrics:
+- name: Complaints from customers with support needs
+  aggregation: sum
+  expr: from_customers_with_needs
+  description: Complaints from customers who had already told us what they need.
+dataset: gold_complaints_return
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_crm_complaint
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

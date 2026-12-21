@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P10Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,207 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: claims_register
+  name: Claims Register
+  description: Every claim against the policy version live on its loss date, with payments and reserves.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_claim
+    name: Gold — Fact Claim
+    kind: table
+  - id: gold_fact_claim_payment
+    name: Gold — Fact Claim Payment
+    kind: table
+  - id: gold_fact_claim_reserve_monthly
+    name: Gold — Fact Claim Reserve Monthly
+    kind: table
+- id: loss_ratio
+  name: Loss Ratio
+  description: Claims incurred over premium earned, by month, product and broker.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_loss_ratio_monthly
+    name: Gold — Fact Loss Ratio Monthly
+    kind: table
+- id: storm_impact
+  name: Storm Impact
+  description: What each named storm or flood cost in each postcode district.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_storm_impact
+    name: Gold — Fact Storm Impact
+    kind: table
+- id: driver_risk
+  name: Driver Risk
+  description: Miles, speed and harsh events for each telematics policy, beside its claims.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_driver_risk
+    name: Gold — Fact Driver Risk
+    kind: table
+- id: claim_outcomes
+  name: Claim Outcomes
+  description: How many claims are accepted for each product and peril, how long decisions take, and refusals our
+    own records do not support.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_claim_decision
+    name: Gold — Fact Claim Decision
+    kind: table
+  - id: gold_claim_outcomes_by_peril
+    name: Gold — Claim Outcomes By Peril
+    kind: table
+- id: supplier_performance
+  name: Supplier Performance
+  description: Days each supplier takes against its target, invoices against what was authorised, and hire that
+    ran on after the repair.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_supplier_job
+    name: Gold — Fact Supplier Job
+    kind: table
+  - id: gold_fact_hire_vehicle
+    name: Gold — Fact Hire Vehicle
+    kind: table
+
+relationships:
+- from: Claim
+  verb: involves
+  to: Claim party
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Claim party: claim_id
+- from: Claim
+  verb: is paid by
+  to: Claim payment
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Claim payment: claim_id
+- from: Claim
+  verb: gets back
+  to: Recovery
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Recovery: claim_id
+- from: Claim
+  verb: is priced by
+  to: Repair estimate
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Repair estimate: ClaimId
+- from: Claim
+  verb: is scored by
+  to: Fraud score
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Fraud score: claim_id
+- from: Claim
+  verb: is examined in
+  to: Investigation
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Investigation: claim_id
+- from: Claim
+  verb: is shared through
+  to: Reinsurance recovery
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Reinsurance recovery: claim_id
+- from: Trip
+  verb: includes
+  to: Driving event
+  cardinality: one_to_many
+  x-columns:
+    Trip: trip_id
+    Driving event: trip_id
+- from: Claim
+  verb: is discussed in
+  to: Customer contact
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Customer contact: claim_id
+- from: Claim
+  verb: is settled by
+  to: Claim decision
+  cardinality: one_to_one
+  x-columns:
+    Claim: claim_id
+    Claim decision: claim_id
+- from: Claim
+  verb: is worked on in
+  to: Supplier job
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Supplier job: claim_id
+- from: Supplier
+  verb: carries out
+  to: Supplier job
+  cardinality: one_to_many
+  x-columns:
+    Supplier: supplier_id
+    Supplier job: supplier_id
+- from: Supplier job
+  verb: is charged on
+  to: Supplier invoice
+  cardinality: one_to_many
+  x-columns:
+    Supplier job: job_id
+    Supplier invoice: job_id
+- from: Claim
+  verb: needs
+  to: Hire vehicle
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Hire vehicle: claim_id
+
+concepts:
+  Claim:
+    definition: A loss reported on a policy.
+    identifier: claim_id
+  Claim party:
+    definition: A person involved in a claim, such as a driver or witness.
+    identifier: party_id
+  Claim payment:
+    definition: Money paid out on a claim.
+    identifier: payment_id
+  Recovery:
+    definition: Money that came back on a claim, from another insurer, from salvage or as the excess.
+    identifier: recovery_id
+    not_to_be_confused_with: Reinsurance recovery, which comes from a reinsurer under a treaty.
+  Repair estimate:
+    definition: A garage's price to repair a vehicle.
+    identifier: EstimateId
+  Trip:
+    definition: One journey recorded by an in-car device.
+    identifier: trip_id
+  Driving event:
+    definition: Harsh braking, speeding or phone use during a trip.
+    identifier: event_id
+  Claim decision:
+    definition: Whether a claim was accepted, accepted in part, declined or withdrawn, and why.
+    identifier: claim_id
+    not_to_be_confused_with: Claim status, which only says open, closed or reopened.
+  Supplier:
+    definition: An approved garage, drying firm, builder or replacement service.
+    identifier: supplier_id
+  Supplier job:
+    definition: Work given to a supplier on a claim.
+    identifier: job_id
+  Supplier invoice:
+    definition: What a supplier charged for a job.
+    identifier: invoice_id
+  Hire vehicle:
+    definition: A courtesy car or credit hire vehicle used while a repair is under way.
+    identifier: hire_id

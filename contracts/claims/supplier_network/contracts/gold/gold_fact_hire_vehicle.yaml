@@ -1,0 +1,100 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: supplier_performance
+  data_product_output: gold_fact_hire_vehicle
+  title: Gold — Fact Hire Vehicle
+  target_layer: gold
+  description: 'grain: one row per replacement vehicle. Days on hire, the cost, and the days it ran on after the repair was
+    finished. Two days are allowed for the handover.'
+  table_name: '{gold_layer}_fact_hire_vehicle'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: hire_id
+    type: string
+    required: true
+    description: Hire.
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: hire_type
+    type: string
+    required: false
+    description: Courtesy car or credit hire.
+  - name: started_on
+    type: date
+    required: true
+    description: First day.
+  - name: ended_on
+    type: date
+    required: false
+    description: Last day.
+  - name: repair_completed_on
+    type: date
+    required: false
+    description: Day the repair finished.
+  - name: days_on_hire
+    type: integer
+    required: false
+    description: Days on hire.
+  - name: hire_cost
+    type: decimal(18,2)
+    required: false
+    description: Days at the daily rate, GBP.
+  - name: days_after_repair
+    type: integer
+    required: false
+    description: Days on hire after the repair was finished.
+  - name: avoidable_cost
+    type: decimal(18,2)
+    required: false
+    description: Cost of the days past the two allowed, GBP.
+  - name: hire_result
+    type: string
+    required: true
+    description: Outcome.
+primary_key:
+- hire_id
+quality:
+  row_rules:
+  - name: hire_result_accepted
+    sql: hire_result IN ('on_hire', 'ended_with_repair', 'ran_on')
+    category: validity
+    description: hire_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT h.hire_id, h.claim_id, h.hire_type, h.started_on, h.ended_on, h.repair_completed_on, h.days_on_hire,
+      CAST(h.days_on_hire * h.daily_rate AS DECIMAL(18, 2)) AS hire_cost, h.days_after AS days_after_repair,
+      CAST(CASE WHEN h.days_after > 2 THEN (h.days_after - 2) * h.daily_rate ELSE 0 END AS DECIMAL(18, 2)) AS avoidable_cost,
+      CASE WHEN h.ended_on IS NULL THEN 'on_hire' WHEN h.days_after > 2 THEN 'ran_on' ELSE 'ended_with_repair' END AS hire_result
+    FROM (SELECT s.hire_id, s.claim_id, s.hire_type, s.daily_rate, s.started_on, s.ended_on, j.completed_on AS repair_completed_on,
+            DATEDIFF(DAY, s.started_on, s.ended_on) + 1 AS days_on_hire, DATEDIFF(DAY, j.completed_on, s.ended_on) AS days_after
+          FROM source s
+          LEFT JOIN (SELECT claim_id, MAX(completed_on) AS completed_on FROM silver_supplier_network_supplier_job GROUP BY claim_id) j
+            ON j.claim_id = s.claim_id) h
+links:
+- name: silver_supplier_network_supplier_job
+  type: table
+  path: table:{silver_root}.{silver_layer}_supplier_network_supplier_job
+metrics:
+- name: Avoidable hire cost
+  aggregation: sum
+  expr: avoidable_cost
+  unit: GBP
+  date_column: started_on
+  description: Hire paid for after the repair was finished.
+dataset: gold_fact_hire_vehicle
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_supplier_network_hire_vehicle
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

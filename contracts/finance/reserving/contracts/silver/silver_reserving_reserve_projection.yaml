@@ -1,0 +1,105 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Reserving Reserve Projection
+  target_layer: silver
+  description: One row per reserve projection. The actuaries' estimate of the final cost of claims, by line and month of loss,
+    made each month end, with the paid claims their data extract held.
+  table_name: '{silver_layer}_reserving_reserve_projection'
+  system: reserving
+  domain: finance
+model:
+  fields:
+  - name: valued_on
+    type: date
+    required: true
+    description: Month end the estimate was made for.
+  - name: line
+    type: string
+    required: true
+    description: Line of business.
+  - name: loss_month
+    type: date
+    required: true
+    description: First day of the month the losses happened in.
+  - name: paid_in_extract
+    type: decimal(18,2)
+    required: true
+    description: Claims paid in the data the actuaries used, GBP.
+  - name: final_cost
+    type: decimal(18,2)
+    required: true
+    description: Estimated final cost, GBP.
+  - name: method
+    type: string
+    required: true
+    description: How it was estimated.
+primary_key:
+- valued_on
+- line
+- loss_month
+quality:
+  row_rules:
+  - name: valued_on_not_null
+    sql: valued_on IS NOT NULL
+    category: completeness
+    description: valued_on is always present (never null).
+  - name: line_not_null
+    sql: line IS NOT NULL
+    category: completeness
+    description: line is always present (never null).
+  - name: line_accepted
+    sql: line IN ('motor', 'home')
+    category: validity
+    description: line is one of the known values.
+  - name: loss_month_not_null
+    sql: loss_month IS NOT NULL
+    category: completeness
+    description: loss_month is always present (never null).
+  - name: paid_in_extract_not_null
+    sql: paid_in_extract IS NOT NULL
+    category: completeness
+    description: paid_in_extract is always present (never null).
+  - name: paid_in_extract_in_range
+    sql: paid_in_extract >= 0
+    category: validity
+    description: paid_in_extract is at least 0.
+  - name: final_cost_not_null
+    sql: final_cost IS NOT NULL
+    category: completeness
+    description: final_cost is always present (never null).
+  - name: final_cost_in_range
+    sql: final_cost >= 0
+    category: validity
+    description: final_cost is at least 0.
+  - name: method_not_null
+    sql: method IS NOT NULL
+    category: completeness
+    description: method is always present (never null).
+  - name: method_accepted
+    sql: method IN ('chain_ladder', 'expected_loss_ratio')
+    category: validity
+    description: method is one of the known values.
+transformations:
+- deduplicate:
+    by:
+    - valued_on
+    - line
+    - loss_month
+    sort_by:
+    - valued_on
+    order: desc
+dataset: silver_reserving_reserve_projection
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_reserving_reserve_projection
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: reserving evidence 7 years.'

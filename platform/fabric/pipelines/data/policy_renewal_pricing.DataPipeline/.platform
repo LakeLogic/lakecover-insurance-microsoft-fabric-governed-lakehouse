@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_policy_renewal_pricing"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4f5f352c-e92a-577e-a873-d55665d9138a"
+  }
+}

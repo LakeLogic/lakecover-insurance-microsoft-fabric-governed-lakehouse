@@ -1,0 +1,112 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Supplier Network Supplier Job
+  target_layer: silver
+  description: One row per supplier job, its latest version. Work given to a supplier on a claim, one row per change.
+  table_name: '{silver_layer}_supplier_network_supplier_job'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: job_id
+    type: string
+    required: true
+    description: Job (JOB-nnnnnn).
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: supplier_id
+    type: string
+    required: true
+    description: Supplier.
+  - name: authorised_amount
+    type: decimal(18,2)
+    required: true
+    description: Cost agreed before work began, GBP.
+  - name: instructed_on
+    type: date
+    required: true
+    description: Day given to the supplier.
+  - name: started_on
+    type: date
+    required: false
+    description: Day work began. Empty until it does.
+  - name: completed_on
+    type: date
+    required: false
+    description: Day finished. Empty until it is.
+  - name: status
+    type: string
+    required: true
+    description: State of the job.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- job_id
+quality:
+  row_rules:
+  - name: job_id_not_null
+    sql: job_id IS NOT NULL
+    category: completeness
+    description: job_id is always present (never null).
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+  - name: supplier_id_not_null
+    sql: supplier_id IS NOT NULL
+    category: completeness
+    description: supplier_id is always present (never null).
+  - name: authorised_amount_not_null
+    sql: authorised_amount IS NOT NULL
+    category: completeness
+    description: authorised_amount is always present (never null).
+  - name: authorised_amount_in_range
+    sql: authorised_amount >= 0
+    category: validity
+    description: authorised_amount is at least 0.
+  - name: instructed_on_not_null
+    sql: instructed_on IS NOT NULL
+    category: completeness
+    description: instructed_on is always present (never null).
+  - name: status_not_null
+    sql: status IS NOT NULL
+    category: completeness
+    description: status is always present (never null).
+  - name: status_accepted
+    sql: status IN ('instructed', 'started', 'completed')
+    category: validity
+    description: status is one of the known values.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+  - name: work_in_order
+    sql: (started_on IS NULL OR started_on >= instructed_on) AND (completed_on IS NULL OR completed_on >= started_on)
+    category: consistency
+    description: A job is instructed, then started, then finished.
+transformations:
+- deduplicate:
+    by:
+    - job_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_supplier_network_supplier_job
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_supplier_network_supplier_job
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: claims 7 years after closure.'

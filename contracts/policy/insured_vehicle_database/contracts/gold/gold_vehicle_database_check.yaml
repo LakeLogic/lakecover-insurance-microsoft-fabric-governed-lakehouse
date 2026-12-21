@@ -1,0 +1,103 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: vehicle_database_check
+  data_product_output: gold_vehicle_database_check
+  title: Gold — Vehicle Database Check
+  target_layer: gold
+  description: 'grain: one row per insured vehicle record. Whether the national database shows the same cover, and how many
+    days it took to get there. The target is seven days from the first day of cover. A driver whose vehicle is missing can
+    be stopped although the cover is real.'
+  table_name: '{gold_layer}_vehicle_database_check'
+  system: insured_vehicle_database
+  domain: policy
+model:
+  fields:
+  - name: vehicle_id
+    type: string
+    required: true
+    description: Insured vehicle record.
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy.
+  - name: cover_from
+    type: date
+    required: true
+    description: First day of cover in the policy system.
+  - name: cover_to
+    type: date
+    required: false
+    description: Last day of cover in the policy system.
+  - name: database_cover_to
+    type: date
+    required: false
+    description: Last day of cover the database shows.
+  - name: first_accepted_on
+    type: date
+    required: false
+    description: Day the database first accepted the vehicle.
+  - name: days_to_load
+    type: integer
+    required: false
+    description: Days from the first day of cover to acceptance. Zero when accepted before cover began, empty when never accepted.
+  - name: rejections
+    type: long
+    required: false
+    description: Times the database rejected the record.
+  - name: database_result
+    type: string
+    required: true
+    description: What a roadside check would find.
+primary_key:
+- vehicle_id
+quality:
+  row_rules:
+  - name: database_result_accepted
+    sql: database_result IN ('correct', 'late', 'missing', 'still_shown')
+    category: validity
+    description: database_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT v.vehicle_id, v.policy_id, v.valid_from AS cover_from, v.valid_to AS cover_to, l.cover_to AS database_cover_to, a.first_accepted_on,
+      CASE WHEN a.first_accepted_on <= v.valid_from THEN 0 ELSE DATEDIFF(DAY, v.valid_from, a.first_accepted_on) END AS days_to_load,
+      COALESCE(a.rejections, 0) AS rejections,
+      CASE WHEN a.first_accepted_on IS NULL THEN 'missing'
+           WHEN l.cover_to > v.valid_to AND v.valid_to < m.today THEN 'still_shown'
+           WHEN DATEDIFF(DAY, v.valid_from, a.first_accepted_on) > 7 THEN 'late' ELSE 'correct' END AS database_result
+    FROM source v
+    LEFT JOIN (SELECT vehicle_id, MIN(CASE WHEN answer = 'accepted' THEN CAST(submitted_at AS DATE) END) AS first_accepted_on,
+                 SUM(CASE WHEN answer = 'rejected' THEN 1 ELSE 0 END) AS rejections
+               FROM silver_insured_vehicle_database_vehicle_submission GROUP BY vehicle_id) a ON a.vehicle_id = v.vehicle_id
+    LEFT JOIN (SELECT vehicle_id, cover_to, ROW_NUMBER() OVER (PARTITION BY vehicle_id ORDER BY submitted_at DESC, submission_id DESC) AS rn
+               FROM silver_insured_vehicle_database_vehicle_submission WHERE answer = 'accepted') l ON l.vehicle_id = v.vehicle_id AND l.rn = 1
+    CROSS JOIN (SELECT MAX(CAST(submitted_at AS DATE)) AS today FROM silver_insured_vehicle_database_vehicle_submission) m
+links:
+- name: silver_insured_vehicle_database_vehicle_submission
+  type: table
+  path: table:{silver_root}.{silver_layer}_insured_vehicle_database_vehicle_submission
+metrics:
+- name: Vehicles missing from the database
+  aggregation: count
+  expr: vehicle_id
+  filter: database_result = 'missing'
+  date_column: cover_from
+  description: Insured vehicles the national database never accepted.
+- name: Loaded within seven days
+  expression: SUM(CASE WHEN days_to_load <= 7 THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(vehicle_id), 0)
+  additivity: non_additive
+  format: 0.0%
+  date_column: cover_from
+  description: Share of insured vehicles the database accepted within seven days of cover starting.
+dataset: gold_vehicle_database_check
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_policy_admin_insured_vehicle
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

@@ -1,0 +1,97 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Instalments Instalment
+  target_layer: silver
+  description: One row per instalment, its latest version. Each direct debit asked for, and whether it was collected. Sent
+    again when a failed payment is collected later.
+  table_name: '{silver_layer}_instalments_instalment'
+  system: instalments
+  domain: finance
+model:
+  fields:
+  - name: instalment_id
+    type: string
+    required: true
+    description: Payment (PLN-nnnnnn-nn).
+  - name: plan_id
+    type: string
+    required: true
+    description: Plan.
+  - name: due_on
+    type: date
+    required: true
+    description: Day due.
+  - name: amount
+    type: decimal(18,2)
+    required: true
+    description: Amount, GBP.
+  - name: status
+    type: string
+    required: true
+    description: Outcome.
+  - name: fail_reason
+    type: string
+    required: false
+    description: The bank's reason for a failure.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- instalment_id
+quality:
+  row_rules:
+  - name: instalment_id_not_null
+    sql: instalment_id IS NOT NULL
+    category: completeness
+    description: instalment_id is always present (never null).
+  - name: plan_id_not_null
+    sql: plan_id IS NOT NULL
+    category: completeness
+    description: plan_id is always present (never null).
+  - name: due_on_not_null
+    sql: due_on IS NOT NULL
+    category: completeness
+    description: due_on is always present (never null).
+  - name: amount_not_null
+    sql: amount IS NOT NULL
+    category: completeness
+    description: amount is always present (never null).
+  - name: amount_in_range
+    sql: amount >= 0
+    category: validity
+    description: amount is at least 0.
+  - name: status_not_null
+    sql: status IS NOT NULL
+    category: completeness
+    description: status is always present (never null).
+  - name: status_accepted
+    sql: status IN ('collected', 'failed')
+    category: validity
+    description: status is one of the known values.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - instalment_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_instalments_instalment
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_instalments_instalment
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: payment records 7 years.'

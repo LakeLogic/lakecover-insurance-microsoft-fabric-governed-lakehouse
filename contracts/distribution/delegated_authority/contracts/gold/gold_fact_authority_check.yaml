@@ -1,0 +1,94 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: broker_oversight
+  data_product_output: gold_fact_authority_check
+  title: Gold — Fact Authority Check
+  target_layer: gold
+  description: 'grain: one row per policy a broker sold. Whether the broker had authority to agree it: an agreement for that
+    line, in force on the first day of cover, and a risk no larger than the agreement allows.'
+  table_name: '{gold_layer}_fact_authority_check'
+  system: delegated_authority
+  domain: distribution
+model:
+  fields:
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy.
+  - name: broker_id
+    type: string
+    required: true
+    description: Broker.
+  - name: line
+    type: string
+    required: false
+    description: Line of business.
+  - name: inception_date
+    type: date
+    required: true
+    description: First day of cover.
+  - name: fire_sum_insured
+    type: decimal(18,2)
+    required: false
+    description: Fire sum insured on the first version, GBP.
+  - name: largest_risk
+    type: decimal(18,2)
+    required: false
+    description: Largest the broker may agree, GBP.
+  - name: agreement_id
+    type: string
+    required: false
+    description: Agreement in force that day. Empty when there was none.
+  - name: authority_result
+    type: string
+    required: true
+    description: Outcome.
+primary_key:
+- policy_id
+quality:
+  row_rules:
+  - name: authority_result_accepted
+    sql: authority_result IN ('within_authority', 'no_agreement', 'risk_too_large')
+    category: validity
+    description: authority_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.policy_id, s.broker_id, d.line, s.inception_date, c.sum_insured AS fire_sum_insured, a.largest_risk, a.agreement_id,
+      CASE WHEN a.agreement_id IS NULL THEN 'no_agreement' WHEN c.sum_insured > a.largest_risk THEN 'risk_too_large' ELSE 'within_authority' END AS authority_result
+    FROM source s
+    LEFT JOIN silver_policy_admin_product d ON d.product_code = s.product_code
+    LEFT JOIN (SELECT policy_id, MAX(sum_insured) AS sum_insured FROM silver_policy_admin_cover WHERE peril = 'fire' AND version_no = 1 GROUP BY policy_id) c
+      ON c.policy_id = s.policy_id
+    LEFT JOIN silver_delegated_authority_binding_agreement a ON a.broker_id = s.broker_id AND a.line = d.line
+      AND s.inception_date BETWEEN a.starts_on AND a.ends_on
+    WHERE s.broker_id IS NOT NULL AND s.broker_id <> ''
+links:
+- name: silver_policy_admin_product
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+- name: silver_policy_admin_cover
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_cover
+- name: silver_delegated_authority_binding_agreement
+  type: table
+  path: table:{silver_root}.{silver_layer}_delegated_authority_binding_agreement
+metrics:
+- name: Policies sold outside authority
+  aggregation: count
+  expr: policy_id
+  filter: authority_result <> 'within_authority'
+  date_column: inception_date
+  description: Broker policies with no agreement in force or a risk above the limit.
+dataset: gold_fact_authority_check
+source:
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

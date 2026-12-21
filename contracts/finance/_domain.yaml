@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,136 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: underwriting_result
+  name: Underwriting Result
+  description: Earned premium less claims, commission and expenses, each month.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_underwriting_result_monthly
+    name: Gold — Fact Underwriting Result Monthly
+    kind: table
+- id: ledger_checks
+  name: Ledger Checks
+  description: Journals that balance, and days when ledger premium differs from the policy system.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_journal
+    name: Gold — Fact Journal
+    kind: table
+  - id: gold_fact_premium_reconciliation_daily
+    name: Gold — Fact Premium Reconciliation Daily
+    kind: table
+- id: regulator_return
+  name: Regulator Return
+  description: The monthly return of premium, reinsurance, claims and expenses.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_regulator_solvency_return
+    name: Gold — Regulator Solvency Return
+    kind: table
+- id: monthly_payments
+  name: Monthly Payments
+  description: What was collected and missed on each payment plan, and whether help came before cover was stopped.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_instalment_plan
+    name: Gold — Fact Instalment Plan
+    kind: table
+- id: reserving
+  name: Reserving
+  description: The claims triangle, and whether the actuaries' extract agrees with the claims system.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_claims_triangle
+    name: Gold — Claims Triangle
+    kind: table
+  - id: gold_reserving_data_check
+    name: Gold — Reserving Data Check
+    kind: table
+- id: reinsurance_control
+  name: Reinsurance Control
+  description: Money reinsurers owe that was never claimed, and homes passed to the flood scheme that do not qualify.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_reinsurance_recovery_check
+    name: Gold — Reinsurance Recovery Check
+    kind: table
+  - id: gold_flood_cession_check
+    name: Gold — Flood Cession Check
+    kind: table
+
+relationships:
+- from: Reinsurance treaty
+  verb: is paid
+  to: Ceded premium
+  cardinality: one_to_many
+  x-columns:
+    Reinsurance treaty: treaty_id
+    Ceded premium: treaty_id
+- from: Reinsurance treaty
+  verb: returns
+  to: Reinsurance recovery
+  cardinality: one_to_many
+  x-columns:
+    Reinsurance treaty: treaty_id
+    Reinsurance recovery: treaty_id
+- from: Ledger account
+  verb: collects
+  to: Journal line
+  cardinality: one_to_many
+  x-columns:
+    Ledger account: gl_account_code
+    Journal line: gl_account_code
+- from: Payment plan
+  verb: is collected in
+  to: Instalment
+  cardinality: one_to_many
+  x-columns:
+    Payment plan: plan_id
+    Instalment: plan_id
+- from: Payment plan
+  verb: is chased by
+  to: Payment message
+  cardinality: one_to_many
+  x-columns:
+    Payment plan: plan_id
+    Payment message: plan_id
+
+concepts:
+  Ledger account:
+    definition: A line in the chart of accounts.
+    identifier: gl_account_code
+    also_called:
+    - Gl account
+  Journal line:
+    definition: One debit or credit in the ledger.
+    identifier: journal_id
+    also_called:
+    - Journal entry
+  Reinsurance treaty:
+    definition: An agreement that passes part of the risk to another insurer.
+    identifier: treaty_id
+    also_called:
+    - Treaty
+  Ceded premium:
+    definition: Premium passed to a reinsurer for one quarter.
+    identifier: cession_id
+  Reinsurance recovery:
+    definition: Claim money paid back by a reinsurer.
+    identifier: ri_recovery_id
+  Payment plan:
+    definition: An agreement to pay the yearly premium in instalments, with its charge and rate.
+    identifier: plan_id
+    also_called:
+    - Premium finance agreement
+  Instalment:
+    definition: One direct debit due on a payment plan.
+    identifier: instalment_id
+  Payment message:
+    definition: A reminder, an offer of help or a cancellation notice about a missed payment.
+    identifier: contact_id
+  Flood cession:
+    definition: A home passed to the national flood reinsurance scheme.
+    identifier: cession_ref

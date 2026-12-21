@@ -39,6 +39,6 @@ primary_key:
 - consent_id
 dataset: bronze_crm_consent
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: PII
-retention:
-  subject_identifier: policyholder_id

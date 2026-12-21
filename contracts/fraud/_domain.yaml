@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,11 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+concepts:
+  Fraud score:
+    definition: How likely a claim is to be fraudulent, scored when reported and at each update.
+    identifier: score_id
+  Investigation:
+    definition: An investigator's report on a claim.
+    identifier: file_path

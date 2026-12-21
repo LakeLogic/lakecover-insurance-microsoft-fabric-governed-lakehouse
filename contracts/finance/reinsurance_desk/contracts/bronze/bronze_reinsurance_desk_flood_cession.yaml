@@ -1,0 +1,40 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Reinsurance Desk Flood Cession
+  target_layer: bronze
+  description: Home policies passed to the national flood reinsurance scheme, which takes the flood part of older homes at
+    a fixed price.
+  table_name: '{bronze_layer}_reinsurance_desk_flood_cession'
+  domain: finance
+  system: reinsurance_desk
+model:
+  fields:
+  - name: cession_ref
+    type: string
+    description: Cession (FLD-nnnnnn).
+  - name: policy_id
+    type: string
+    description: Home policy.
+  - name: council_tax_band
+    type: string
+    description: Band that sets the price.
+  - name: ceded_premium
+    type: decimal(18,2)
+    description: Paid to the scheme, GBP.
+  - name: ceded_on
+    type: date
+    description: Day ceded.
+source:
+  type: landing
+  path: '{landing_root}/flood_cession'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- cession_ref
+dataset: bronze_reinsurance_desk_flood_cession
+compliance:
+  sensitivity: Confidential

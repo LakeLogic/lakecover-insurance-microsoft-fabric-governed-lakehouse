@@ -1,0 +1,48 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Delegated Authority Binding Agreement
+  target_layer: bronze
+  description: What each broker may agree on our behalf, by line, with the largest single risk and the most premium they may
+    write. The whole list, sent daily.
+  table_name: '{bronze_layer}_delegated_authority_binding_agreement'
+  domain: distribution
+  system: delegated_authority
+model:
+  fields:
+  - name: agreement_id
+    type: string
+    description: Agreement (BND-nnn).
+  - name: broker_id
+    type: string
+    description: Broker.
+  - name: line
+    type: string
+    description: Line of business.
+  - name: largest_risk
+    type: decimal(18,2)
+    description: Largest fire sum insured on one policy, GBP.
+  - name: premium_limit
+    type: decimal(18,2)
+    description: Most premium under the agreement, GBP.
+  - name: starts_on
+    type: date
+    description: First day.
+  - name: ends_on
+    type: date
+    description: Last day.
+  - name: updated_at
+    type: timestamp
+    description: When the list was sent.
+source:
+  type: landing
+  path: '{landing_root}/binding_agreement'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: full
+primary_key:
+- agreement_id
+dataset: bronze_delegated_authority_binding_agreement
+compliance:
+  sensitivity: Confidential

@@ -1,0 +1,39 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Supplier Network Supplier Invoice
+  target_layer: bronze
+  description: Invoices from suppliers.
+  table_name: '{bronze_layer}_supplier_network_supplier_invoice'
+  domain: claims
+  system: supplier_network
+model:
+  fields:
+  - name: invoice_id
+    type: string
+    description: Invoice number.
+  - name: job_id
+    type: string
+    description: Job.
+  - name: supplier_id
+    type: string
+    description: Supplier.
+  - name: amount
+    type: decimal(18,2)
+    description: Amount, GBP.
+  - name: invoiced_on
+    type: date
+    description: Invoice day.
+source:
+  type: landing
+  path: '{landing_root}/supplier_invoice'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- invoice_id
+dataset: bronze_supplier_network_supplier_invoice
+compliance:
+  sensitivity: Internal

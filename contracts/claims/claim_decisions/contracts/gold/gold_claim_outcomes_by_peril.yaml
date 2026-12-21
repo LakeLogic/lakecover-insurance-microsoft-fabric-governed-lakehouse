@@ -1,0 +1,84 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: claim_outcomes
+  data_product_output: gold_claim_outcomes_by_peril
+  title: Gold — Claim Outcomes By Peril
+  target_layer: gold
+  description: 'grain: one row per product and peril. Claims decided, accepted, turned down and withdrawn, and the average
+    agreed. Product averages hide the peril where customers are turned away, so this shows each one.'
+  table_name: '{gold_layer}_claim_outcomes_by_peril'
+  system: claim_decisions
+  domain: claims
+model:
+  fields:
+  - name: product_code
+    type: string
+    required: true
+    description: Product.
+  - name: peril
+    type: string
+    required: true
+    description: What happened.
+  - name: decided
+    type: long
+    required: false
+    description: Claims decided.
+  - name: accepted
+    type: long
+    required: false
+    description: Accepted in full or in part.
+  - name: declined
+    type: long
+    required: false
+    description: Turned down.
+  - name: withdrawn
+    type: long
+    required: false
+    description: Customer walked away.
+  - name: agreed_total
+    type: decimal(18,2)
+    required: false
+    description: Agreed, GBP.
+  - name: average_agreed
+    type: decimal(18,2)
+    required: false
+    description: Average agreed on accepted claims, GBP.
+  - name: acceptance_rate
+    type: decimal(6,4)
+    required: false
+    description: Accepted over decided.
+  - name: decided_by_outsourced
+    type: long
+    required: false
+    description: Decided by an outsourced handler.
+primary_key:
+- product_code
+- peril
+transformations:
+- phase: pre
+  sql: |-
+    SELECT product_code, peril, COUNT(*) AS decided, SUM(CASE WHEN decision IN ('accepted', 'partly_accepted') THEN 1 ELSE 0 END) AS accepted,
+      SUM(CASE WHEN decision = 'declined' THEN 1 ELSE 0 END) AS declined, SUM(CASE WHEN decision = 'withdrawn' THEN 1 ELSE 0 END) AS withdrawn,
+      CAST(SUM(agreed_amount) AS DECIMAL(18, 2)) AS agreed_total,
+      CAST(SUM(CAST(agreed_amount AS DOUBLE)) / NULLIF(SUM(CASE WHEN decision IN ('accepted', 'partly_accepted') THEN 1 ELSE 0 END), 0) AS DECIMAL(18, 2)) AS average_agreed,
+      CAST(CAST(SUM(CASE WHEN decision IN ('accepted', 'partly_accepted') THEN 1 ELSE 0 END) AS DOUBLE) / COUNT(*) AS DECIMAL(6, 4)) AS acceptance_rate,
+      SUM(CASE WHEN decided_by = 'outsourced_handler' THEN 1 ELSE 0 END) AS decided_by_outsourced
+    FROM source WHERE product_code IS NOT NULL AND peril IS NOT NULL GROUP BY product_code, peril
+metrics:
+- name: Claims acceptance rate
+  expression: SUM(accepted) * 1.0 / NULLIF(SUM(decided), 0)
+  additivity: non_additive
+  format: 0.0%
+  description: Claims accepted in full or in part over claims decided.
+dataset: gold_claim_outcomes_by_peril
+source:
+  type: table
+  path: table:{gold_root}.{gold_layer}_fact_claim_decision
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

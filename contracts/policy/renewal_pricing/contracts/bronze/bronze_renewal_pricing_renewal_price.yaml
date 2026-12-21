@@ -1,0 +1,46 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Renewal Pricing Renewal Price
+  target_layer: bronze
+  description: The pricing engine's answer for each renewal invitation, with the price the same customer would get as new
+    business through the same channel that day.
+  table_name: '{bronze_layer}_renewal_pricing_renewal_price'
+  domain: policy
+  system: renewal_pricing
+model:
+  fields:
+  - name: renewal_id
+    type: string
+    description: Renewal invitation.
+  - name: policy_id
+    type: string
+    description: Expiring policy.
+  - name: channel
+    type: string
+    description: Channel the customer first bought through.
+  - name: years_held
+    type: integer
+    description: Full years with the company.
+  - name: renewal_price
+    type: decimal(18,2)
+    description: Yearly price invited, GBP.
+  - name: new_business_price
+    type: decimal(18,2)
+    description: Equivalent new business price, GBP.
+  - name: priced_at
+    type: timestamp
+    description: When priced.
+source:
+  type: landing
+  path: '{landing_root}/renewal_price'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- renewal_id
+dataset: bronze_renewal_pricing_renewal_price
+compliance:
+  sensitivity: Internal

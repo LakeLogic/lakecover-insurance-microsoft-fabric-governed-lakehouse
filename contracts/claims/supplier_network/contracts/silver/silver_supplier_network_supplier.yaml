@@ -1,0 +1,85 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Supplier Network Supplier
+  target_layer: silver
+  description: One row per supplier. Approved garages, drying firms, builders and replacement suppliers, with the days each
+    has to finish a job. The whole list, sent daily.
+  table_name: '{silver_layer}_supplier_network_supplier'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: supplier_id
+    type: string
+    required: true
+    description: Supplier.
+  - name: supplier_name
+    type: string
+    required: true
+    description: Fictional name.
+  - name: trade
+    type: string
+    required: true
+    description: What they do.
+  - name: target_days
+    type: integer
+    required: true
+    description: Days allowed from instruction to finish.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the list was sent.
+primary_key:
+- supplier_id
+quality:
+  row_rules:
+  - name: supplier_id_not_null
+    sql: supplier_id IS NOT NULL
+    category: completeness
+    description: supplier_id is always present (never null).
+  - name: supplier_name_not_null
+    sql: supplier_name IS NOT NULL
+    category: completeness
+    description: supplier_name is always present (never null).
+  - name: trade_not_null
+    sql: trade IS NOT NULL
+    category: completeness
+    description: trade is always present (never null).
+  - name: trade_accepted
+    sql: trade IN ('vehicle_repair', 'drying', 'building', 'contents')
+    category: validity
+    description: trade is one of the known values.
+  - name: target_days_not_null
+    sql: target_days IS NOT NULL
+    category: completeness
+    description: target_days is always present (never null).
+  - name: target_days_in_range
+    sql: target_days BETWEEN 1 AND 365
+    category: validity
+    description: target_days is between 1 and 365.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - supplier_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_supplier_network_supplier
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_supplier_network_supplier
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P2Y
+    starts: record_created
+    basis: 'Demonstration policy: operational records 2 years.'

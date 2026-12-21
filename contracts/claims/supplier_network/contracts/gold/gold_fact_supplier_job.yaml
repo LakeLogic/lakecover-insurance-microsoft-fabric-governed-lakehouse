@@ -1,0 +1,138 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: supplier_performance
+  data_product_output: gold_fact_supplier_job
+  title: Gold — Fact Supplier Job
+  target_layer: gold
+  description: 'grain: one row per supplier job. Days from instruction to finish against the supplier''s target, and what
+    was invoiced against what was authorised. A job nobody has started after 14 days, and a job invoiced twice, are marked.'
+  table_name: '{gold_layer}_fact_supplier_job'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: job_id
+    type: string
+    required: true
+    description: Job.
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: supplier_id
+    type: string
+    required: true
+    description: Supplier.
+  - name: trade
+    type: string
+    required: false
+    description: What they do.
+  - name: peril
+    type: string
+    required: false
+    description: What happened.
+  - name: instructed_on
+    type: date
+    required: true
+    description: Day given to the supplier.
+  - name: started_on
+    type: date
+    required: false
+    description: Day work began.
+  - name: completed_on
+    type: date
+    required: false
+    description: Day finished.
+  - name: days_taken
+    type: integer
+    required: false
+    description: Days from instruction to finish.
+  - name: target_days
+    type: integer
+    required: false
+    description: Days allowed.
+  - name: job_result
+    type: string
+    required: true
+    description: Against the target.
+  - name: authorised_amount
+    type: decimal(18,2)
+    required: false
+    description: Agreed before work began, GBP.
+  - name: invoiced_amount
+    type: decimal(18,2)
+    required: false
+    description: Invoiced, GBP.
+  - name: invoices
+    type: long
+    required: false
+    description: Invoices received.
+  - name: invoice_result
+    type: string
+    required: true
+    description: Invoice against authority.
+primary_key:
+- job_id
+quality:
+  row_rules:
+  - name: job_result_accepted
+    sql: job_result IN ('on_time', 'late', 'open', 'open_overdue', 'not_started')
+    category: validity
+    description: job_result is one of the known values.
+  - name: invoice_result_accepted
+    sql: invoice_result IN ('not_invoiced', 'within_authority', 'over_authority', 'invoiced_twice')
+    category: validity
+    description: invoice_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.job_id, s.claim_id, s.supplier_id, u.trade, c.peril, s.instructed_on, s.started_on, s.completed_on,
+      DATEDIFF(DAY, s.instructed_on, s.completed_on) AS days_taken, u.target_days,
+      CASE WHEN s.completed_on IS NOT NULL AND DATEDIFF(DAY, s.instructed_on, s.completed_on) <= u.target_days THEN 'on_time'
+           WHEN s.completed_on IS NOT NULL THEN 'late'
+           WHEN s.started_on IS NULL AND DATEDIFF(DAY, s.instructed_on, m.today) > 14 THEN 'not_started'
+           WHEN DATEDIFF(DAY, s.instructed_on, m.today) > u.target_days THEN 'open_overdue' ELSE 'open' END AS job_result,
+      s.authorised_amount, CAST(i.amount AS DECIMAL(18, 2)) AS invoiced_amount, COALESCE(i.invoices, 0) AS invoices,
+      CASE WHEN i.job_id IS NULL THEN 'not_invoiced' WHEN i.invoices > 1 AND i.lowest = i.highest THEN 'invoiced_twice'
+           WHEN i.amount > s.authorised_amount THEN 'over_authority' ELSE 'within_authority' END AS invoice_result
+    FROM source s
+    LEFT JOIN silver_supplier_network_supplier u ON u.supplier_id = s.supplier_id
+    LEFT JOIN silver_claims_system_claim c ON c.claim_id = s.claim_id
+    LEFT JOIN (SELECT job_id, SUM(amount) AS amount, COUNT(*) AS invoices, MIN(amount) AS lowest, MAX(amount) AS highest
+               FROM silver_supplier_network_supplier_invoice GROUP BY job_id) i ON i.job_id = s.job_id
+    CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM silver_supplier_network_supplier) m
+links:
+- name: silver_supplier_network_supplier
+  type: table
+  path: table:{silver_root}.{silver_layer}_supplier_network_supplier
+- name: silver_supplier_network_supplier_invoice
+  type: table
+  path: table:{silver_root}.{silver_layer}_supplier_network_supplier_invoice
+- name: silver_claims_system_claim
+  type: table
+  path: table:{silver_root}.{silver_layer}_claims_system_claim
+metrics:
+- name: Jobs nobody has started
+  aggregation: count
+  expr: job_id
+  filter: job_result = 'not_started'
+  date_column: instructed_on
+  description: Jobs not started 14 days after they were given to a supplier.
+- name: Jobs invoiced twice
+  aggregation: count
+  expr: job_id
+  filter: invoice_result = 'invoiced_twice'
+  date_column: instructed_on
+  description: Jobs with the same amount invoiced more than once.
+dataset: gold_fact_supplier_job
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_supplier_network_supplier_job
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

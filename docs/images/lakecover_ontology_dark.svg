@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1194 1063" width="1194" height="1063" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1194" height="1063" fill="#0D1117"/>
+<line x1="416" y1="818" x2="193" y2="862" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="416" y1="818" x2="268" y2="663" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="416" y1="818" x2="542" y2="547" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="268" y1="663" x2="542" y2="547" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="693" y1="687" x2="542" y2="547" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="405" y2="412" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="604" y2="815" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="523" y2="722" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="463" y2="296" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="555" y2="388" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="654" y1="983" x2="604" y2="815" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="726" y2="446" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="910" y2="473" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="834" y2="215" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="634" y2="268" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="855" y2="334" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="717" y2="176" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="971" y2="368" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="335" y2="540" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="261" y1="420" x2="542" y2="547" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="261" y1="420" x2="82" y2="489" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="261" y1="420" x2="247" y2="187" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="463" y1="296" x2="247" y2="187" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="1110" y1="241" x2="971" y2="368" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="416" y1="818" x2="380" y2="977" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="837" y2="643" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="726" y1="446" x2="968" y2="583" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="1111" y1="692" x2="968" y2="583" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="261" y1="420" x2="125" y2="308" stroke="#4A5A66" stroke-width="1.5"/>
+<line x1="542" y1="547" x2="403" y2="674" stroke="#4A5A66" stroke-width="1.5"/>
+<circle cx="416" cy="818" r="62" fill="#0D1117"/><circle cx="416" cy="818" r="62" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-width="2"/>
+<text x="416" y="814" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Policyholder</text>
+<text x="416" y="832" font-size="10.5" fill="#9AA8B2" text-anchor="middle">10 contracts</text>
+<circle cx="193" cy="862" r="47" fill="#0D1117"/><circle cx="193" cy="862" r="47" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-width="2"/>
+<text x="193" y="858" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Complaint</text>
+<text x="193" y="873" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="380" cy="977" r="47" fill="#0D1117"/><circle cx="380" cy="977" r="47" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-width="2"/>
+<text x="380" y="966" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Support</text>
+<text x="380" y="981" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">need</text>
+<text x="380" y="996" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="693" cy="687" r="56" fill="#0D1117"/><circle cx="693" cy="687" r="56" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="693" y="683" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Product</text>
+<text x="693" y="701" font-size="10.5" fill="#9AA8B2" text-anchor="middle">5 contracts</text>
+<circle cx="268" cy="663" r="56" fill="#0D1117"/><circle cx="268" cy="663" r="56" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="268" y="659" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Quote</text>
+<text x="268" y="677" font-size="10.5" fill="#9AA8B2" text-anchor="middle">5 contracts</text>
+<circle cx="542" cy="547" r="71" fill="#0D1117"/><circle cx="542" cy="547" r="71" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="542" y="543" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Policy</text>
+<text x="542" y="561" font-size="10.5" fill="#9AA8B2" text-anchor="middle">20 contracts</text>
+<circle cx="405" cy="412" r="56" fill="#0D1117"/><circle cx="405" cy="412" r="56" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="405" y="399" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Policy</text>
+<text x="405" y="417" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">version</text>
+<text x="405" y="435" font-size="10.5" fill="#9AA8B2" text-anchor="middle">5 contracts</text>
+<circle cx="604" cy="815" r="50" fill="#0D1117"/><circle cx="604" cy="815" r="50" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="604" y="804" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Insured</text>
+<text x="604" y="819" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">vehicle</text>
+<text x="604" y="834" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<circle cx="523" cy="722" r="47" fill="#0D1117"/><circle cx="523" cy="722" r="47" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="523" y="710" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Insured</text>
+<text x="523" y="725" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">home</text>
+<text x="523" y="740" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="463" cy="296" r="47" fill="#0D1117"/><circle cx="463" cy="296" r="47" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="463" y="285" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Premium</text>
+<text x="463" y="300" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">movement</text>
+<text x="463" y="315" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="555" cy="388" r="50" fill="#0D1117"/><circle cx="555" cy="388" r="50" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="2"/>
+<text x="555" y="384" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Renewal</text>
+<text x="555" y="399" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<circle cx="726" cy="446" r="67" fill="#0D1117"/><circle cx="726" cy="446" r="67" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="726" y="442" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Claim</text>
+<text x="726" y="460" font-size="10.5" fill="#9AA8B2" text-anchor="middle">15 contracts</text>
+<circle cx="910" cy="473" r="47" fill="#0D1117"/><circle cx="910" cy="473" r="47" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="910" y="469" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Claim party</text>
+<text x="910" y="484" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="834" cy="215" r="47" fill="#0D1117"/><circle cx="834" cy="215" r="47" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="834" y="204" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Claim</text>
+<text x="834" y="219" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">payment</text>
+<text x="834" y="234" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="634" cy="268" r="47" fill="#0D1117"/><circle cx="634" cy="268" r="47" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="634" y="264" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Recovery</text>
+<text x="634" y="279" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="855" cy="334" r="47" fill="#0D1117"/><circle cx="855" cy="334" r="47" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="855" y="322" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Repair</text>
+<text x="855" y="337" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">estimate</text>
+<text x="855" y="352" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="335" cy="540" r="50" fill="#0D1117"/><circle cx="335" cy="540" r="50" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="335" y="536" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Trip</text>
+<text x="335" y="551" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<circle cx="837" cy="643" r="67" fill="#0D1117"/><circle cx="837" cy="643" r="67" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="837" y="630" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Claim</text>
+<text x="837" y="648" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">decision</text>
+<text x="837" y="666" font-size="10.5" fill="#9AA8B2" text-anchor="middle">15 contracts</text>
+<circle cx="1111" cy="692" r="52" fill="#0D1117"/><circle cx="1111" cy="692" r="52" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="1111" y="688" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Supplier</text>
+<text x="1111" y="703" font-size="10.5" fill="#9AA8B2" text-anchor="middle">3 contracts</text>
+<circle cx="968" cy="583" r="50" fill="#0D1117"/><circle cx="968" cy="583" r="50" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA" stroke-width="2"/>
+<text x="968" y="572" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Supplier</text>
+<text x="968" y="587" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">job</text>
+<text x="968" y="602" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<circle cx="261" cy="420" r="62" fill="#0D1117"/><circle cx="261" cy="420" r="62" fill="#F472B6" fill-opacity="0.16" stroke="#F472B6" stroke-width="2"/>
+<text x="261" y="416" font-size="15" font-weight="600" fill="#E8EEF0" text-anchor="middle">Broker</text>
+<text x="261" y="434" font-size="10.5" fill="#9AA8B2" text-anchor="middle">10 contracts</text>
+<circle cx="247" cy="187" r="47" fill="#0D1117"/><circle cx="247" cy="187" r="47" fill="#F472B6" fill-opacity="0.16" stroke="#F472B6" stroke-width="2"/>
+<text x="247" y="176" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Commission</text>
+<text x="247" y="191" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">line</text>
+<text x="247" y="206" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="82" cy="489" r="52" fill="#0D1117"/><circle cx="82" cy="489" r="52" fill="#F472B6" fill-opacity="0.16" stroke="#F472B6" stroke-width="2"/>
+<text x="82" y="478" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Broker</text>
+<text x="82" y="493" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">statement</text>
+<text x="82" y="508" font-size="10.5" fill="#9AA8B2" text-anchor="middle">3 contracts</text>
+<circle cx="125" cy="308" r="47" fill="#0D1117"/><circle cx="125" cy="308" r="47" fill="#F472B6" fill-opacity="0.16" stroke="#F472B6" stroke-width="2"/>
+<text x="125" y="296" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Binding</text>
+<text x="125" y="311" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">agreement</text>
+<text x="125" y="326" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="717" cy="176" r="50" fill="#0D1117"/><circle cx="717" cy="176" r="50" fill="#34D399" fill-opacity="0.16" stroke="#34D399" stroke-width="2"/>
+<text x="717" y="172" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Fraud score</text>
+<text x="717" y="187" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<circle cx="1110" cy="241" r="52" fill="#0D1117"/><circle cx="1110" cy="241" r="52" fill="#60A5FA" fill-opacity="0.16" stroke="#60A5FA" stroke-width="2"/>
+<text x="1110" y="229" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Reinsurance</text>
+<text x="1110" y="244" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">treaty</text>
+<text x="1110" y="259" font-size="10.5" fill="#9AA8B2" text-anchor="middle">3 contracts</text>
+<circle cx="971" cy="368" r="47" fill="#0D1117"/><circle cx="971" cy="368" r="47" fill="#60A5FA" fill-opacity="0.16" stroke="#60A5FA" stroke-width="2"/>
+<text x="971" y="357" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Reinsurance</text>
+<text x="971" y="372" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">recovery</text>
+<text x="971" y="387" font-size="10.5" fill="#9AA8B2" text-anchor="middle">1 contract</text>
+<circle cx="403" cy="674" r="52" fill="#0D1117"/><circle cx="403" cy="674" r="52" fill="#60A5FA" fill-opacity="0.16" stroke="#60A5FA" stroke-width="2"/>
+<text x="403" y="663" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Payment</text>
+<text x="403" y="678" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">plan</text>
+<text x="403" y="693" font-size="10.5" fill="#9AA8B2" text-anchor="middle">3 contracts</text>
+<circle cx="654" cy="983" r="50" fill="#0D1117"/><circle cx="654" cy="983" r="50" fill="#FDBA74" fill-opacity="0.16" stroke="#FDBA74" stroke-width="2"/>
+<text x="654" y="972" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">Vehicle</text>
+<text x="654" y="987" font-size="12.5" font-weight="600" fill="#E8EEF0" text-anchor="middle">model</text>
+<text x="654" y="1002" font-size="10.5" fill="#9AA8B2" text-anchor="middle">2 contracts</text>
+<rect x="243" y="833" width="108" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="297" y="846" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policyholder_id</text>
+<rect x="286" y="729" width="108" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="340" y="742" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policyholder_id</text>
+<rect x="448" y="623" width="108" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="502" y="636" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policyholder_id</text>
+<rect x="366" y="599" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="398" y="612" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">quote_id</text>
+<rect x="579" y="613" width="89" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="623" y="626" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">product_code</text>
+<rect x="433" y="465" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="468" y="478" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="534" y="655" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="569" y="668" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="496" y="637" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="531" y="650" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="476" y="438" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="510" y="451" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="515" y="448" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="549" y="461" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="565" y="890" width="127" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="629" y="903" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">vehicle_model_code</text>
+<rect x="601" y="486" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="636" y="499" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="797" y="452" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="828" y="465" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="742" y="335" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="774" y="348" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="644" y="339" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="675" y="352" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="770" y="374" width="57" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="798" y="387" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">ClaimId</text>
+<rect x="690" y="293" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="721" y="306" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="815" y="399" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="846" y="412" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="393" y="534" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="428" y="547" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<rect x="404" y="491" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="439" y="504" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">broker_id</text>
+<rect x="132" y="447" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="167" y="460" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">broker_id</text>
+<rect x="219" y="287" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="253" y="300" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">broker_id</text>
+<rect x="279" y="233" width="153" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="355" y="246" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">premium_transaction_id</text>
+<rect x="1004" y="297" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="1039" y="310" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">treaty_id</text>
+<rect x="342" y="896" width="108" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="396" y="909" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policyholder_id</text>
+<rect x="750" y="535" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="782" y="548" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="799" y="496" width="63" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="830" y="509" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">claim_id</text>
+<rect x="998" y="628" width="82" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="1039" y="641" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">supplier_id</text>
+<rect x="152" y="350" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="187" y="363" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">broker_id</text>
+<rect x="430" y="608" width="70" height="18" rx="3" fill="#0D1117" stroke="#4A5A66"/><text x="465" y="621" font-size="10.5" font-family="Consolas, monospace" fill="#3FC3DA" text-anchor="middle">policy_id</text>
+<text x="24" y="28" font-size="13" font-weight="600" fill="#E8EEF0">Owning domain</text>
+<circle cx="31" cy="48" r="6" fill="#22D3EE" fill-opacity=".3" stroke="#22D3EE" stroke-width="2"/><text x="43" y="52" font-size="12.5" fill="#9AA8B2">Customer</text>
+<circle cx="123" cy="48" r="6" fill="#FBBF24" fill-opacity=".3" stroke="#FBBF24" stroke-width="2"/><text x="135" y="52" font-size="12.5" fill="#9AA8B2">Policy</text>
+<circle cx="200" cy="48" r="6" fill="#A78BFA" fill-opacity=".3" stroke="#A78BFA" stroke-width="2"/><text x="212" y="52" font-size="12.5" fill="#9AA8B2">Claims</text>
+<circle cx="277" cy="48" r="6" fill="#F472B6" fill-opacity=".3" stroke="#F472B6" stroke-width="2"/><text x="289" y="52" font-size="12.5" fill="#9AA8B2">Distribution</text>
+<circle cx="397" cy="48" r="6" fill="#34D399" fill-opacity=".3" stroke="#34D399" stroke-width="2"/><text x="409" y="52" font-size="12.5" fill="#9AA8B2">Fraud</text>
+<circle cx="467" cy="48" r="6" fill="#60A5FA" fill-opacity=".3" stroke="#60A5FA" stroke-width="2"/><text x="479" y="52" font-size="12.5" fill="#9AA8B2">Finance</text>
+<circle cx="552" cy="48" r="6" fill="#FDBA74" fill-opacity=".3" stroke="#FDBA74" stroke-width="2"/><text x="564" y="52" font-size="12.5" fill="#9AA8B2">Reference</text>
+</svg>

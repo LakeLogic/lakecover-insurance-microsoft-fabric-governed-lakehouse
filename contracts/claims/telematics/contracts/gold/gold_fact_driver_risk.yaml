@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: driver_risk
+  data_product_output: gold_fact_driver_risk
   title: Gold — Fact Driver Risk
   target_layer: gold
   description: 'grain: one row per telematics policy. A cross-domain product: trips and driving events from the

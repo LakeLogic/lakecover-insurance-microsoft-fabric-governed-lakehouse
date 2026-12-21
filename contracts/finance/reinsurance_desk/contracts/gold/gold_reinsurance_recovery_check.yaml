@@ -1,0 +1,109 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: reinsurance_control
+  data_product_output: gold_reinsurance_recovery_check
+  title: Gold — Reinsurance Recovery Check
+  target_layer: gold
+  description: 'grain: one row per claim and quarter under the quota share treaty. The share of what we paid that the reinsurer
+    owes, against what came back. Covers each quarter the reinsurer has settled.'
+  table_name: '{gold_layer}_reinsurance_recovery_check'
+  system: reinsurance_desk
+  domain: finance
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: quarter
+    type: string
+    required: true
+    description: Quarter paid (YYYY-Qn).
+  - name: treaty_id
+    type: string
+    required: false
+    description: Treaty.
+  - name: paid
+    type: decimal(18,2)
+    required: false
+    description: Paid on the claim in the quarter, GBP.
+  - name: recovery_due
+    type: decimal(18,2)
+    required: false
+    description: Paid times the treaty's share, GBP.
+  - name: recovered
+    type: decimal(18,2)
+    required: false
+    description: Received from the reinsurer, GBP.
+  - name: shortfall
+    type: decimal(18,2)
+    required: false
+    description: Due less received, GBP.
+  - name: recovery_result
+    type: string
+    required: true
+    description: Outcome.
+primary_key:
+- claim_id
+- quarter
+quality:
+  row_rules:
+  - name: recovery_result_accepted
+    sql: recovery_result IN ('recovered', 'not_recovered', 'wrong_amount')
+    category: validity
+    description: recovery_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT x.claim_id, x.quarter, x.treaty_id, CAST(x.paid AS DECIMAL(18, 2)) AS paid, x.recovery_due, CAST(COALESCE(r.amount, 0) AS DECIMAL(18, 2)) AS recovered,
+      CAST(x.recovery_due - COALESCE(r.amount, 0) AS DECIMAL(18, 2)) AS shortfall,
+      CASE WHEN r.claim_id IS NULL THEN 'not_recovered' WHEN ABS(CAST(x.recovery_due AS DOUBLE) - CAST(r.amount AS DOUBLE)) < 0.011 THEN 'recovered' ELSE 'wrong_amount' END AS recovery_result
+    FROM (SELECT q.claim_id, q.quarter, t.treaty_id, q.paid, CAST(CAST(q.paid AS DOUBLE) * CAST(t.cession_rate AS DOUBLE) AS DECIMAL(18, 2)) AS recovery_due
+          FROM (SELECT s.claim_id, d.line, CONCAT(DATE_FORMAT(s.payment_date, 'yyyy'), '-Q', CAST(QUARTER(s.payment_date) AS STRING)) AS quarter,
+                  MIN(s.payment_date) AS paid_on, SUM(s.amount) AS paid
+                FROM source s
+                JOIN silver_claims_system_claim c ON c.claim_id = s.claim_id
+                JOIN silver_policy_admin_policy p ON p.policy_id = c.policy_id
+                JOIN silver_policy_admin_product d ON d.product_code = p.product_code
+                GROUP BY s.claim_id, d.line, CONCAT(DATE_FORMAT(s.payment_date, 'yyyy'), '-Q', CAST(QUARTER(s.payment_date) AS STRING))) q
+          JOIN silver_reinsurance_treaty t ON t.treaty_type = 'quota_share' AND t.line = q.line AND q.paid_on BETWEEN t.start_date AND t.end_date
+          JOIN (SELECT DISTINCT treaty_id, quarter FROM silver_reinsurance_ceded_premium) g ON g.treaty_id = t.treaty_id AND g.quarter = q.quarter) x
+    LEFT JOIN (SELECT claim_id, quarter, SUM(amount) AS amount FROM silver_reinsurance_reinsurance_recovery GROUP BY claim_id, quarter) r
+      ON r.claim_id = x.claim_id AND r.quarter = x.quarter
+links:
+- name: silver_claims_system_claim
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: silver_policy_admin_product
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+- name: silver_reinsurance_treaty
+  type: table
+  path: table:{silver_root}.{silver_layer}_reinsurance_treaty
+- name: silver_reinsurance_ceded_premium
+  type: table
+  path: table:{silver_root}.{silver_layer}_reinsurance_ceded_premium
+- name: silver_reinsurance_reinsurance_recovery
+  type: table
+  path: table:{silver_root}.{silver_layer}_reinsurance_reinsurance_recovery
+metrics:
+- name: Reinsurance money not claimed
+  aggregation: sum
+  expr: shortfall
+  unit: GBP
+  description: Share of claims the reinsurer owes that never came back.
+dataset: gold_reinsurance_recovery_check
+source:
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim_payment
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

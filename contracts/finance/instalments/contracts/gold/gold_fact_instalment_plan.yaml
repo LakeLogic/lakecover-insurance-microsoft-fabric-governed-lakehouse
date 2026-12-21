@@ -1,0 +1,137 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: monthly_payments
+  data_product_output: gold_fact_instalment_plan
+  title: Gold — Fact Instalment Plan
+  target_layer: gold
+  description: 'grain: one row per monthly payment plan. What was collected and missed and, when cover was stopped, whether
+    the customer was first offered help and how much notice they had.'
+  table_name: '{gold_layer}_fact_instalment_plan'
+  system: instalments
+  domain: finance
+model:
+  fields:
+  - name: plan_id
+    type: string
+    required: true
+    description: Plan.
+  - name: policy_id
+    type: string
+    required: true
+    description: Policy.
+  - name: product_code
+    type: string
+    required: false
+    description: Product.
+  - name: first_due_on
+    type: date
+    required: true
+    description: First payment due.
+  - name: amount_financed
+    type: decimal(18,2)
+    required: false
+    description: Yearly premium, GBP.
+  - name: credit_charge
+    type: decimal(18,2)
+    required: false
+    description: Charge for paying monthly, GBP.
+  - name: apr
+    type: decimal(6,2)
+    required: false
+    description: Yearly rate, percent.
+  - name: collected
+    type: decimal(18,2)
+    required: false
+    description: Collected so far, GBP.
+  - name: overdue
+    type: decimal(18,2)
+    required: false
+    description: Due, failed and not yet collected, GBP.
+  - name: missed_payments
+    type: long
+    required: false
+    description: Payments still missed.
+  - name: contacts
+    type: long
+    required: false
+    description: Messages sent about missed payments.
+  - name: cover_stopped_on
+    type: date
+    required: false
+    description: Day cover was stopped.
+  - name: help_offered_first
+    type: boolean
+    required: false
+    description: Help was offered before cover stopped. Empty when cover never stopped.
+  - name: notice_days
+    type: integer
+    required: false
+    description: Days from the cancellation notice to the stop.
+  - name: plan_result
+    type: string
+    required: true
+    description: What needs attention.
+primary_key:
+- plan_id
+quality:
+  row_rules:
+  - name: plan_result_accepted
+    sql: plan_result IN ('up_to_date', 'in_arrears', 'missed_no_contact', 'stopped_after_help', 'stopped_without_help')
+    category: validity
+    description: plan_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.plan_id, s.policy_id, p.product_code, s.first_due_on, s.amount_financed, s.credit_charge, s.apr,
+      CAST(COALESCE(i.collected, 0) AS DECIMAL(18, 2)) AS collected, CAST(COALESCE(i.overdue, 0) AS DECIMAL(18, 2)) AS overdue,
+      COALESCE(i.missed_payments, 0) AS missed_payments, COALESCE(c.contacts, 0) AS contacts, s.cover_stopped_on,
+      CASE WHEN s.cover_stopped_on IS NOT NULL THEN COALESCE(c.help_on <= s.cover_stopped_on, FALSE) END AS help_offered_first,
+      CASE WHEN s.cover_stopped_on IS NOT NULL THEN DATEDIFF(DAY, c.notice_on, s.cover_stopped_on) END AS notice_days,
+      CASE WHEN s.cover_stopped_on IS NOT NULL AND c.help_on <= s.cover_stopped_on AND DATEDIFF(DAY, c.notice_on, s.cover_stopped_on) >= 7 THEN 'stopped_after_help'
+           WHEN s.cover_stopped_on IS NOT NULL THEN 'stopped_without_help'
+           WHEN COALESCE(i.missed_payments, 0) >= 2 AND COALESCE(c.contacts, 0) = 0 THEN 'missed_no_contact'
+           WHEN COALESCE(i.missed_payments, 0) > 0 THEN 'in_arrears' ELSE 'up_to_date' END AS plan_result
+    FROM source s
+    LEFT JOIN silver_policy_admin_policy p ON p.policy_id = s.policy_id
+    LEFT JOIN (SELECT plan_id, SUM(CASE WHEN status = 'collected' THEN amount ELSE 0 END) AS collected,
+                 SUM(CASE WHEN status = 'failed' THEN amount ELSE 0 END) AS overdue,
+                 SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS missed_payments
+               FROM silver_instalments_instalment GROUP BY plan_id) i ON i.plan_id = s.plan_id
+    LEFT JOIN (SELECT plan_id, COUNT(*) AS contacts, MIN(CASE WHEN contact_type = 'payment_help' THEN sent_on END) AS help_on,
+                 MAX(CASE WHEN contact_type = 'cancellation_notice' THEN sent_on END) AS notice_on
+               FROM silver_instalments_payment_contact GROUP BY plan_id) c ON c.plan_id = s.plan_id
+links:
+- name: silver_instalments_instalment
+  type: table
+  path: table:{silver_root}.{silver_layer}_instalments_instalment
+- name: silver_instalments_payment_contact
+  type: table
+  path: table:{silver_root}.{silver_layer}_instalments_payment_contact
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+metrics:
+- name: Cover stopped without help
+  aggregation: count
+  expr: plan_id
+  filter: plan_result = 'stopped_without_help'
+  date_column: cover_stopped_on
+  description: Plans where cover stopped with no help offered first, or with under seven days of notice.
+- name: Credit charged
+  aggregation: sum
+  expr: credit_charge
+  unit: GBP
+  date_column: first_due_on
+  description: What customers pay on top of the premium to spread it.
+dataset: gold_fact_instalment_plan
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_instalments_instalment_plan
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

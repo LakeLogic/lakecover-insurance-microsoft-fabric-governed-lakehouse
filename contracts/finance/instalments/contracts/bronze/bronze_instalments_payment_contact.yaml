@@ -1,0 +1,36 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Instalments Payment Contact
+  target_layer: bronze
+  description: Every message sent to a customer about a missed payment.
+  table_name: '{bronze_layer}_instalments_payment_contact'
+  domain: finance
+  system: instalments
+model:
+  fields:
+  - name: contact_id
+    type: string
+    description: Message (PCN-nnnnnn).
+  - name: plan_id
+    type: string
+    description: Plan.
+  - name: contact_type
+    type: string
+    description: What was sent.
+  - name: sent_on
+    type: date
+    description: Day sent.
+source:
+  type: landing
+  path: '{landing_root}/payment_contact'
+  format: ndjson
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- contact_id
+dataset: bronze_instalments_payment_contact
+compliance:
+  sensitivity: Internal

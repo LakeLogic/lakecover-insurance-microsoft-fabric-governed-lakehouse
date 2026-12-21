@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: complaint_handling
+  data_product_output: gold_fact_complaint
   title: Gold — Fact Complaint
   target_layer: gold
   description: 'grain: one row per complaint, with the days it took to resolve and whether that was within 8 weeks
@@ -51,6 +53,10 @@ model:
     type: boolean
     required: false
     description: Resolved within 56 days; empty while open.
+  - name: open_over_8_weeks
+    type: boolean
+    required: false
+    description: Still open more than 56 days after it was received, as of the latest complaint record.
 primary_key:
 - complaint_id
 transformations:
@@ -58,9 +64,16 @@ transformations:
   sql: |-
     SELECT complaint_id, policyholder_id, policy_id, received_date, category, status, resolved_date, outcome,
       DATEDIFF(resolved_date, received_date) AS days_to_resolve,
-      CASE WHEN resolved_date IS NOT NULL THEN DATEDIFF(resolved_date, received_date) <= 56 END AS resolved_within_8_weeks
-    FROM source
+      CASE WHEN resolved_date IS NOT NULL THEN DATEDIFF(resolved_date, received_date) <= 56 END AS resolved_within_8_weeks,
+      resolved_date IS NULL AND DATEDIFF(m.today, received_date) > 56 AS open_over_8_weeks
+    FROM source CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM source) m
 metrics:
+- name: Complaints open past 8 weeks
+  aggregation: count
+  expr: complaint_id
+  filter: open_over_8_weeks
+  date_column: received_date
+  description: Complaints still open more than 56 days after they were received.
 - name: Complaints received
   aggregation: count
   expr: complaint_id
@@ -81,6 +94,6 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: policyholder_id
   sensitivity: Internal
-retention:
-  subject_identifier: policyholder_id

@@ -1,0 +1,78 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: reserving
+  data_product_output: gold_claims_triangle
+  title: Gold — Claims Triangle
+  target_layer: gold
+  description: 'grain: one row per line, month of loss and month of development with a payment. Claims paid so far at each
+    age, the triangle actuaries project from. Built from the claims system, so it can be compared with any extract.'
+  table_name: '{gold_layer}_claims_triangle'
+  system: reserving
+  domain: finance
+model:
+  fields:
+  - name: line
+    type: string
+    required: true
+    description: Line of business.
+  - name: loss_month
+    type: date
+    required: true
+    description: First day of the month of loss.
+  - name: development_month
+    type: integer
+    required: true
+    description: Months since the month of loss.
+  - name: paid_in_month
+    type: decimal(18,2)
+    required: false
+    description: Paid in that month, GBP.
+  - name: paid_to_date
+    type: decimal(18,2)
+    required: false
+    description: Paid up to the end of that month, GBP.
+primary_key:
+- line
+- loss_month
+- development_month
+quality:
+  row_rules:
+  - name: development_month_in_range
+    sql: development_month >= 0
+    category: validity
+    description: development_month is at least 0.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT line, loss_month, development_month, CAST(paid AS DECIMAL(18, 2)) AS paid_in_month,
+      CAST(SUM(paid) OVER (PARTITION BY line, loss_month ORDER BY development_month) AS DECIMAL(18, 2)) AS paid_to_date
+    FROM (SELECT d.line, CAST(TRUNC(c.loss_date, 'MM') AS DATE) AS loss_month,
+            (YEAR(s.payment_date) - YEAR(c.loss_date)) * 12 + MONTH(s.payment_date) - MONTH(c.loss_date) AS development_month, SUM(s.amount) AS paid
+          FROM source s
+          JOIN silver_claims_system_claim c ON c.claim_id = s.claim_id
+          JOIN silver_policy_admin_policy p ON p.policy_id = c.policy_id
+          JOIN silver_policy_admin_product d ON d.product_code = p.product_code
+          GROUP BY d.line, CAST(TRUNC(c.loss_date, 'MM') AS DATE),
+            (YEAR(s.payment_date) - YEAR(c.loss_date)) * 12 + MONTH(s.payment_date) - MONTH(c.loss_date)) x
+links:
+- name: silver_claims_system_claim
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim
+- name: silver_policy_admin_policy
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
+- name: silver_policy_admin_product
+  type: table
+  path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
+dataset: gold_claims_triangle
+source:
+  type: table
+  path: table:`{domain_catalog_prefix}_claims`.{silver_layer}.{silver_layer}_claims_system_claim_payment
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

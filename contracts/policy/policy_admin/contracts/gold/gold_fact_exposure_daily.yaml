@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: premium
+  data_product_output: gold_fact_exposure_daily
   title: Gold — Fact Exposure Daily
   target_layer: gold
   description: 'grain: one row per policy per day in force, up to the latest posting date. The version live that

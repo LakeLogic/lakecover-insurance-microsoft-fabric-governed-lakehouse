@@ -1,0 +1,92 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Delegated Authority Broker Review
+  target_layer: silver
+  description: One row per broker review, its latest version. Our checks of each broker, planned and carried out.
+  table_name: '{silver_layer}_delegated_authority_broker_review'
+  system: delegated_authority
+  domain: distribution
+model:
+  fields:
+  - name: review_id
+    type: string
+    required: true
+    description: Review (RVW-nnn).
+  - name: broker_id
+    type: string
+    required: true
+    description: Broker.
+  - name: review_type
+    type: string
+    required: true
+    description: What was checked.
+  - name: due_on
+    type: date
+    required: true
+    description: Day due.
+  - name: completed_on
+    type: date
+    required: false
+    description: Day finished. Empty until it is.
+  - name: open_findings
+    type: integer
+    required: false
+    description: Findings not yet fixed.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- review_id
+quality:
+  row_rules:
+  - name: review_id_not_null
+    sql: review_id IS NOT NULL
+    category: completeness
+    description: review_id is always present (never null).
+  - name: broker_id_not_null
+    sql: broker_id IS NOT NULL
+    category: completeness
+    description: broker_id is always present (never null).
+  - name: review_type_not_null
+    sql: review_type IS NOT NULL
+    category: completeness
+    description: review_type is always present (never null).
+  - name: review_type_accepted
+    sql: review_type IN ('file_review', 'customer_outcomes')
+    category: validity
+    description: review_type is one of the known values.
+  - name: due_on_not_null
+    sql: due_on IS NOT NULL
+    category: completeness
+    description: due_on is always present (never null).
+  - name: open_findings_in_range
+    sql: open_findings IS NULL OR open_findings >= 0
+    category: validity
+    description: open_findings is at least 0.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - review_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_delegated_authority_broker_review
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_delegated_authority_broker_review
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: evidence of oversight 7 years.'

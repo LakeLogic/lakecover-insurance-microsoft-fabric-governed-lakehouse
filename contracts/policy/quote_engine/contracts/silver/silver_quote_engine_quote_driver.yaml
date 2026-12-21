@@ -56,11 +56,13 @@ quality:
     description: A driver is at least 17, the youngest age a full UK car licence allows.
 transformations:
 - phase: pre
-  sql: SELECT q.quote_id, CAST(d.pos + 1 AS INT) AS driver_no, TO_DATE(d.col.date_of_birth) AS date_of_birth, CAST(FLOOR(MONTHS_BETWEEN(CAST(q.quoted_ts
-    AS DATE), TO_DATE(d.col.date_of_birth)) / 12) AS INT) AS age_at_quote, d.col.licence_years AS licence_years,
-    CAST(SIZE(d.col.convictions) AS INT) AS conviction_count FROM source q LATERAL VIEW POSEXPLODE(FROM_JSON(q.drivers,
-    'array<struct<driver_no:int,date_of_birth:string,licence_years:int,convictions:array<struct<code:string,date:string>>>>'))
-    d AS pos, col
+  sql: |-
+    SELECT q.quote_id, CAST(d.pos + 1 AS INT) AS driver_no, TO_DATE(d.col.date_of_birth) AS date_of_birth,
+      YEAR(q.quoted_ts) - YEAR(TO_DATE(d.col.date_of_birth))
+        - CASE WHEN DATE_FORMAT(q.quoted_ts, 'MMdd') < DATE_FORMAT(TO_DATE(d.col.date_of_birth), 'MMdd') THEN 1 ELSE 0 END AS age_at_quote,
+      d.col.licence_years AS licence_years, CAST(SIZE(d.col.convictions) AS INT) AS conviction_count
+    FROM source q LATERAL VIEW POSEXPLODE(FROM_JSON(q.drivers,
+      'array<struct<driver_no:int,date_of_birth:string,licence_years:int,convictions:array<struct<code:string,date:string>>>>')) d AS pos, col
 dataset: silver_quote_engine_quote_driver
 source:
   type: table
@@ -70,6 +72,6 @@ source:
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:
+  erasure:
+    subject_id_column: quote_id
   sensitivity: PII
-retention:
-  subject_identifier: quote_id

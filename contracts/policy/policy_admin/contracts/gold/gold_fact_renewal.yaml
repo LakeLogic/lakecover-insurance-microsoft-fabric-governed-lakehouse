@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: quotes_and_renewals
+  data_product_output: gold_fact_renewal
   title: Gold — Fact Renewal
   target_layer: gold
   description: 'grain: one row per renewal invitation: the renewal book. The price change offered and whether the

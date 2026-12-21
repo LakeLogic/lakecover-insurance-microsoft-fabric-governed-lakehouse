@@ -1,0 +1,149 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Claim Decisions Claim Decision
+  target_layer: silver
+  description: One row per claim decision, its latest version. The decision on each claim, with the reason, the evidence used
+    and who decided. One row per change.
+  table_name: '{silver_layer}_claim_decisions_claim_decision'
+  system: claim_decisions
+  domain: claims
+model:
+  fields:
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: decision
+    type: string
+    required: true
+    description: Outcome.
+  - name: reason
+    type: string
+    required: false
+    description: Why, for anything not accepted in full.
+  - name: claimed_amount
+    type: decimal(18,2)
+    required: true
+    description: Amount claimed, GBP.
+  - name: agreed_amount
+    type: decimal(18,2)
+    required: true
+    description: Amount agreed, GBP.
+  - name: settlement
+    type: string
+    required: false
+    description: How it is settled.
+  - name: evidence
+    type: string
+    required: true
+    description: What the decision rests on.
+  - name: decided_by
+    type: string
+    required: true
+    description: Who decided.
+  - name: decided_on
+    type: date
+    required: true
+    description: Day decided.
+  - name: customer_told_on
+    type: date
+    required: false
+    description: Day the customer was told. Empty until they are.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- claim_id
+quality:
+  row_rules:
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+  - name: decision_not_null
+    sql: decision IS NOT NULL
+    category: completeness
+    description: decision is always present (never null).
+  - name: decision_accepted
+    sql: decision IN ('accepted', 'partly_accepted', 'declined', 'withdrawn')
+    category: validity
+    description: decision is one of the known values.
+  - name: reason_accepted
+    sql: reason IS NULL OR reason IN ('wear_and_tear', 'no_storm_recorded', 'under_excess', 'not_covered', 'customer_withdrew')
+    category: validity
+    description: reason is one of the known values.
+  - name: claimed_amount_not_null
+    sql: claimed_amount IS NOT NULL
+    category: completeness
+    description: claimed_amount is always present (never null).
+  - name: claimed_amount_in_range
+    sql: claimed_amount >= 0
+    category: validity
+    description: claimed_amount is at least 0.
+  - name: agreed_amount_not_null
+    sql: agreed_amount IS NOT NULL
+    category: completeness
+    description: agreed_amount is always present (never null).
+  - name: agreed_amount_in_range
+    sql: agreed_amount >= 0
+    category: validity
+    description: agreed_amount is at least 0.
+  - name: settlement_accepted
+    sql: settlement IS NULL OR settlement IN ('repair', 'replacement', 'cash')
+    category: validity
+    description: settlement is one of the known values.
+  - name: evidence_not_null
+    sql: evidence IS NOT NULL
+    category: completeness
+    description: evidence is always present (never null).
+  - name: evidence_accepted
+    sql: evidence IN ('site_visit', 'photos', 'engineer_report', 'customer_account')
+    category: validity
+    description: evidence is one of the known values.
+  - name: decided_by_not_null
+    sql: decided_by IS NOT NULL
+    category: completeness
+    description: decided_by is always present (never null).
+  - name: decided_by_accepted
+    sql: decided_by IN ('own_team', 'outsourced_handler')
+    category: validity
+    description: decided_by is one of the known values.
+  - name: decided_on_not_null
+    sql: decided_on IS NOT NULL
+    category: completeness
+    description: decided_on is always present (never null).
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+  - name: refusal_has_reason
+    sql: decision NOT IN ('declined', 'partly_accepted') OR reason IS NOT NULL
+    category: completeness
+    description: 'A claim turned down, in full or in part, says why (planted: one does not).'
+  - name: agreed_within_claimed
+    sql: agreed_amount <= claimed_amount
+    category: consistency
+    description: Nobody is paid more than they claimed.
+transformations:
+- deduplicate:
+    by:
+    - claim_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_claim_decisions_claim_decision
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_claim_decisions_claim_decision
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Confidential
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: claims 7 years after closure.'

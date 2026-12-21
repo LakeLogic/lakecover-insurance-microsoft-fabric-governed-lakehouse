@@ -1,0 +1,52 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Supplier Network Supplier Job
+  target_layer: bronze
+  description: Work given to a supplier on a claim, one row per change.
+  table_name: '{bronze_layer}_supplier_network_supplier_job'
+  domain: claims
+  system: supplier_network
+model:
+  fields:
+  - name: job_id
+    type: string
+    description: Job (JOB-nnnnnn).
+  - name: claim_id
+    type: string
+    description: Claim.
+  - name: supplier_id
+    type: string
+    description: Supplier.
+  - name: authorised_amount
+    type: decimal(18,2)
+    description: Cost agreed before work began, GBP.
+  - name: instructed_on
+    type: date
+    description: Day given to the supplier.
+  - name: started_on
+    type: date
+    description: Day work began. Empty until it does.
+  - name: completed_on
+    type: date
+    description: Day finished. Empty until it is.
+  - name: status
+    type: string
+    description: State of the job.
+  - name: updated_at
+    type: timestamp
+    description: When the row changed.
+source:
+  type: landing
+  path: '{landing_root}/supplier_job'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- job_id
+- updated_at
+dataset: bronze_supplier_network_supplier_job
+compliance:
+  sensitivity: Internal

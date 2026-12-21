@@ -56,7 +56,7 @@ _TARGET = f"/tmp/lakelogic_libs_{os.getpid()}_{uuid.uuid4().hex[:8]}"
 # Capture pip's output: streaming its full log into the cell breaks the Fabric session
 # (MismatchedInputException: No content to map). Warnings and errors are still printed.
 _pip = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "--target",
-                       _TARGET, "lakelogic[synthetic]==2.9.1", "pdfplumber", "typing_extensions",
+                       _TARGET, "lakelogic[synthetic]>=2.12.0", "pdfplumber", "typing_extensions",
                        "typing-inspection", "pyyaml"],
                       capture_output=True, text=True)
 for _line in (_pip.stdout + _pip.stderr).splitlines():

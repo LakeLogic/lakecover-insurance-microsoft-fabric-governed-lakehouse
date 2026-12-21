@@ -1,0 +1,45 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Reserving Reserve Projection
+  target_layer: bronze
+  description: The actuaries' estimate of the final cost of claims, by line and month of loss, made each month end, with the
+    paid claims their data extract held.
+  table_name: '{bronze_layer}_reserving_reserve_projection'
+  domain: finance
+  system: reserving
+model:
+  fields:
+  - name: valued_on
+    type: date
+    description: Month end the estimate was made for.
+  - name: line
+    type: string
+    description: Line of business.
+  - name: loss_month
+    type: date
+    description: First day of the month the losses happened in.
+  - name: paid_in_extract
+    type: decimal(18,2)
+    description: Claims paid in the data the actuaries used, GBP.
+  - name: final_cost
+    type: decimal(18,2)
+    description: Estimated final cost, GBP.
+  - name: method
+    type: string
+    description: How it was estimated.
+source:
+  type: landing
+  path: '{landing_root}/reserve_projection'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- valued_on
+- line
+- loss_month
+dataset: bronze_reserving_reserve_projection
+compliance:
+  sensitivity: Confidential

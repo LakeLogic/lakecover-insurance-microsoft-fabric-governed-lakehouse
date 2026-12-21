@@ -1,0 +1,57 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Insured Vehicle Database Vehicle Submission
+  target_layer: bronze
+  description: Each record sent to the national database of insured vehicles, with the answer that came back. Police and the
+    licensing agency read that database.
+  table_name: '{bronze_layer}_insured_vehicle_database_vehicle_submission'
+  domain: policy
+  system: insured_vehicle_database
+model:
+  fields:
+  - name: submission_id
+    type: string
+    description: Submission (VDS-nnnnnnn).
+  - name: vehicle_id
+    type: string
+    description: Insured vehicle record.
+  - name: policy_id
+    type: string
+    description: Policy.
+  - name: registration
+    type: string
+    description: Registration as sent.
+    pii: true
+    classification: vehicle_registration
+  - name: action
+    type: string
+    description: What was sent.
+  - name: cover_from
+    type: date
+    description: First day of cover sent.
+  - name: cover_to
+    type: date
+    description: Last day of cover sent.
+  - name: submitted_at
+    type: timestamp
+    description: When sent.
+  - name: answer
+    type: string
+    description: The database's answer.
+  - name: reject_reason
+    type: string
+    description: Why it was rejected.
+source:
+  type: landing
+  path: '{landing_root}/vehicle_submission'
+  format: ndjson
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- submission_id
+dataset: bronze_insured_vehicle_database_vehicle_submission
+compliance:
+  sensitivity: Confidential

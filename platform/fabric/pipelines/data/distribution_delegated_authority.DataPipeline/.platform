@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_data_distribution_delegated_authority"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "25e80f78-e490-5a33-a898-8bc333f71562"
+  }
+}

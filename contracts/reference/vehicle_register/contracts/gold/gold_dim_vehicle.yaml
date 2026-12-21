@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: insurance_reference
+  data_product_output: gold_dim_vehicle
   title: Gold — Dim Vehicle
   target_layer: gold
   description: One row per vehicle model with its insurance group. A model withdrawn from the register keeps its

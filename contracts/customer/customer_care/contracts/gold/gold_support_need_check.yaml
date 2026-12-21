@@ -1,0 +1,91 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: customer_support
+  data_product_output: gold_support_need_check
+  title: Gold — Support Need Check
+  target_layer: gold
+  description: 'grain: one row per active support need. How many times we have been in touch since, and how many of those
+    ignored what the customer asked for. Restricted, because it says something about a person''s circumstances.'
+  table_name: '{gold_layer}_support_need_check'
+  system: customer_care
+  domain: customer
+model:
+  fields:
+  - name: need_id
+    type: string
+    required: true
+    description: Record.
+  - name: policyholder_id
+    type: string
+    required: true
+    description: Customer.
+    pii: true
+    classification: customer_identifier
+  - name: need_type
+    type: string
+    required: false
+    description: Broad kind of circumstance.
+  - name: adjustment
+    type: string
+    required: false
+    description: What they asked us to do.
+  - name: recorded_on
+    type: date
+    required: true
+    description: Day recorded.
+  - name: contacts_since
+    type: long
+    required: false
+    description: Contacts since it was recorded.
+  - name: contacts_ignored
+    type: long
+    required: false
+    description: Contacts where the adjustment was not used.
+  - name: support_result
+    type: string
+    required: true
+    description: Whether we did what was asked.
+primary_key:
+- need_id
+quality:
+  row_rules:
+  - name: support_result_accepted
+    sql: support_result IN ('no_contact_yet', 'followed', 'not_followed')
+    category: validity
+    description: support_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.need_id, s.policyholder_id, s.need_type, s.adjustment, s.recorded_on, COUNT(c.contact_id) AS contacts_since,
+      SUM(CASE WHEN c.adjustment_used = FALSE THEN 1 ELSE 0 END) AS contacts_ignored,
+      CASE WHEN COUNT(c.contact_id) = 0 THEN 'no_contact_yet'
+           WHEN SUM(CASE WHEN c.adjustment_used = FALSE THEN 1 ELSE 0 END) > 0 THEN 'not_followed' ELSE 'followed' END AS support_result
+    FROM source s
+    LEFT JOIN silver_customer_care_customer_contact c ON c.policyholder_id = s.policyholder_id AND CAST(c.contacted_at AS DATE) >= s.recorded_on
+    WHERE s.status = 'active'
+    GROUP BY s.need_id, s.policyholder_id, s.need_type, s.adjustment, s.recorded_on
+links:
+- name: silver_customer_care_customer_contact
+  type: table
+  path: table:{silver_root}.{silver_layer}_customer_care_customer_contact
+metrics:
+- name: Support needs not followed
+  aggregation: count
+  expr: need_id
+  filter: support_result = 'not_followed'
+  date_column: recorded_on
+  description: Customers contacted in a way that ignored what they asked for.
+dataset: gold_support_need_check
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_customer_care_support_need
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted
+  erasure:
+    subject_id_column: policyholder_id

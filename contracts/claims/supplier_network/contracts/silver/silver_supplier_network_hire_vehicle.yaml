@@ -1,0 +1,97 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Supplier Network Hire Vehicle
+  target_layer: silver
+  description: One row per hire vehicle, its latest version. Replacement vehicles while a repair is under way, both our own
+    courtesy cars and credit hire claimed by the other driver.
+  table_name: '{silver_layer}_supplier_network_hire_vehicle'
+  system: supplier_network
+  domain: claims
+model:
+  fields:
+  - name: hire_id
+    type: string
+    required: true
+    description: Hire (HIR-nnnnnn).
+  - name: claim_id
+    type: string
+    required: true
+    description: Claim.
+  - name: hire_type
+    type: string
+    required: true
+    description: Who arranged it.
+  - name: daily_rate
+    type: decimal(18,2)
+    required: true
+    description: Cost for each day, GBP.
+  - name: started_on
+    type: date
+    required: true
+    description: First day.
+  - name: ended_on
+    type: date
+    required: false
+    description: Last day. Empty while on hire.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- hire_id
+quality:
+  row_rules:
+  - name: hire_id_not_null
+    sql: hire_id IS NOT NULL
+    category: completeness
+    description: hire_id is always present (never null).
+  - name: claim_id_not_null
+    sql: claim_id IS NOT NULL
+    category: completeness
+    description: claim_id is always present (never null).
+  - name: hire_type_not_null
+    sql: hire_type IS NOT NULL
+    category: completeness
+    description: hire_type is always present (never null).
+  - name: hire_type_accepted
+    sql: hire_type IN ('courtesy_car', 'credit_hire')
+    category: validity
+    description: hire_type is one of the known values.
+  - name: daily_rate_not_null
+    sql: daily_rate IS NOT NULL
+    category: completeness
+    description: daily_rate is always present (never null).
+  - name: daily_rate_in_range
+    sql: daily_rate BETWEEN 0 AND 500
+    category: validity
+    description: daily_rate is between 0 and 500.
+  - name: started_on_not_null
+    sql: started_on IS NOT NULL
+    category: completeness
+    description: started_on is always present (never null).
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - hire_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_supplier_network_hire_vehicle
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_supplier_network_hire_vehicle
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal
+  retention:
+    period: P7Y
+    starts: record_created
+    basis: 'Demonstration policy: claims 7 years after closure.'

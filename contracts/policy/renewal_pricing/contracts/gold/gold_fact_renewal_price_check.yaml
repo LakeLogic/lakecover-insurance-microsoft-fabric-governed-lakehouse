@@ -1,0 +1,116 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  data_product: renewal_price_fairness
+  data_product_output: gold_fact_renewal_price_check
+  title: Gold — Fact Renewal Price Check
+  target_layer: gold
+  description: 'grain: one row per renewal invitation. The price invited against the price the same customer would pay as
+    new business, tested when the invitation was priced. A price above it is kept and marked, so it can be corrected and refunded.'
+  table_name: '{gold_layer}_fact_renewal_price_check'
+  system: renewal_pricing
+  domain: policy
+model:
+  fields:
+  - name: renewal_id
+    type: string
+    required: true
+    description: Renewal invitation.
+  - name: policy_id
+    type: string
+    required: true
+    description: Expiring policy.
+  - name: product_code
+    type: string
+    required: false
+    description: Product.
+  - name: broker_id
+    type: string
+    required: false
+    description: Broker, when sold through one.
+  - name: channel
+    type: string
+    required: false
+    description: Channel first bought through.
+  - name: years_held
+    type: integer
+    required: false
+    description: Full years with the company.
+  - name: priced_on
+    type: date
+    required: true
+    description: Day priced.
+  - name: renewal_due_date
+    type: date
+    required: false
+    description: Day the renewal starts.
+  - name: renewal_price
+    type: decimal(18,2)
+    required: false
+    description: Price invited, GBP.
+  - name: new_business_price
+    type: decimal(18,2)
+    required: false
+    description: Equivalent new business price, GBP.
+  - name: over_by
+    type: decimal(18,2)
+    required: false
+    description: Amount above the new business price, GBP. Zero when within it.
+  - name: invitation_matches
+    type: boolean
+    required: false
+    description: The price in the policy system is the one that was checked.
+  - name: price_result
+    type: string
+    required: true
+    description: Outcome of the check.
+primary_key:
+- renewal_id
+quality:
+  row_rules:
+  - name: price_result_accepted
+    sql: price_result IN ('within', 'above_new_business_price')
+    category: validity
+    description: price_result is one of the known values.
+transformations:
+- phase: pre
+  sql: |-
+    SELECT s.renewal_id, s.policy_id, p.product_code, p.broker_id, s.channel, s.years_held, CAST(s.priced_at AS DATE) AS priced_on,
+      r.renewal_due_date, s.renewal_price, s.new_business_price,
+      CAST(CASE WHEN s.renewal_price > s.new_business_price THEN s.renewal_price - s.new_business_price ELSE 0 END AS DECIMAL(18, 2)) AS over_by,
+      ABS(CAST(r.offered_premium AS DOUBLE) - CAST(s.renewal_price AS DOUBLE)) < 0.005 AS invitation_matches,
+      CASE WHEN s.renewal_price > s.new_business_price THEN 'above_new_business_price' ELSE 'within' END AS price_result
+    FROM source s
+    LEFT JOIN silver_policy_admin_renewal r ON r.renewal_id = s.renewal_id
+    LEFT JOIN silver_policy_admin_policy p ON p.policy_id = s.policy_id
+links:
+- name: silver_policy_admin_renewal
+  type: table
+  path: table:{silver_root}.{silver_layer}_policy_admin_renewal
+- name: silver_policy_admin_policy
+  type: table
+  path: table:{silver_root}.{silver_layer}_policy_admin_policy
+metrics:
+- name: Renewals priced above new business
+  aggregation: count
+  expr: renewal_id
+  filter: price_result = 'above_new_business_price'
+  date_column: priced_on
+  description: Renewal invitations above the equivalent new business price.
+- name: Amount overcharged at renewal
+  aggregation: sum
+  expr: over_by
+  unit: GBP
+  date_column: priced_on
+  description: Yearly premium invited above the equivalent new business price.
+dataset: gold_fact_renewal_price_check
+source:
+  type: table
+  path: table:{silver_root}.{silver_layer}_renewal_pricing_renewal_price
+  load_mode: full
+materialization:
+  strategy: overwrite
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Internal

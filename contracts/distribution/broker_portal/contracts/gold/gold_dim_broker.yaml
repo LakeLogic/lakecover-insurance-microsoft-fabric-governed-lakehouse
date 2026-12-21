@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: broker_commission
+  data_product_output: gold_dim_broker
   title: Gold — Dim Broker
   target_layer: gold
   description: One row per broker, with its commission rate and bordereau layout.

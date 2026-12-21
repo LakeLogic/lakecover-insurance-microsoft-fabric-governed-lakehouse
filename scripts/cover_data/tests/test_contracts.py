@@ -142,6 +142,8 @@ def test_landed_columns_are_the_contract_fields(landing):
 def test_every_system_with_sources_lands_data(landing):
     for p in CONTRACTS.rglob("_system.yaml"):
         reg = yaml.safe_load(p.read_text(encoding="utf-8"))
-        has_bronze = any(e["layer"] == "bronze" for e in reg["contracts"])
+        # Bronze reads landed files, and the shared calendar reads its landed seed straight into Gold.
+        docs = [yaml.safe_load(c.read_text(encoding="utf-8")) for c in p.parent.glob("contracts/*/*.yaml")]
+        reads_files = any(d["info"]["target_layer"] == "bronze" or (d.get("source") or {}).get("type") == "landing" for d in docs)
         landed = os.path.isdir(os.path.join(landing, "landing", reg["domain"], reg["system"]))
-        assert has_bronze == landed, p
+        assert reads_files == landed, p

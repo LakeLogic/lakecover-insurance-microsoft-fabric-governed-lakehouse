@@ -1,0 +1,109 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Silver — Customer Care Support Need
+  target_layer: silver
+  description: One row per support need, its latest version. What a customer told us they need, such as calls only or a named
+    helper. The kind of need is broad on purpose, and no diagnosis is held.
+  table_name: '{silver_layer}_customer_care_support_need'
+  system: customer_care
+  domain: customer
+model:
+  fields:
+  - name: need_id
+    type: string
+    required: true
+    description: Record (NEED-nnnn).
+  - name: policyholder_id
+    type: string
+    required: true
+    description: Customer.
+    pii: true
+    classification: customer_identifier
+  - name: need_type
+    type: string
+    required: true
+    description: Broad kind of circumstance.
+  - name: adjustment
+    type: string
+    required: true
+    description: What they asked us to do.
+  - name: recorded_on
+    type: date
+    required: true
+    description: Day recorded.
+  - name: status
+    type: string
+    required: true
+    description: State of the record.
+  - name: updated_at
+    type: timestamp
+    required: true
+    description: When the row changed.
+primary_key:
+- need_id
+quality:
+  row_rules:
+  - name: need_id_not_null
+    sql: need_id IS NOT NULL
+    category: completeness
+    description: need_id is always present (never null).
+  - name: policyholder_id_not_null
+    sql: policyholder_id IS NOT NULL
+    category: completeness
+    description: policyholder_id is always present (never null).
+  - name: need_type_not_null
+    sql: need_type IS NOT NULL
+    category: completeness
+    description: need_type is always present (never null).
+  - name: need_type_accepted
+    sql: need_type IN ('health', 'life_event', 'resilience', 'capability')
+    category: validity
+    description: need_type is one of the known values.
+  - name: adjustment_not_null
+    sql: adjustment IS NOT NULL
+    category: completeness
+    description: adjustment is always present (never null).
+  - name: adjustment_accepted
+    sql: adjustment IN ('phone_only', 'large_print', 'named_helper', 'extra_time')
+    category: validity
+    description: adjustment is one of the known values.
+  - name: recorded_on_not_null
+    sql: recorded_on IS NOT NULL
+    category: completeness
+    description: recorded_on is always present (never null).
+  - name: status_not_null
+    sql: status IS NOT NULL
+    category: completeness
+    description: status is always present (never null).
+  - name: status_accepted
+    sql: status IN ('active', 'ended')
+    category: validity
+    description: status is one of the known values.
+  - name: updated_at_not_null
+    sql: updated_at IS NOT NULL
+    category: completeness
+    description: updated_at is always present (never null).
+transformations:
+- deduplicate:
+    by:
+    - need_id
+    sort_by:
+    - updated_at
+    order: desc
+dataset: silver_customer_care_support_need
+source:
+  type: table
+  path: table:{bronze_root}.{bronze_layer}_customer_care_support_need
+  load_mode: incremental
+  watermark_field: _lakelogic_processed_at
+metadata:
+  run_log_table: '{domain_catalog}.lakelogic_run_log'
+compliance:
+  sensitivity: Restricted
+  erasure:
+    subject_id_column: policyholder_id
+  retention:
+    period: P2Y
+    starts: record_created
+    basis: 'Demonstration policy: reviewed every 2 years with the customer.'

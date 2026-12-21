@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: insurance_reference
+  data_product_output: gold_dim_geography
   title: Gold — Dim Geography
   target_layer: gold
   description: One row per postcode district with its town and flood and theft risk.

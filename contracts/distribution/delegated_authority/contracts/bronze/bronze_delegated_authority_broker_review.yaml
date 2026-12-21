@@ -1,0 +1,46 @@
+# Written by scripts/blueprint_kit/extend.py from the sector description; edit that, not this file.
+version: 1.0.0
+info:
+  title: Bronze — Delegated Authority Broker Review
+  target_layer: bronze
+  description: Our checks of each broker, planned and carried out.
+  table_name: '{bronze_layer}_delegated_authority_broker_review'
+  domain: distribution
+  system: delegated_authority
+model:
+  fields:
+  - name: review_id
+    type: string
+    description: Review (RVW-nnn).
+  - name: broker_id
+    type: string
+    description: Broker.
+  - name: review_type
+    type: string
+    description: What was checked.
+  - name: due_on
+    type: date
+    description: Day due.
+  - name: completed_on
+    type: date
+    description: Day finished. Empty until it is.
+  - name: open_findings
+    type: integer
+    description: Findings not yet fixed.
+  - name: updated_at
+    type: timestamp
+    description: When the row changed.
+source:
+  type: landing
+  path: '{landing_root}/broker_review'
+  format: csv
+  partition:
+    format: y_%Y/m_%m/d_%d/h_%H
+  load_mode: incremental
+  watermark_strategy: pipeline_log
+primary_key:
+- review_id
+- updated_at
+dataset: bronze_delegated_authority_broker_review
+compliance:
+  sensitivity: Internal

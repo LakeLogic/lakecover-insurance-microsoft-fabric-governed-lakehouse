@@ -2,6 +2,8 @@
 # Pull it into a Studio project with "Extend or update" before a design change there.
 version: 1.0.0
 info:
+  data_product: claims_register
+  data_product_output: gold_fact_claim_reserve_monthly
   title: Gold — Fact Claim Reserve Monthly
   target_layer: gold
   description: 'grain: one row per open claim per month end: the reserve, paid to date and incurred, the movement
@@ -64,6 +66,7 @@ transformations:
       SELECT s.claim_id, s.snapshot_date, SUM(pm.amount) AS paid
       FROM source s JOIN silver_claims_system_claim_payment pm ON s.claim_id = pm.claim_id AND pm.payment_date <= s.snapshot_date
       GROUP BY s.claim_id, s.snapshot_date) p ON r.claim_id = p.claim_id AND r.snapshot_date = p.snapshot_date
+    WHERE r.snapshot_date = LAST_DAY(r.snapshot_date)
 links:
 - name: silver_claims_system_claim_payment
   type: table

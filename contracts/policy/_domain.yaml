@@ -9,6 +9,7 @@ silver_layer: silver
 gold_layer: gold
 
 retention:
+  source: P7Y
   gold: P7Y
   bronze: P7D
   silver: P90D
@@ -121,3 +122,223 @@ observatory:
   - failed
   enabled: false
   endpoint: ''
+
+products:
+- id: policy_register
+  name: Policy Register
+  description: Every version of every policy, with the dates each one applied.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_policy
+    name: Gold — Dim Policy (with history)
+    kind: table
+  - id: gold_dim_product
+    name: Gold — Dim Product
+    kind: table
+- id: vehicle_cover_check
+  name: Vehicle Cover Check
+  description: Vehicles covered by two policies on the same dates.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_dim_vehicle_cover
+    name: Gold — Dim Vehicle Cover
+    kind: table
+- id: premium
+  name: Premium
+  description: Premium written on each movement, and premium earned each day a policy was in force.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_premium
+    name: Gold — Fact Premium
+    kind: table
+  - id: gold_fact_exposure_daily
+    name: Gold — Fact Exposure Daily
+    kind: table
+- id: quotes_and_renewals
+  name: Quotes and Renewals
+  description: Which quotes became policies, and who renewed at what price.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_quote
+    name: Gold — Fact Quote
+    kind: table
+  - id: gold_fact_renewal
+    name: Gold — Fact Renewal
+    kind: table
+- id: renewal_price_fairness
+  name: Renewal Price Fairness
+  description: Each renewal price against what the same customer would pay as new business.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_fact_renewal_price_check
+    name: Gold — Fact Renewal Price Check
+    kind: table
+- id: vehicle_database_check
+  name: Vehicle Database Check
+  description: Insured vehicles the national database does not show, shows late, or still shows after cover ended.
+  lifecycle: active
+  expected_outputs:
+  - id: gold_vehicle_database_check
+    name: Gold — Vehicle Database Check
+    kind: table
+
+relationships:
+- from: Quote
+  verb: names
+  to: Quoted driver
+  cardinality: one_to_many
+  x-columns:
+    Quote: quote_id
+    Quoted driver: quote_id
+- from: Quote
+  verb: can become
+  to: Policy
+  cardinality: one_to_one
+  x-columns:
+    Quote: quote_id
+    Policy: quote_id
+- from: Product
+  verb: is sold as
+  to: Policy
+  cardinality: one_to_many
+  x-columns:
+    Product: product_code
+    Policy: product_code
+- from: Policy
+  verb: has
+  to: Policy version
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Policy version: policy_id
+- from: Policy
+  verb: has
+  to: Cover limit
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Cover limit: policy_id
+- from: Policy
+  verb: covers
+  to: Insured vehicle
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Insured vehicle: policy_id
+- from: Policy
+  verb: covers
+  to: Insured home
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Insured home: policy_id
+- from: Policy
+  verb: is charged through
+  to: Premium movement
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Premium movement: policy_id
+- from: Policy
+  verb: is offered
+  to: Renewal
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Renewal: policy_id
+- from: Policy
+  verb: receives
+  to: Claim
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Claim: policy_id
+- from: Policy
+  verb: records
+  to: Trip
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Trip: policy_id
+- from: Premium movement
+  verb: pays
+  to: Commission line
+  cardinality: one_to_many
+  x-columns:
+    Premium movement: transaction_id
+    Commission line: premium_transaction_id
+- from: Renewal
+  verb: is priced by
+  to: Renewal price
+  cardinality: one_to_one
+  x-columns:
+    Renewal: renewal_id
+    Renewal price: renewal_id
+- from: Insured vehicle
+  verb: is reported through
+  to: Vehicle submission
+  cardinality: one_to_many
+  x-columns:
+    Insured vehicle: vehicle_id
+    Vehicle submission: vehicle_id
+- from: Policy
+  verb: is paid through
+  to: Payment plan
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Payment plan: policy_id
+- from: Policy
+  verb: is passed on in
+  to: Flood cession
+  cardinality: one_to_one
+  x-columns:
+    Policy: policy_id
+    Flood cession: policy_id
+
+concepts:
+  Product:
+    definition: A type of cover sold, for motor or home.
+    identifier: product_code
+  Quote:
+    definition: A price offered to someone.
+    identifier: quote_id
+  Quoted driver:
+    definition: A driver named on a quote, with their age that day.
+    identifier: driver_no
+  Policy:
+    definition: An agreement to insure, from its first day to its last.
+    identifier: policy_id
+    not_to_be_confused_with: Policy version. A claim is checked against the version, not the policy as it is today.
+  Policy version:
+    definition: The terms of a policy between two dates. A change during the year starts a new one.
+    identifier: version_no
+  Cover limit:
+    definition: The most a policy version pays for one kind of loss, and the excess.
+    identifier: cover_id
+    also_called:
+    - Cover
+  Insured vehicle:
+    definition: A vehicle on a policy version, with the dates it was covered.
+    identifier: vehicle_id
+  Insured home:
+    definition: A home on a policy, with its rebuild value.
+    identifier: property_id
+    also_called:
+    - Insured property
+  Premium movement:
+    definition: Money added to or taken off a policy's price.
+    identifier: transaction_id
+    also_called:
+    - Premium transaction
+    not_to_be_confused_with: Commission line, which is what a broker earns on it.
+  Renewal:
+    definition: An invitation to renew, and the decision.
+    identifier: renewal_id
+  Renewal price:
+    definition: The price invited at renewal beside the equivalent new business price.
+    identifier: renewal_id
+    not_to_be_confused_with: Renewal, which is the invitation and the customer's decision.
+  Vehicle submission:
+    definition: A record sent to the national database of insured vehicles, and its answer.
+    identifier: submission_id
