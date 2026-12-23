@@ -788,7 +788,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         for role, name, vreg, inj in parts:
             pty_n += 1
             party_rows[L(c["reported"])].append([f"PTY-{pty_n:06d}", c["id"], role, name, vreg, inj])
-    # planted 29: today's reserve for one open claim arrives as text, not a number. Bronze holds the
+    # planted 29: today's reserve for one open claim arrives as text, not a number. Bronze lands it; Silver holds the
     # row; Gold keeps that claim's last month-end reserve, so the loss ratio does not lose it.
     prior_me = max(me for me in MONTH_ENDS if me < END)
     prior_ids = {r[0] for r in res_rows[prior_me]}
@@ -1210,8 +1210,8 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
     plant("11_complaint_open_past_8_weeks", "Complaints still open after 8 weeks, with no final answer.", "gold_fact_complaint", "flag",
           count=len(late_complaints), catches="open_over_8_weeks = true", complaint_ids=late_complaints)
     if text_reserve:
-        plant("29_reserve_sent_as_text", "Today's reserve for one open claim sent as text (TBC), not a number. Bronze holds it; Gold keeps the last month-end reserve.",
-              "bronze_claims_system_claim_reserve", "quarantine", rule="Type Mismatch: reserve_amount cannot be cast to decimal", claim_id=text_reserve[0], snapshot_date=END.isoformat())
+        plant("29_reserve_sent_as_text", "Today's reserve for one open claim sent as text (TBC), not a number. Bronze lands it as text; Silver holds it; Gold keeps the last month-end reserve.",
+              "silver_claims_system_claim_reserve", "quarantine", rule="Type Mismatch: reserve_amount cannot be cast to decimal", claim_id=text_reserve[0], snapshot_date=END.isoformat())
     extended.emit(W, landed, plant, ok, rng=random.Random(seed + 202), START=START, END=END, DAYS=DAYS, MONTH_ENDS=MONTH_ENDS, policies=policies, claims=claims,
                   renewals=renewals, complaints=complaints, est_versions=est_versions, high_flood=[x[0] for x in DISTRICTS if x[2] == "high"],
                   refusals=refusals, storm_refusal=storm_refusal, no_reason=no_reason, calm_refusal=calm_refusal, forgotten=forgotten, quarter=q,

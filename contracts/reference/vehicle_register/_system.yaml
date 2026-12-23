@@ -51,6 +51,9 @@ materialization:
     format: delta
 
 server:
+  # Bronze lands every column as text, as sent. Types and checks start at Silver.
+  bronze:
+    cast_to_string: true
   # Landing files after a bronze load: off until you uncomment this. Files go to
   # <archive_path>/<table>/success/, and a load that fails to read to .../error/.
   # bronze:
