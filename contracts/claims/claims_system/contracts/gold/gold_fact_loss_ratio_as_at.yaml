@@ -179,6 +179,13 @@ metrics:
   date_column: month_start
   description: 'Claims incurred over premium earned, as known on one valuation date. Filter to one valued_on: summing
     across valuations counts a month more than once.'
+- name: Paid loss ratio as at valuation
+  expression: SUM(paid_claims) / NULLIF(SUM(earned_premium), 0)
+  additivity: non_additive
+  format: 0.0%
+  date_column: month_start
+  description: 'An alternative, not the agreed loss ratio: claims paid over premium earned. It leaves out outstanding
+    reserves, so it reads lower while claims are still open. Filter to one valued_on.'
 dataset: gold_fact_loss_ratio_as_at
 source:
   type: table

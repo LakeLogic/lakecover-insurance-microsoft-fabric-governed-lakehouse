@@ -207,6 +207,13 @@ relationships:
     Claim: claim_id
     Claim payment: claim_id
 - from: Claim
+  verb: is reserved by
+  to: Claim reserve
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Claim reserve: claim_id
+- from: Claim
   verb: gets back
   to: Recovery
   cardinality: one_to_many
@@ -301,6 +308,14 @@ concepts:
   Claim payment:
     definition: Money paid out on a claim.
     identifier: payment_id
+  Claim reserve:
+    definition: Money set aside at a month end for what a claim is still expected to cost.
+    identifier: claim_id
+    not_to_be_confused_with: Claim payment, which is money already paid out.
+  Incurred claims:
+    definition: What claims have cost so far, paid plus still reserved, as known on one valuation date.
+    identifier: incurred_claims
+    not_to_be_confused_with: Paid claims, which leave out the reserve and so undercount open claims.
   Recovery:
     definition: Money that came back on a claim, from another insurer, from salvage or as the excess.
     identifier: recovery_id

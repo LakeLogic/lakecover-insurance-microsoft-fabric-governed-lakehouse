@@ -662,7 +662,10 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
         if c["id"] in (p1["id"], p2["id"]):
             continue  # under review: no payment, open reserve
         n_pay = 1 if c["peril"] in ("windscreen", "accidental_damage") or c is p3 else rng.randrange(1, 4)
-        first = c["reported"] + timedelta(days=rng.randrange(3, 15))
+        # Paid over months, not weeks (2026-12-23): claims still open at a month end carry a real reserve,
+        # so the paid-only loss ratio differs visibly from the agreed incurred one. Same draws, so every
+        # planted problem stays where it was.
+        first = c["reported"] + timedelta(days=rng.randrange(3, 15) * 2)
         if first > END:
             continue
         parts, left = [], c["estimate"]
@@ -675,7 +678,7 @@ def generate(scale: str, out: str, seed: int, days: int | None = None) -> dict:
             if day > END:
                 break
             c["payments"].append((day, amt))
-            day += timedelta(days=rng.randrange(5, 25))
+            day += timedelta(days=rng.randrange(5, 25) * 4)
         if len(c["payments"]) == n_pay and sum(a for _, a in c["payments"]) == c["estimate"]:
             close = c["payments"][-1][0] + timedelta(days=rng.randrange(0, 6))
             if close <= END:
