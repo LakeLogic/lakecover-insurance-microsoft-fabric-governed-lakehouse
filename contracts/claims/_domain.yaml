@@ -213,6 +213,14 @@ relationships:
   x-columns:
     Claim: claim_id
     Claim reserve: claim_id
+- from: Claim payment
+  verb: counts towards
+  to: Incurred claims
+  cardinality: many_to_one
+- from: Claim reserve
+  verb: counts towards
+  to: Incurred claims
+  cardinality: many_to_one
 - from: Claim
   verb: gets back
   to: Recovery
