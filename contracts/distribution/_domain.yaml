@@ -201,6 +201,20 @@ relationships:
   x-columns:
     Broker: broker_id
     Broker review: broker_id
+- from: Broker
+  verb: reports
+  to: Bordereau line
+  cardinality: one_to_many
+  x-columns:
+    Broker: broker_id
+    Bordereau line: broker_id
+- from: Comparison site click
+  verb: leads to
+  to: Quote
+  cardinality: many_to_one
+  x-columns:
+    Comparison site click: quote_id
+    Quote: quote_id
 
 concepts:
   Broker:
@@ -229,3 +243,10 @@ concepts:
   Broker review:
     definition: A check the insurer makes of a broker, with the findings still open.
     identifier: review_id
+  Bordereau line:
+    definition: One policy sale or change listed in a broker's monthly file, with its premium and commission.
+  Comparison site click:
+    definition: A quote request or visit that came from a price comparison site, and what it cost the insurer.
+    identifier: click_id
+    also_called:
+    - Comparison click

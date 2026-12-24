@@ -35,7 +35,7 @@ Ownership is declared in each domain's `_domain.yaml`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lakecover_ontology_dark.svg">
-  <img alt="LakeCover business ontology: 29 concepts; Policy, Claim, Policyholder, Broker and Quote have the most links" src="images/lakecover_ontology_light.svg" width="760">
+  <img alt="LakeCover business ontology: 12 concepts; Policy, Claim, Quote, Policyholder and Product have the most links" src="images/lakecover_ontology_light.svg" width="760">
 </picture>
 
 *Circle size is how many Silver contracts carry the concept's identifier. A shared column name is a hint, not proof of a valid join; the relationships below say how each one joins.*
@@ -58,13 +58,18 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Cover limit | The most a policy version pays for one kind of loss, and the excess. | `cover_id` | Policy | [`silver_policy_admin_cover`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_cover.yaml) |
 | Insured vehicle | A vehicle on a policy version, with the dates it was covered. | `vehicle_id` | Policy | [`silver_policy_admin_insured_vehicle`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_insured_vehicle.yaml) |
 | Insured home | A home on a policy, with its rebuild value. | `property_id` | Policy | [`silver_policy_admin_insured_property`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_insured_property.yaml) |
+| Premium | The yearly price of a policy version, in pounds, including insurance premium tax. | `annual_premium` | Policy | [`silver_policy_admin_policy_version`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_policy_version.yaml) |
+| Earned premium | The part of the yearly premium for days already insured, one 365th for each day in force. | `earned_premium` | Policy | [`gold_fact_exposure_daily`](../contracts/policy/policy_admin/contracts/gold/gold_fact_exposure_daily.yaml) |
 | Premium movement | Money added to or taken off a policy's price. | `transaction_id` | Policy | [`silver_policy_admin_premium_transaction`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_premium_transaction.yaml) |
 | Renewal | An invitation to renew, and the decision. | `renewal_id` | Policy | [`silver_policy_admin_renewal`](../contracts/policy/policy_admin/contracts/silver/silver_policy_admin_renewal.yaml) |
 | Renewal price | The price invited at renewal beside the equivalent new business price. | `renewal_id` | Policy | [`silver_renewal_pricing_renewal_price`](../contracts/policy/renewal_pricing/contracts/silver/silver_renewal_pricing_renewal_price.yaml) |
 | Vehicle submission | A record sent to the national database of insured vehicles, and its answer. | `submission_id` | Policy | [`silver_insured_vehicle_database_vehicle_submission`](../contracts/policy/insured_vehicle_database/contracts/silver/silver_insured_vehicle_database_vehicle_submission.yaml) |
+| Policy schedule | The document sent to a customer that sets out their cover and premium, at the start and after each change. | No single column | Policy | [`silver_policy_documents_schedule`](../contracts/policy/policy_documents/contracts/silver/silver_policy_documents_schedule.yaml) |
 | Claim | A loss reported on a policy. | `claim_id` | Claims | [`silver_claims_system_claim`](../contracts/claims/claims_system/contracts/silver/silver_claims_system_claim.yaml) |
 | Claim party | A person involved in a claim, such as a driver or witness. | `party_id` | Claims | [`silver_claims_system_claim_party`](../contracts/claims/claims_system/contracts/silver/silver_claims_system_claim_party.yaml) |
 | Claim payment | Money paid out on a claim. | `payment_id` | Claims | [`silver_claims_system_claim_payment`](../contracts/claims/claims_system/contracts/silver/silver_claims_system_claim_payment.yaml) |
+| Claim reserve | Money set aside at a month end for what a claim is still expected to cost. | `claim_id` | Claims | [`silver_claims_system_claim_reserve`](../contracts/claims/claims_system/contracts/silver/silver_claims_system_claim_reserve.yaml) |
+| Incurred claims | What claims have cost so far, paid plus still reserved, as known on one valuation date. | `incurred_claims` | Claims | [`gold_fact_loss_ratio_as_at`](../contracts/claims/claims_system/contracts/gold/gold_fact_loss_ratio_as_at.yaml) |
 | Recovery | Money that came back on a claim, from another insurer, from salvage or as the excess. | `recovery_id` | Claims | [`silver_claims_system_recovery`](../contracts/claims/claims_system/contracts/silver/silver_claims_system_recovery.yaml) |
 | Repair estimate | A garage's price to repair a vehicle. | `EstimateId` | Claims | [`silver_repair_network_repair_estimate`](../contracts/claims/repair_network/contracts/silver/silver_repair_network_repair_estimate.yaml) |
 | Trip | One journey recorded by an in-car device. | `trip_id` | Claims | [`silver_telematics_trip`](../contracts/claims/telematics/contracts/silver/silver_telematics_trip.yaml) |
@@ -74,14 +79,19 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Supplier job | Work given to a supplier on a claim. | `job_id` | Claims | [`silver_supplier_network_supplier_job`](../contracts/claims/supplier_network/contracts/silver/silver_supplier_network_supplier_job.yaml) |
 | Supplier invoice | What a supplier charged for a job. | `invoice_id` | Claims | [`silver_supplier_network_supplier_invoice`](../contracts/claims/supplier_network/contracts/silver/silver_supplier_network_supplier_invoice.yaml) |
 | Hire vehicle | A courtesy car or credit hire vehicle used while a repair is under way. | `hire_id` | Claims | [`silver_supplier_network_hire_vehicle`](../contracts/claims/supplier_network/contracts/silver/silver_supplier_network_hire_vehicle.yaml) |
+| Claim document | A photo of the damage sent in to support a claim, with the date it was taken. | No single column | Claims | [`silver_fnol_claim_document`](../contracts/claims/fnol/contracts/silver/silver_fnol_claim_document.yaml) |
+| Claim form | The form that first tells the insurer about a loss, with its date, cause and estimated cost. | No single column | Claims | [`silver_fnol_claim_form`](../contracts/claims/fnol/contracts/silver/silver_fnol_claim_form.yaml) |
 | Broker | A firm that sells policies for the insurer. | `broker_id` | Distribution | [`silver_broker_portal_broker`](../contracts/distribution/broker_portal/contracts/silver/silver_broker_portal_broker.yaml) |
 | Broker submission | Business a broker sent in, and what became of it. | `submission_id` | Distribution | [`silver_broker_portal_submission`](../contracts/distribution/broker_portal/contracts/silver/silver_broker_portal_submission.yaml) |
 | Commission line | What a broker earns on one premium movement. | `commission_id` | Distribution | [`silver_broker_portal_commission`](../contracts/distribution/broker_portal/contracts/silver/silver_broker_portal_commission.yaml) |
 | Broker statement | The slip sent with a broker's monthly file: how many lines and how much premium it should hold. | `bdx_period` | Distribution | [`silver_bordereaux_bordereau_control`](../contracts/distribution/bordereaux/contracts/silver/silver_bordereaux_bordereau_control.yaml) |
 | Binding agreement | What a broker may agree on the insurer's behalf, with its limits and dates. | `agreement_id` | Distribution | [`silver_delegated_authority_binding_agreement`](../contracts/distribution/delegated_authority/contracts/silver/silver_delegated_authority_binding_agreement.yaml) |
 | Broker review | A check the insurer makes of a broker, with the findings still open. | `review_id` | Distribution | [`silver_delegated_authority_broker_review`](../contracts/distribution/delegated_authority/contracts/silver/silver_delegated_authority_broker_review.yaml) |
+| Bordereau line | One policy sale or change listed in a broker's monthly file, with its premium and commission. | No single column | Distribution | [`gold_fact_bordereau_line`](../contracts/distribution/bordereaux/contracts/gold/gold_fact_bordereau_line.yaml) |
+| Comparison site click | A quote request or visit that came from a price comparison site, and what it cost the insurer. | `click_id` | Distribution | [`silver_comparison_sites_comparison_click`](../contracts/distribution/comparison_sites/contracts/silver/silver_comparison_sites_comparison_click.yaml) |
 | Fraud score | How likely a claim is to be fraudulent, scored when reported and at each update. | `score_id` | Fraud | [`silver_fraud_scoring_fraud_score`](../contracts/fraud/fraud_scoring/contracts/silver/silver_fraud_scoring_fraud_score.yaml) |
 | Investigation | An investigator's report on a claim. | `file_path` | Fraud | [`silver_investigations_investigation`](../contracts/fraud/investigations/contracts/silver/silver_investigations_investigation.yaml) |
+| Fraud referral | A claim passed to the counter-fraud team because its fraud score was too high. | `claim_id` | Fraud | [`silver_fraud_scoring_fraud_referral`](../contracts/fraud/fraud_scoring/contracts/silver/silver_fraud_scoring_fraud_referral.yaml) |
 | Ledger account | A line in the chart of accounts. | `gl_account_code` | Finance | [`silver_general_ledger_gl_account`](../contracts/finance/general_ledger/contracts/silver/silver_general_ledger_gl_account.yaml) |
 | Journal line | One debit or credit in the ledger. | `journal_id` | Finance | [`silver_general_ledger_journal_entry`](../contracts/finance/general_ledger/contracts/silver/silver_general_ledger_journal_entry.yaml) |
 | Reinsurance treaty | An agreement that passes part of the risk to another insurer. | `treaty_id` | Finance | [`silver_reinsurance_treaty`](../contracts/finance/reinsurance/contracts/silver/silver_reinsurance_treaty.yaml) |
@@ -91,6 +101,7 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Instalment | One direct debit due on a payment plan. | `instalment_id` | Finance | [`silver_instalments_instalment`](../contracts/finance/instalments/contracts/silver/silver_instalments_instalment.yaml) |
 | Payment message | A reminder, an offer of help or a cancellation notice about a missed payment. | `contact_id` | Finance | [`silver_instalments_payment_contact`](../contracts/finance/instalments/contracts/silver/silver_instalments_payment_contact.yaml) |
 | Flood cession | A home passed to the national flood reinsurance scheme. | `cession_ref` | Finance | [`silver_reinsurance_desk_flood_cession`](../contracts/finance/reinsurance_desk/contracts/silver/silver_reinsurance_desk_flood_cession.yaml) |
+| Journal | A set of ledger entries posted together, where debits must equal credits. | `journal_id` | Finance | [`gold_fact_journal`](../contracts/finance/general_ledger/contracts/gold/gold_fact_journal.yaml) |
 | Vehicle model | A make and model, with its insurance group. | `vehicle_model_code` | Reference | [`silver_vehicle_register_vehicle_model`](../contracts/reference/vehicle_register/contracts/silver/silver_vehicle_register_vehicle_model.yaml) |
 | Postcode district | An area, with its flood and theft risk. | `postcode_district` | Reference | [`silver_postcode_risk_postcode_risk`](../contracts/reference/postcode_risk/contracts/silver/silver_postcode_risk_postcode_risk.yaml) |
 
@@ -111,11 +122,16 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Policy covers Insured vehicle | `policy_id` | one to many |
 | Policy covers Insured home | `policy_id` | one to many |
 | Policy is charged through Premium movement | `policy_id` | one to many |
+| Policy version is priced at Premium | not recorded | one to one |
+| Policy earns Earned premium | `policy_id` | one to many |
 | Policy is offered Renewal | `policy_id` | one to many |
 | Vehicle model describes Insured vehicle | `vehicle_model_code` | one to many |
 | Policy receives Claim | `policy_id` | one to many |
 | Claim involves Claim party | `claim_id` | one to many |
 | Claim is paid by Claim payment | `claim_id` | one to many |
+| Claim is reserved by Claim reserve | `claim_id` | one to many |
+| Claim payment counts towards Incurred claims | not recorded | many to one |
+| Claim reserve counts towards Incurred claims | not recorded | many to one |
 | Claim gets back Recovery | `claim_id` | one to many |
 | Claim is priced by Repair estimate | `claim_id` = `ClaimId` | one to many |
 | Claim is scored by Fraud score | `claim_id` | one to many |
@@ -148,6 +164,16 @@ Ownership is declared in each domain's `_domain.yaml`.
 | Payment plan is collected in Instalment | `plan_id` | one to many |
 | Payment plan is chased by Payment message | `plan_id` | one to many |
 | Policy is passed on in Flood cession | `policy_id` | one to one |
+| Claim is supported by Claim document | `claim_id` | one to many |
+| Claim is first reported on Claim form | `claim_id` | one to many |
+| Broker reports Bordereau line | `broker_id` | one to many |
+| Policy is listed on Bordereau line | `policy_id` | one to many |
+| Comparison site click leads to Quote | `quote_id` | many to one |
+| Journal is made up of Journal line | `journal_id` | one to many |
+| Fraud score triggers Fraud referral | `score_id` | one to one |
+| Policy version is set out in Policy schedule | not recorded | one to one |
+| Policy is complained about in Complaint | `policy_id` | one to many |
+| Product is priced in Quote | `product_code` | one to many |
 
 ### Agreed metrics
 

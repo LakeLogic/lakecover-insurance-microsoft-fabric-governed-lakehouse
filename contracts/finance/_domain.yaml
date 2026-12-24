@@ -218,6 +218,13 @@ relationships:
   x-columns:
     Payment plan: plan_id
     Payment message: plan_id
+- from: Journal
+  verb: is made up of
+  to: Journal line
+  cardinality: one_to_many
+  x-columns:
+    Journal: journal_id
+    Journal line: journal_id
 
 concepts:
   Ledger account:
@@ -255,3 +262,6 @@ concepts:
   Flood cession:
     definition: A home passed to the national flood reinsurance scheme.
     identifier: cession_ref
+  Journal:
+    definition: A set of ledger entries posted together, where debits must equal credits.
+    identifier: journal_id

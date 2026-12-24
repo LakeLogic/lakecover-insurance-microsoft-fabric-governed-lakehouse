@@ -305,6 +305,20 @@ relationships:
   x-columns:
     Claim: claim_id
     Hire vehicle: claim_id
+- from: Claim
+  verb: is supported by
+  to: Claim document
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Claim document: claim_id
+- from: Claim
+  verb: is first reported on
+  to: Claim form
+  cardinality: one_to_many
+  x-columns:
+    Claim: claim_id
+    Claim form: claim_id
 
 concepts:
   Claim:
@@ -353,3 +367,11 @@ concepts:
   Hire vehicle:
     definition: A courtesy car or credit hire vehicle used while a repair is under way.
     identifier: hire_id
+  Claim document:
+    definition: A photo of the damage sent in to support a claim, with the date it was taken.
+    also_called:
+    - Damage photo
+  Claim form:
+    definition: The form that first tells the insurer about a loss, with its date, cause and estimated cost.
+    also_called:
+    - First notice of loss

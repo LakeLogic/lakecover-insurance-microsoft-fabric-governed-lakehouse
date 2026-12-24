@@ -130,3 +130,15 @@ concepts:
   Investigation:
     definition: An investigator's report on a claim.
     identifier: file_path
+  Fraud referral:
+    definition: A claim passed to the counter-fraud team because its fraud score was too high.
+    identifier: claim_id
+relationships:
+- from: Fraud score
+  verb: triggers
+  to: Fraud referral
+  cardinality: one_to_one
+  x-columns:
+    Fraud score: score_id
+    Fraud referral: score_id
+

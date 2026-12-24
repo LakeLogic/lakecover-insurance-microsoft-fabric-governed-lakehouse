@@ -239,6 +239,17 @@ relationships:
   x-columns:
     Policy: policy_id
     Premium movement: policy_id
+- from: Policy version
+  verb: is priced at
+  to: Premium
+  cardinality: one_to_one
+- from: Policy
+  verb: earns
+  to: Earned premium
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Earned premium: policy_id
 - from: Policy
   verb: is offered
   to: Renewal
@@ -295,6 +306,31 @@ relationships:
   x-columns:
     Policy: policy_id
     Flood cession: policy_id
+- from: Policy
+  verb: is listed on
+  to: Bordereau line
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Bordereau line: policy_id
+- from: Policy version
+  verb: is set out in
+  to: Policy schedule
+  cardinality: one_to_one
+- from: Policy
+  verb: is complained about in
+  to: Complaint
+  cardinality: one_to_many
+  x-columns:
+    Policy: policy_id
+    Complaint: policy_id
+- from: Product
+  verb: is priced in
+  to: Quote
+  cardinality: one_to_many
+  x-columns:
+    Product: product_code
+    Quote: product_code
 
 concepts:
   Product:
@@ -326,6 +362,16 @@ concepts:
     identifier: property_id
     also_called:
     - Insured property
+  Premium:
+    definition: The yearly price of a policy version, in pounds, including insurance premium tax.
+    identifier: annual_premium
+    also_called:
+    - Annual premium
+    not_to_be_confused_with: Earned premium, which counts only the days already insured.
+  Earned premium:
+    definition: The part of the yearly premium for days already insured, one 365th for each day in force.
+    identifier: earned_premium
+    not_to_be_confused_with: Written premium, which counts the whole amount when it is charged.
   Premium movement:
     definition: Money added to or taken off a policy's price.
     identifier: transaction_id
@@ -342,3 +388,8 @@ concepts:
   Vehicle submission:
     definition: A record sent to the national database of insured vehicles, and its answer.
     identifier: submission_id
+  Policy schedule:
+    definition: The document sent to a customer that sets out their cover and premium, at the start and after each
+      change.
+    also_called:
+    - Schedule
