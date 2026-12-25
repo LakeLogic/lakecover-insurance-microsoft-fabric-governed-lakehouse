@@ -65,7 +65,7 @@ def test_another_seed_changes_the_data(tmp_path):
 def test_manifest_lists_every_planted_problem(run):
     out, m = run
     assert m["synthetic"] is True
-    assert [int(k.split("_")[0]) for k in m["planted"]] == list(range(1, 29))
+    assert [int(k.split("_")[0]) for k in m["planted"]] == list(range(1, 30))
     on_disk = json.load(open(os.path.join(out, "manifest.json"), encoding="utf-8"))
     assert on_disk["planted"].keys() == m["planted"].keys()
     for p in m["planted"].values():
@@ -212,6 +212,12 @@ def test_18_the_refusal_has_no_reason(run):
     cid = m["planted"]["18_refusal_without_reason"]["claim_id"]
     got = [r for r in rows(out, "claims", "claim_decisions", "claim_decision") if r["claim_id"] == cid]
     assert got and not got[-1]["reason"]
+
+
+def test_29_one_reserve_is_sent_as_text(run):
+    out, m = run
+    sent = [r for r in rows(out, "claims", "claims_system", "claim_reserve") if r["reserve_amount"] == "TBC"]
+    assert [r["claim_id"] for r in sent] == [m["planted"]["29_reserve_sent_as_text"]["claim_id"]]
 
 
 def test_the_ratios_are_ones_an_insurer_would_recognise(run):

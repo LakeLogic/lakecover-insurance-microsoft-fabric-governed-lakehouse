@@ -206,6 +206,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_claims",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -426,6 +433,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_claims",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -645,6 +659,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_claims",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }

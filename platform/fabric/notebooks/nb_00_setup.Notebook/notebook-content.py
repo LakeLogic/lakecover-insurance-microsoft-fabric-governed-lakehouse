@@ -16,6 +16,10 @@
     "name": {
       "parameterName": "default_lakehouse",
       "defaultValue": "lakecover_customer"
+    },
+    "workspaceId": {
+      "parameterName": "default_lakehouse_workspace",
+      "defaultValue": ""
     }
   }
 }
@@ -125,7 +129,7 @@ try:
     _written = 0
     _only = str(globals().get('domain') or '').strip()
     for _rel, _b64 in sorted(_manifest.items()):
-        if _only and not _rel.startswith(_only + '/'):
+        if _only and not _rel.startswith((_only + '/', 'reprocess/')):
             continue
         _data = base64.b64decode(_b64)
         _fp = f"{FILES}/_contracts/{_rel}"
@@ -172,13 +176,15 @@ def _list_domains():
     try:
         names = [f.name.rstrip("/") for f in notebookutils.fs.ls("Files/_contracts")
                  if getattr(f, 'isDir', False)]
+        names = [n for n in names if n != 'reprocess']  # request files, not a domain
         if names:
             return sorted(names)
     except Exception:
         pass
     try:
         base = f"{FILES}/_contracts"
-        return sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)))
+        return sorted(d for d in os.listdir(base)
+                      if d != 'reprocess' and os.path.isdir(os.path.join(base, d)))
     except Exception:
         return []
 

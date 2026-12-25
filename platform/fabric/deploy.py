@@ -137,6 +137,17 @@ def _contracts_src():
                  if (d / n).is_dir()), ROOT / "_contracts")
 
 
+def _deployed_files():
+    """[(path under the contracts folder, bytes)]: the contract tree, and the reprocess requests
+    from ``reprocess/`` beside it, which the next scheduled run of each listed table carries out."""
+    src = _contracts_src()
+    files = [(f.relative_to(src).as_posix(), f) for f in sorted(src.rglob("*")) if f.is_file()]
+    requests_dir = src.parent / "reprocess"
+    if requests_dir.is_dir():
+        files += [("reprocess/" + f.name, f) for f in sorted(requests_dir.glob("*.y*ml"))]
+    return [(rel, f.read_bytes()) for rel, f in files]
+
+
 def refresh_embedded_contracts(content):
     """The setup notebook with its embedded contracts rebuilt from the repo's contract tree.
 
@@ -149,9 +160,7 @@ def refresh_embedded_contracts(content):
         return content
     start += len(marker)
     end = content.index(b'"', start)
-    src = _contracts_src()
-    files = {f.relative_to(src).as_posix(): base64.b64encode(f.read_bytes()).decode("ascii")
-             for f in sorted(src.rglob("*")) if f.is_file()}
+    files = {rel: base64.b64encode(data).decode("ascii") for rel, data in _deployed_files()}
     payload = base64.b64encode(json.dumps(files, separators=(",", ":")).encode("utf-8"))
     return content[:start] + payload + content[end:]
 
@@ -171,18 +180,21 @@ def upload_contracts(store_tok, workspace, lakehouse):
 
     The destination folder is stamped in at render time and matches what the notebooks in
     this bundle read — under an artifact prefix both move together. A lakehouse per domain:
-    each domain's folder goes into ``<lakehouse>_<domain>`` and nowhere else.
+    each domain's folder goes into ``<lakehouse>_<domain>`` and nowhere else. A reprocess
+    request can list tables of several domains, so it goes to every lakehouse.
     """
-    src = _contracts_src()
     n = 0
-    for f in sorted(src.rglob("*")):
-        if f.is_dir():
-            continue
-        rel = f.relative_to(src).as_posix()
-        domain = rel.split("/", 1)[0]
-        target = f"{lakehouse}_{domain}" if DOMAIN_LAKEHOUSES else lakehouse
-        _put_file(store_tok, f"{ONELAKE}/{workspace}/{target}.Lakehouse/Files/_contracts/{rel}",
-                  f.read_bytes())
+    for rel, data in _deployed_files():
+        folder = rel.split("/", 1)[0]
+        if not DOMAIN_LAKEHOUSES:
+            targets = [lakehouse]
+        elif folder == "reprocess":
+            targets = [f"{lakehouse}_{d}" for d in DOMAIN_LAKEHOUSES]
+        else:
+            targets = [f"{lakehouse}_{folder}"]
+        for target in targets:
+            _put_file(store_tok, f"{ONELAKE}/{workspace}/{target}.Lakehouse/Files/_contracts/{rel}",
+                      data)
         n += 1
     print(f"  uploaded {n} contract files into Files/_contracts")
 
@@ -425,6 +437,15 @@ def import_notebook(tok, wid, name, content, platform, lid, folder_id=None, lake
     # git source (notebook-content.py), and the run then has no /lakehouse/default.
     nb = _git_source_to_ipynb(content.decode("utf-8"))
     nb["metadata"]["dependencies"] = {"lakehouse": _lakehouse_binding(wid, lid, lakehouse_name)}
+    # A run by hand sees the other domains' lakehouses only when its session names the workspace.
+    first = nb["cells"][0]
+    if first["source"].startswith("%%configure"):
+        head, conf = first["source"].split(chr(10), 1)
+        conf = json.loads(conf)
+        workspace = (conf.get("defaultLakehouse") or {}).get("workspaceId")
+        if isinstance(workspace, dict) and not workspace.get("defaultValue"):
+            workspace["defaultValue"] = wid
+            first["source"] = head + chr(10) + json.dumps(conf, indent=2)
     return _create_or_update(tok, wid, "notebooks", name, {"format": "ipynb", "parts": _parts([
         ("notebook-content.ipynb", json.dumps(nb, ensure_ascii=False).encode("utf-8")),
         (".platform", _renamed_platform(platform, name)),

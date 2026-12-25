@@ -146,6 +146,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_reference",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -320,6 +327,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_reference",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -496,6 +510,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_reference",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -670,6 +691,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_customer",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -846,6 +874,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_policy",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -1020,6 +1055,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_policy",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -1196,6 +1238,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_policy",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -1370,6 +1419,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_distribution",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -1546,6 +1602,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_distribution",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -1720,6 +1783,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_distribution",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -1896,6 +1966,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_fraud",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -2070,6 +2147,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_fraud",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -2246,6 +2330,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_fraud",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -2420,6 +2511,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_claims",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -2596,6 +2694,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_claims",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -2770,6 +2875,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_claims",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }
@@ -2946,6 +3058,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_claims",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -3121,6 +3240,13 @@
                   "default_lakehouse": {
                     "value": "lakecover_finance",
                     "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
+                    "type": "string"
                   }
                 }
               },
@@ -3295,6 +3421,13 @@
                   },
                   "default_lakehouse": {
                     "value": "lakecover_finance",
+                    "type": "string"
+                  },
+                  "default_lakehouse_workspace": {
+                    "value": {
+                      "value": "@pipeline().DataFactory",
+                      "type": "Expression"
+                    },
                     "type": "string"
                   }
                 }

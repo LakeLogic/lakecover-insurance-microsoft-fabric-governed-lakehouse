@@ -16,6 +16,10 @@
     "name": {
       "parameterName": "default_lakehouse",
       "defaultValue": "lakecover_customer"
+    },
+    "workspaceId": {
+      "parameterName": "default_lakehouse_workspace",
+      "defaultValue": ""
     }
   }
 }

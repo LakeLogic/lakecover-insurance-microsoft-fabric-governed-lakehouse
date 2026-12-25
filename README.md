@@ -178,6 +178,7 @@ The data generator plants these on purpose, so you can see each check catch some
 | Cover stopped three days after a missed payment, with no help offered | Kept, with the result `stopped_without_help`, in `gold_fact_instalment_plan` |
 | Two missed payments and no contact with the customer | Kept, with the result `missed_no_contact`, in `gold_fact_instalment_plan` |
 | A claim turned down with no reason written down | Quarantined in `silver_claim_decisions_claim_decision` |
+| A reserve sent as text (TBC) | Landed as text in Bronze, quarantined in `silver_claims_system_claim_reserve` |
 | A drying or repair job nobody has started | Kept, with the result `not_started`, in `gold_fact_supplier_job` |
 | One job invoiced twice | Kept, with the result `invoiced_twice`, in `gold_fact_supplier_job` |
 | A hire car paid for long after the repair was finished | Kept, with the result `ran_on`, in `gold_fact_hire_vehicle` |
