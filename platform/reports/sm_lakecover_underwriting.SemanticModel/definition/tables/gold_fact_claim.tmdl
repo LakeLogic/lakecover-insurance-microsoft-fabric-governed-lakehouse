@@ -1,4 +1,4 @@
-/// One row per claim. Claims caught by the planted checks are quarantined, so they are not here.
+/// One row per claim. Claims that fail a quality check are quarantined, so they are not here.
 /// From contracts/claims/claims_system/contracts/gold/gold_fact_claim.yaml.
 table gold_fact_claim
 	lineageTag: 92a00f37-5dad-541b-aa4b-8056d893a014

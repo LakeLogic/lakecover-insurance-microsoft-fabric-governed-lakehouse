@@ -121,7 +121,7 @@ quality:
   - name: refusal_has_reason
     sql: decision NOT IN ('declined', 'partly_accepted') OR reason IS NOT NULL
     category: completeness
-    description: 'A claim turned down, in full or in part, says why (planted: one does not).'
+    description: 'A claim turned down, in full or in part, says why.'
   - name: agreed_within_claimed
     sql: agreed_amount <= claimed_amount
     category: consistency
