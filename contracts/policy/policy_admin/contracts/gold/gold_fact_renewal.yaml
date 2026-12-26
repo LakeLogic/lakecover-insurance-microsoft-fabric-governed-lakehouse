@@ -87,7 +87,7 @@ links:
   type: table
   path: table:{silver_root}.{silver_layer}_policy_admin_product
 materialization:
-  strategy: overwrite
+  strategy: merge
 metrics:
 - name: Renewals decided
   aggregation: count

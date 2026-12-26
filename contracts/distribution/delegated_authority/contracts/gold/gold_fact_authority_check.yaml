@@ -94,7 +94,7 @@ source:
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
   load_mode: full
 materialization:
-  strategy: overwrite
+  strategy: merge
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:

@@ -56,7 +56,8 @@ transformations:
     by:
     - party_id
     sort_by:
-    - party_id
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_claims_system_claim_party
 source:

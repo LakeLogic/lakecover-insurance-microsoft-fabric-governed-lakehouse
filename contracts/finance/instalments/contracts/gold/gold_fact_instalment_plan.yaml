@@ -137,7 +137,7 @@ source:
   path: table:{silver_root}.{silver_layer}_instalments_instalment_plan
   load_mode: full
 materialization:
-  strategy: overwrite
+  strategy: merge
 metadata:
   run_log_table: '{domain_catalog}.lakelogic_run_log'
 compliance:

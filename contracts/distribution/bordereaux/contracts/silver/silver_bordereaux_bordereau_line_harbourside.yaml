@@ -89,14 +89,15 @@ transformations:
     'dd/MM/yyyy') AS inception_date, TO_DATE(EndDate, 'dd/MM/yyyy') AS expiry_date, CASE MovementType WHEN 'New
     Business' THEN 'new_business' WHEN 'Adjustment' THEN 'mid_term_adjustment' WHEN 'Cancellation' THEN 'cancellation'
     WHEN 'Renewal' THEN 'renewal' END AS transaction_type, CAST(GrossPremiumGBP AS DECIMAL(12, 2)) AS gross_premium,
-    CAST(CommissionGBP AS DECIMAL(12, 2)) AS commission, CAST(IPTGBP AS DECIMAL(12, 2)) AS ipt FROM source
+    CAST(CommissionGBP AS DECIMAL(12, 2)) AS commission, CAST(IPTGBP AS DECIMAL(12, 2)) AS ipt, _lakelogic_processed_at, _lakelogic_source FROM source
 - deduplicate:
     by:
     - broker_id
     - bdx_period
     - line_no
     sort_by:
-    - line_no
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_bordereaux_bordereau_line_harbourside
 source:

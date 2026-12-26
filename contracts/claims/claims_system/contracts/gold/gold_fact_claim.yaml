@@ -189,7 +189,7 @@ links:
   type: table
   path: table:`{domain_catalog_prefix}_fraud`.{silver_layer}.{silver_layer}_fraud_scoring_fraud_referral
 materialization:
-  strategy: overwrite
+  strategy: merge
 metrics:
 - name: Claims reported
   aggregation: count

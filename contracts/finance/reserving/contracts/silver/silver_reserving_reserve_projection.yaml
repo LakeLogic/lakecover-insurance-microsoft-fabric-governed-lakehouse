@@ -87,7 +87,8 @@ transformations:
     - line
     - loss_month
     sort_by:
-    - valued_on
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_reserving_reserve_projection
 source:

@@ -85,7 +85,11 @@ links:
   type: table
   path: table:{silver_root}.{silver_layer}_policy_admin_premium_transaction
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - exposure_date
 metrics:
 - name: Earned premium
   aggregation: sum

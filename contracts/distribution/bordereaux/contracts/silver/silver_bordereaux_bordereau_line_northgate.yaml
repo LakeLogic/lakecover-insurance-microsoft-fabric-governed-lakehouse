@@ -87,14 +87,15 @@ transformations:
     AS policyholder_name, CAST(inception_date AS DATE) AS inception_date, CAST(expiry_date AS DATE) AS expiry_date,
     CASE transaction_type WHEN 'NB' THEN 'new_business' WHEN 'MTA' THEN 'mid_term_adjustment' WHEN 'CAN' THEN 'cancellation'
     WHEN 'REN' THEN 'renewal' END AS transaction_type, CAST(gross_premium AS DECIMAL(12, 2)) AS gross_premium, CAST(commission
-    AS DECIMAL(12, 2)) AS commission, CAST(ipt AS DECIMAL(12, 2)) AS ipt FROM source
+    AS DECIMAL(12, 2)) AS commission, CAST(ipt AS DECIMAL(12, 2)) AS ipt, _lakelogic_processed_at, _lakelogic_source FROM source
 - deduplicate:
     by:
     - broker_id
     - bdx_period
     - line_no
     sort_by:
-    - line_no
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_bordereaux_bordereau_line_northgate
 source:

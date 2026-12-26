@@ -89,7 +89,11 @@ transformations:
     SELECT month, month_start, product_code, line, broker_id, earned_premium, earned_exposure_years, claim_count, incurred_claims
     FROM source WHERE is_latest_valuation
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - month
 metrics:
 - name: Loss ratio
   expression: SUM(incurred_claims) / NULLIF(SUM(earned_premium), 0)

@@ -81,7 +81,11 @@ links:
   type: table
   path: table:{silver_root}.{silver_layer}_claims_system_claim_payment
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - snapshot_date
 metrics:
 - name: Outstanding reserves
   aggregation: sum

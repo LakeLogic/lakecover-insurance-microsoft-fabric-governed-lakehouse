@@ -56,7 +56,8 @@ transformations:
     by:
     - vehicle_id
     sort_by:
-    - vehicle_id
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_policy_admin_insured_vehicle
 source:

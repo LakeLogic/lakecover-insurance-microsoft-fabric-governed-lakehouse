@@ -171,7 +171,11 @@ links:
   type: table
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - valued_on
 metrics:
 - name: Loss ratio as at valuation
   expression: SUM(incurred_claims) / NULLIF(SUM(earned_premium), 0)

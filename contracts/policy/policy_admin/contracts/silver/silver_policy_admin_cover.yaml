@@ -50,7 +50,8 @@ transformations:
     by:
     - cover_id
     sort_by:
-    - cover_id
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_policy_admin_cover
 source:

@@ -96,7 +96,12 @@ links:
   type: table
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - broker_id
+    - bdx_period
 dataset: gold_fact_bordereau_line
 source:
   type: table

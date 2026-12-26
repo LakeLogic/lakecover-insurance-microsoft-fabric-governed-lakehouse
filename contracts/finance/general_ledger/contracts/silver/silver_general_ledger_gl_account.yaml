@@ -41,7 +41,8 @@ transformations:
     by:
     - gl_account_code
     sort_by:
-    - gl_account_code
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_general_ledger_gl_account
 source:

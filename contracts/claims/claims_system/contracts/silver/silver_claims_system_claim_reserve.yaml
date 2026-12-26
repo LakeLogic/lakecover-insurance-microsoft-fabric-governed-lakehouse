@@ -56,7 +56,8 @@ transformations:
     - claim_id
     - snapshot_date
     sort_by:
-    - snapshot_date
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 materialization:
   partition_by:

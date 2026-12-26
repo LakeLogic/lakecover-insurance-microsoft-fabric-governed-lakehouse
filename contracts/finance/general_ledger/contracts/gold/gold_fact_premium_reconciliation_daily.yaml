@@ -65,7 +65,7 @@ links:
   type: table
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_premium_transaction
 materialization:
-  strategy: overwrite
+  strategy: merge
 dataset: gold_fact_premium_reconciliation_daily
 source:
   type: table

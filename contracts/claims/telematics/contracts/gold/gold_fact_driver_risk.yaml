@@ -74,7 +74,7 @@ links:
   type: table
   path: table:{gold_root}.{gold_layer}_fact_claim
 materialization:
-  strategy: overwrite
+  strategy: merge
 dataset: gold_fact_driver_risk
 source:
   type: table

@@ -76,7 +76,7 @@ links:
   type: table
   path: table:{silver_root}.{silver_layer}_general_ledger_journal_entry
 materialization:
-  strategy: overwrite
+  strategy: merge
 metrics:
 - name: Combined ratio
   expression: (SUM(incurred_claims) + SUM(commission) + SUM(expenses)) / NULLIF(SUM(earned_premium), 0)

@@ -62,7 +62,8 @@ transformations:
     by:
     - file_path
     sort_by:
-    - file_path
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_fnol_claim_form
 source:

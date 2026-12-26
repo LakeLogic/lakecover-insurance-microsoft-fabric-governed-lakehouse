@@ -62,7 +62,8 @@ transformations:
     by:
     - renewal_id
     sort_by:
-    - renewal_id
+    - _lakelogic_processed_at
+    - _lakelogic_source
     order: desc
 dataset: silver_policy_admin_renewal
 source:

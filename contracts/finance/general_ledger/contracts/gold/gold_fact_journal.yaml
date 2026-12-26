@@ -62,7 +62,7 @@ transformations:
       SUM(debit) AS total_debit, SUM(credit) AS total_credit, SUM(debit) - SUM(credit) AS difference
     FROM source GROUP BY journal_id
 materialization:
-  strategy: overwrite
+  strategy: merge
 dataset: gold_fact_journal
 source:
   type: table

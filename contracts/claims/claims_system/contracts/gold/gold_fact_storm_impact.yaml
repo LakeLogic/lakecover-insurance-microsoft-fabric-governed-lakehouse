@@ -75,7 +75,11 @@ links:
   type: table
   path: table:{gold_root}.{gold_layer}_fact_claim
 materialization:
-  strategy: overwrite
+  strategy: merge
+  deletion:
+    strategy: snapshot_reconcile
+    scope:
+    - event_id
 dataset: gold_fact_storm_impact
 source:
   type: table
