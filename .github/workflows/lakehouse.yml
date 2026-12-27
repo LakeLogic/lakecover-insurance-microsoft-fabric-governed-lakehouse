@@ -34,7 +34,8 @@ jobs:
           ./gitleaks detect --source . --redact --verbose --no-banner
   deploy-dev:
     needs: [validate, secret-scan]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Skipped until the repository variable DEPLOY_DEV is true, so a copy with no platform connected stays green.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_DEV == 'true'
     runs-on: ubuntu-latest
     environment: dev
     permissions:

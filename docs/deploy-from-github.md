@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-`.github/workflows/lakehouse.yml` is this repository's one pipeline. On every pull request and every push to `main` it validates the project and scans it for secrets. A merge to `main` deploys to `dev`. `prod` deploys only by hand (Actions, Lakehouse, Run workflow), and only after a required reviewer approves it - **once you add that approval below. Until then it deploys without waiting.**
+`.github/workflows/lakehouse.yml` is this repository's one pipeline. On every pull request and every push to `main` it validates the project and scans it for secrets. A merge to `main` deploys to `dev` once the repository variable `DEPLOY_DEV` is `true`. `prod` deploys only by hand (Actions, Lakehouse, Run workflow), and only after a required reviewer approves it - **once you add that approval below. Until then it deploys without waiting.**
 
 Before the first deploy, set up one Microsoft Entra app registration per environment. The pipeline signs in as it with GitHub's own short-lived token, so no password is stored anywhere.
 
@@ -17,4 +17,4 @@ The deploy runs `platform/fabric/deploy.py --environment <env>`: it creates the 
 
 If your security team has not set up federation yet, add an environment secret `AZURE_CLIENT_SECRET` (a client secret for the same app) instead of the federated credential; the pipeline then signs in with it.
 
-Until an environment has its variables, its deploy fails and says which are missing; validation and the secret scan still run. LakeLogic does not store these credentials.
+When the `dev` environment is ready, add the repository variable `DEPLOY_DEV` with the value `true` (Settings → Secrets and variables → Actions → Variables). Until then the `dev` deploy is skipped. If a deploy runs and a variable is missing, it fails and says which; validation and the secret scan still run. LakeLogic does not store these credentials.
