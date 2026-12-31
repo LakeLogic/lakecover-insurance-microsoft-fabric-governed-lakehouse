@@ -79,6 +79,7 @@ links:
   path: table:{silver_root}.{silver_layer}_reinsurance_desk_flood_cession
 metrics:
 - name: Homes ceded that do not qualify
+  of: Policy
   aggregation: count
   expr: policy_id
   filter: flood_result = 'ceded_not_eligible'

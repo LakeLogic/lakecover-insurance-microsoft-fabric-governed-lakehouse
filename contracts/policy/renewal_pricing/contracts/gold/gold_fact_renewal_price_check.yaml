@@ -99,12 +99,14 @@ links:
   path: table:{silver_root}.{silver_layer}_policy_admin_policy
 metrics:
 - name: Renewals priced above new business
+  of: Renewal
   aggregation: count
   expr: renewal_id
   filter: price_result = 'above_new_business_price'
   date_column: priced_on
   description: Renewal invitations above the equivalent new business price.
 - name: Amount overcharged at renewal
+  of: Renewal
   aggregation: sum
   expr: over_by
   unit: GBP

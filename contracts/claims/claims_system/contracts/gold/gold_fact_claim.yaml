@@ -192,17 +192,20 @@ materialization:
   strategy: merge
 metrics:
 - name: Claims reported
+  of: Claim
   aggregation: count
   expr: claim_id
   date_column: reported_date
   description: Claims reported in the period.
 - name: Average claim cost
+  of: Incurred claims
   expression: SUM(incurred) / NULLIF(COUNT(claim_id), 0)
   additivity: non_additive
   unit: GBP
   date_column: loss_date
   description: Incurred (paid plus open reserve) per claim, for claims with a loss in the period.
 - name: Average settlement time
+  of: Claim
   aggregation: avg
   expr: days_to_settle
   filter: status = 'closed'
@@ -210,6 +213,7 @@ metrics:
   date_column: closed_date
   description: Average days from report to closing, for claims closed in the period.
 - name: Fraud referral rate
+  of: Fraud referral
   expression: SUM(CASE WHEN fraud_referred THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(claim_id), 0)
   additivity: non_additive
   format: 0.0%

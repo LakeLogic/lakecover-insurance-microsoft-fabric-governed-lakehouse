@@ -89,6 +89,7 @@ links:
   path: table:{silver_root}.{silver_layer}_supplier_network_supplier_job
 metrics:
 - name: Avoidable hire cost
+  of: Hire vehicle
   aggregation: sum
   expr: avoidable_cost
   unit: GBP

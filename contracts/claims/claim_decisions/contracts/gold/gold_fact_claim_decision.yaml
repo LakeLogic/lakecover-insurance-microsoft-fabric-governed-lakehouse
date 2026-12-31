@@ -123,12 +123,14 @@ links:
   path: table:`{domain_catalog_prefix}_reference`.{silver_layer}.{silver_layer}_weather_weather_event
 metrics:
 - name: Refusals our records do not support
+  of: Claim
   aggregation: count
   expr: claim_id
   filter: decision_check = 'storm_was_recorded'
   date_column: decided_on
   description: Storm claims turned down for no storm on a day the weather service recorded one.
 - name: Average days to decide
+  of: Claim
   aggregation: avg
   expr: days_to_decide
   unit: days

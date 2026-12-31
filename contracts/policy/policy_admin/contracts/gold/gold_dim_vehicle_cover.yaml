@@ -82,6 +82,7 @@ materialization:
   strategy: overwrite
 metrics:
 - name: Double-insured vehicles
+  of: Insured vehicle
   aggregation: count
   expr: vehicle_id
   filter: double_insured

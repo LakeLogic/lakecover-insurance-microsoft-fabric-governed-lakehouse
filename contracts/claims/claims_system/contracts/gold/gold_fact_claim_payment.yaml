@@ -89,6 +89,7 @@ materialization:
   strategy: merge
 metrics:
 - name: Claims paid
+  of: Claim payment
   aggregation: sum
   expr: amount
   unit: GBP

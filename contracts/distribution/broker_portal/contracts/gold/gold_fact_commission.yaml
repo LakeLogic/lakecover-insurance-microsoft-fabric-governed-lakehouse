@@ -58,6 +58,7 @@ materialization:
   strategy: merge
 metrics:
 - name: Broker commission
+  of: Commission line
   aggregation: sum
   expr: commission_amount
   unit: GBP

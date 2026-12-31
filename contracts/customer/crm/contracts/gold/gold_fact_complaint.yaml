@@ -77,17 +77,20 @@ transformations:
     FROM source CROSS JOIN (SELECT MAX(CAST(updated_at AS DATE)) AS today FROM source) m
 metrics:
 - name: Complaints open past 8 weeks
+  of: Complaint
   aggregation: count
   expr: complaint_id
   filter: open_over_8_weeks
   date_column: received_date
   description: Complaints still open more than 56 days after they were received.
 - name: Complaints received
+  of: Complaint
   aggregation: count
   expr: complaint_id
   date_column: received_date
   description: Complaints received.
 - name: Complaints resolved within 8 weeks
+  of: Complaint
   expression: SUM(CASE WHEN resolved_within_8_weeks THEN 1 ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN resolved_date
     IS NOT NULL THEN 1 ELSE 0 END), 0)
   additivity: non_additive

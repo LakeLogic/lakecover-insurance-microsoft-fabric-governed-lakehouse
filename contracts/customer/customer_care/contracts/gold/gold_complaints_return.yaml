@@ -92,6 +92,7 @@ links:
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_product
 metrics:
 - name: Complaints from customers with support needs
+  of: Complaint
   aggregation: sum
   expr: from_customers_with_needs
   description: Complaints from customers who had already told us what they need.

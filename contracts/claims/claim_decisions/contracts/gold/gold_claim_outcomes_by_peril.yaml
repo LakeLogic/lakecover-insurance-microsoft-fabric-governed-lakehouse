@@ -76,6 +76,7 @@ transformations:
     FROM source WHERE product_code IS NOT NULL AND peril IS NOT NULL GROUP BY product_code, peril
 metrics:
 - name: Claims acceptance rate
+  of: Claim decision
   expression: SUM(accepted) * 1.0 / NULLIF(SUM(decided), 0)
   additivity: non_additive
   format: 0.0%

@@ -86,12 +86,14 @@ links:
   path: table:{silver_root}.{silver_layer}_insured_vehicle_database_vehicle_submission
 metrics:
 - name: Vehicles missing from the database
+  of: Insured vehicle
   aggregation: count
   expr: vehicle_id
   filter: database_result = 'missing'
   date_column: cover_from
   description: Insured vehicles the national database never accepted.
 - name: Loaded within seven days
+  of: Vehicle submission
   expression: SUM(CASE WHEN days_to_load <= 7 THEN 1 ELSE 0 END) * 1.0 / NULLIF(COUNT(vehicle_id), 0)
   additivity: non_additive
   format: 0.0%

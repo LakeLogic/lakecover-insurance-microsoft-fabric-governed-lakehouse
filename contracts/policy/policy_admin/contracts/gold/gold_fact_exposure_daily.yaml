@@ -92,12 +92,14 @@ materialization:
     - exposure_date
 metrics:
 - name: Earned premium
+  of: Earned premium
   aggregation: sum
   expr: earned_premium
   unit: GBP
   date_column: exposure_date
   description: 'Premium earned over the period: each day in force earns the live version''s annual premium / 365.'
 - name: Earned exposure
+  of: Policy
   aggregation: sum
   expr: earned_exposure_years
   unit: policy-years

@@ -90,18 +90,21 @@ materialization:
   strategy: merge
 metrics:
 - name: Renewals decided
+  of: Renewal
   aggregation: count
   expr: renewal_id
   filter: outcome IN ('renewed', 'lapsed')
   date_column: renewal_due_date
   description: Renewal invitations with an outcome (renewed or lapsed).
 - name: Renewals retained
+  of: Renewal
   aggregation: count
   expr: renewal_id
   filter: outcome = 'renewed'
   date_column: renewal_due_date
   description: Renewal invitations the policyholder took up.
 - name: Renewal retention
+  of: Renewal
   type: ratio
   numerator: Renewals retained
   denominator: Renewals decided

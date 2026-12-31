@@ -100,6 +100,7 @@ materialization:
   strategy: merge
 metrics:
 - name: Gross written premium
+  of: Premium movement
   aggregation: sum
   expr: amount
   unit: GBP

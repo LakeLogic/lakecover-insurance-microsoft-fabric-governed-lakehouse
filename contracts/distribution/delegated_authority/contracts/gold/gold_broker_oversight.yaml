@@ -108,6 +108,7 @@ links:
   path: table:{gold_root}.{gold_layer}_fact_bordereau_reconciliation
 metrics:
 - name: Broker reviews overdue
+  of: Broker
   aggregation: count
   expr: broker_id
   filter: oversight_result = 'review_overdue'

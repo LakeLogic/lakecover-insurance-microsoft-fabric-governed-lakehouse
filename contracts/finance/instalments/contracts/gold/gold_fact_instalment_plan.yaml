@@ -120,12 +120,14 @@ links:
   path: table:`{domain_catalog_prefix}_policy`.{silver_layer}.{silver_layer}_policy_admin_policy
 metrics:
 - name: Cover stopped without help
+  of: Payment plan
   aggregation: count
   expr: plan_id
   filter: plan_result = 'stopped_without_help'
   date_column: cover_stopped_on
   description: Plans where cover stopped with no help offered first, or with under seven days of notice.
 - name: Credit charged
+  of: Payment plan
   aggregation: sum
   expr: credit_charge
   unit: GBP
